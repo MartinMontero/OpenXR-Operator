@@ -1,0 +1,12 @@
+{
+  "files": {
+    "addon/openxr_operator/DEBUGGER.md": {
+      "name": "Editor rescan test results",
+      "description": "Records which Godot launch modes support editor-triggered project rescans, with evidence, connection limits and untested export modes."
+    },
+    "addon/openxr_operator/plugin.cfg": {
+      "name": "OpenXR Operator add-in",
+      "description": "Declares the testing add-in for secured local commands, captures, controller input and editor rescans; its startup script is still missing."
+    }
+  }
+}

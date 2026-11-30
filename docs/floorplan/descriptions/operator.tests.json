@@ -1,0 +1,84 @@
+{
+  "files": {
+    "operator/tests/__init__.py": {
+      "name": "Test package marker",
+      "description": "Marks the directory as the OpenXR Operator test package."
+    },
+    "operator/tests/test_adapters.py": {
+      "name": "Local model connection tests",
+      "description": "Checks Ollama and llama.cpp availability, image limits, malformed replies and digest-pinned model handling using offline stand-ins."
+    },
+    "operator/tests/test_agent.py": {
+      "name": "Operator approval tests",
+      "description": "Checks approved changes run and are audited, rejections never reach the engine, capabilities are enforced, and file writes stay contained."
+    },
+    "operator/tests/test_approval.py": {
+      "name": "Approval card tests",
+      "description": "Checks every change type gets a plain-language review card, records decisions and diffs, and offers no automatic-approval switch."
+    },
+    "operator/tests/test_artifacts.py": {
+      "name": "Run evidence bundle tests",
+      "description": "Checks each run bundle has the expected reports and test results, and that separate bundle folders never overwrite one another."
+    },
+    "operator/tests/test_auditlog.py": {
+      "name": "Audit history tests",
+      "description": "Checks the linked action history detects edits, deletions, reordering and truncation, resumes correctly, and redacts secrets when written."
+    },
+    "operator/tests/test_coverage_gate.py": {
+      "name": "Coverage requirement tests",
+      "description": "Checks the gate enforces 80% overall coverage and complete model, action-validation and file-safety coverage, including missing reports."
+    },
+    "operator/tests/test_coverage_model_schema.py": {
+      "name": "Model and action validation tests",
+      "description": "Checks malformed replies and invalid actions are rejected, required fields are enforced, and every mutation needs explicit permission."
+    },
+    "operator/tests/test_flow.py": {
+      "name": "Flow file tests",
+      "description": "Checks flow parsing, rejects unknown commands and settings, and validates mutation permissions, nested repeats and environment placeholders."
+    },
+    "operator/tests/test_fsguard.py": {
+      "name": "File safety tests",
+      "description": "Checks writes stay inside the project, rejecting path tricks, escaping links, unsafe extensions and oversized content."
+    },
+    "operator/tests/test_godot_driver.py": {
+      "name": "Godot connection tests",
+      "description": "Uses a fake local engine for sign-in, protocol, permission, scene and capture checks; the real Godot integration test remains skipped."
+    },
+    "operator/tests/test_launchers.py": {
+      "name": "Launcher script tests",
+      "description": "Checks locked setup, tokens and forbidden system changes in both launchers; only syntax-checks the Linux/macOS script when a shell exists."
+    },
+    "operator/tests/test_model_backends.py": {
+      "name": "Model connection safety tests",
+      "description": "Checks backend fallback is refused, local models reject remote access, and denied vendors, hosts and model families override allow rules."
+    },
+    "operator/tests/test_runner_cli.py": {
+      "name": "Command-line runner tests",
+      "description": "Uses a fake engine to check complete command-line runs, evidence bundles, recorded failure stops and missing-flow rejection."
+    },
+    "operator/tests/test_selectors.py": {
+      "name": "Scene object lookup tests",
+      "description": "Checks scene object lookup by name, index, group or relationship, with clear errors for ambiguous, missing or unsupported searches."
+    },
+    "operator/tests/test_settle.py": {
+      "name": "Frame settling tests",
+      "description": "Checks capture settles on unchanged frames, respects its timeout within 50 milliseconds and rejects invalid timeout settings."
+    },
+    "operator/tests/test_ui_accessibility.py": {
+      "name": "Control panel accessibility tests",
+      "description": "Checks keyboard order, screen-reader labels, focus visibility, contrast and self-contained assets in the control panel."
+    },
+    "operator/tests/test_ui_reconnect.py": {
+      "name": "Control panel reconnect tests",
+      "description": "Checks the panel reconnects to Godot before the agent looks at the scene and shows failures without starting the agent."
+    },
+    "operator/tests/test_ui.py": {
+      "name": "Control panel security tests",
+      "description": "Checks tokens, request-source restrictions, security headers and approval enforcement, with local assets and visible keyboard focus."
+    },
+    "operator/tests/test_vendorscan_gate.py": {
+      "name": "Dependency vendor gate tests",
+      "description": "Runs the scanner against copies of the real dependency lock file, proving a banned OpenAI package fails and an unchanged copy passes."
+    }
+  }
+}

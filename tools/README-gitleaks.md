@@ -7,4 +7,4 @@
 3. Commit tools/gitleaks.sha256. CI then verifies every download against it
    (see the Secrets step in .github/workflows/ci.yml).
 
-Until the digest file exists, the Secrets gate runs as a warning, not a pass.
+The digest file is required. If it is missing, the Secrets gate fails closed (P3-11).

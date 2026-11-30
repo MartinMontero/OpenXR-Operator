@@ -1,0 +1,34 @@
+{
+  "tasks": [
+    {
+      "title": "One-command demo launcher",
+      "request": "Let a non-developer start the demo and approval UI with one command.",
+      "summary": "Added Windows and POSIX launchers with dependency checks, frozen setup, local state, process reuse, and tokenized browser URLs.",
+      "items": [
+        { "ref": "tools/start-openxr-operator.ps1", "change": "new", "note": "Starts and reuses the local demo, model server, and approval UI on Windows." },
+        { "ref": "tools/start-openxr-operator.sh", "change": "new", "note": "Provides the equivalent POSIX entry point; its full runtime path remains untested." },
+        { "ref": "operator/src/openxr_operator/ui/runtime.py", "change": "changed", "note": "Reconnects before a task so an idle engine connection does not block a requested change." },
+        { "ref": "operator/src/openxr_operator/agent.py", "change": "changed", "note": "Reconnects only after approval and before execution, preserving the human gate and idle timeout." }
+      ]
+    },
+    {
+      "title": "Keyboard and coverage gates",
+      "request": "Enforce coverage and check the approval UI using only a keyboard.",
+      "summary": "Added behavior coverage, per-file thresholds, accessible controls, and a real Chrome keyboard pass; fixed CSP and polling focus failures.",
+      "items": [
+        { "ref": "tools/check_coverage.py", "change": "new", "note": "Fails the release when total or required per-file coverage falls below its threshold." },
+        { "ref": "operator/tests/test_coverage_model_schema.py", "change": "new", "note": "Exercises model and schema behavior to complete required security-module coverage." },
+        { "ref": "operator/tests/test_ui_accessibility.py", "change": "new", "note": "Checks keyboard semantics, labels, focus styling, and color contrast." },
+        { "ref": "operator/src/openxr_operator/ui/static/status.js", "change": "new", "note": "Moves polling under the existing CSP and prevents repeated reloads from stealing keyboard focus." }
+      ]
+    },
+    {
+      "title": "Release supply chain",
+      "request": "Prepare the v1.0.0 security evidence, SBOM, and release documentation.",
+      "summary": "Made missing secrets checksums fatal, remediated vulnerable lockfile packages, added OSV scans and an SBOM, and documented the release boundaries.",
+      "items": [
+        { "ref": "osv-scanner.toml", "change": "new", "note": "Pins the scanner bytes used by the lockfile and SBOM vulnerability gates." }
+      ]
+    }
+  ]
+}

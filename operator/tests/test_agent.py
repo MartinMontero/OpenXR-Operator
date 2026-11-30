@@ -8,6 +8,7 @@ the wire log and the audit chain, not against the loop's own narration.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +71,7 @@ def _loop(
     engine: FakeEngine,
     tmp_path: Path,
     actions: list[dict[str, Any]],
+    before_execute: Callable[[], None] | None = None,
     capabilities=frozenset({"set_property"}),
 ) -> AgentLoop:
     driver = _driver(engine, capabilities=capabilities, capture_tier="t3")
@@ -79,6 +81,7 @@ def _loop(
         ApprovalGate(),
         AuditLog(tmp_path / "runs" / "audit.jsonl"),
         ArtifactWriter(tmp_path / "runs", flow_name="agent"),
+        before_execute=before_execute,
         project_root=tmp_path,
         capabilities=capabilities,
     )
@@ -108,6 +111,37 @@ def test_rejection_never_reaches_wire_and_is_recorded(
     assert not any(m.get("cmd") == "set_property" for m in engine.received)
     events = [r for r in _audit_records(tmp_path) if r.get("event") == "approval"]
     assert events and events[0]["approved"] is False
+
+
+def test_before_execute_runs_after_approval(engine: FakeEngine, tmp_path: Path) -> None:
+    events: list[str] = []
+
+    def decide(diff: object) -> bool:
+        events.append("approved")
+        return True
+
+    loop = _loop(
+        engine,
+        tmp_path,
+        [SET_RED, FINISH],
+        before_execute=lambda: events.append("reconnected"),
+    )
+    loop.run_task("make the label red", decide=decide)
+    assert events == ["approved", "reconnected"]
+
+
+def test_before_execute_never_runs_for_rejection(
+    engine: FakeEngine, tmp_path: Path
+) -> None:
+    events: list[str] = []
+    loop = _loop(
+        engine,
+        tmp_path,
+        [SET_RED, FINISH],
+        before_execute=lambda: events.append("reconnected"),
+    )
+    loop.run_task("make the label red", decide=lambda diff: False)
+    assert events == []
 
 
 def test_capability_violation_retries_once_then_aborts_no_gate_call(

@@ -1,0 +1,46 @@
+{
+  "files": {
+    "operator/src/openxr_operator/ui/__init__.py": {
+      "name": "Control panel files",
+      "description": "Marks these files as the local browser control panel and points to the app that creates and starts it."
+    },
+    "operator/src/openxr_operator/ui/app.py": {
+      "name": "Local control panel",
+      "description": "Runs the local-only control panel, requiring a private token on every request, checking where forms come from, and blocking outside code and page framing."
+    },
+    "operator/src/openxr_operator/ui/runtime.py": {
+      "name": "Tasks and approvals",
+      "description": "Runs tasks without blocking the page, tracks their status, and pauses proposed changes until a person decides, with no time limit or automatic approval."
+    },
+    "operator/src/openxr_operator/ui/static/status.js": {
+      "name": "Automatic status updates",
+      "description": "Checks status every three seconds, reconnects by retrying after local-server failures, and reloads only for new approvals, completion, or errors, leaving the page and focus alone meanwhile."
+    },
+    "operator/src/openxr_operator/ui/static/style.css": {
+      "name": "Accessible screen styling",
+      "description": "Gives the control panel readable contrast, visible keyboard focus, clear approval buttons, and no spinner animation when reduced motion is preferred."
+    },
+    "operator/src/openxr_operator/ui/templates/index.html": {
+      "name": "Task and approval screen",
+      "description": "Builds the task box, live status and error announcements, and labelled Approve/Reject cards, marking the agent’s rationale as unverified."
+    }
+  },
+  "routes": {
+    "GET /": {
+      "name": "Control panel",
+      "description": "Shows task progress and results, with plain-language Approve/Reject cards whenever a proposed change needs a person’s decision."
+    },
+    "POST /task": {
+      "name": "Start a task",
+      "description": "Starts the task typed into the form when it contains text, then returns to the control panel; blank tasks are not started."
+    },
+    "POST /approve": {
+      "name": "Approve or reject",
+      "description": "Records an Approve or Reject choice for a waiting change and lets the paused task continue, then returns to the control panel."
+    },
+    "GET /status": {
+      "name": "Task status",
+      "description": "Reports the current task, progress, result or error, and which approvals are waiting, for the page’s automatic status checks."
+    }
+  }
+}

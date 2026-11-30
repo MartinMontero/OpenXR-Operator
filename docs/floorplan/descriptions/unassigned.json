@@ -1,0 +1,44 @@
+{
+  "files": {
+    "AUDIT.md": {
+      "name": "Build audit ledger",
+      "description": "Records environment checks, audit findings, design decisions, completed fixes, and the evidence or uncertainty behind each result."
+    },
+    "CHANGELOG.md": {
+      "name": "Release history",
+      "description": "Summarizes what changed in v1.0.0, including new features, security hardening, known limits, and earlier pre-release work."
+    },
+    "LICENSES/MIT.txt": {
+      "name": "MIT license terms",
+      "description": "Grants broad rights to use, modify, and distribute the software without warranty when the required notices are retained."
+    },
+    "operator/pyproject.toml": {
+      "name": "Operator package settings",
+      "description": "Defines the operator's package details, required Python version and libraries, command-line launcher, and development checks."
+    },
+    "osv-scanner.toml": {
+      "name": "Vulnerability scan policy",
+      "description": "Documents the vulnerability policy: no default exceptions, and any exception must name its issue, reason, expiry date, and release evidence."
+    },
+    "PLAN.md": {
+      "name": "Staged build plan",
+      "description": "Maps the build into ordered stages with acceptance checks, design decisions, known gaps, and required human approval stops."
+    },
+    "README.md": {
+      "name": "OpenXR Operator overview",
+      "description": "Introduces the local Godot XR assistant, its approval and privacy safeguards, setup and use, automated checks, and current limitations."
+    },
+    "SECURITY.md": {
+      "name": "Security policy",
+      "description": "Explains local access, sensitive tokens and records, hosted-model privacy risks, approval limits, and private vulnerability reporting."
+    },
+    "SHIP.md": {
+      "name": "Release readiness report",
+      "description": "Records what v1.0.0 has demonstrated, its release checks and evidence, known failures, untested boundaries, and remaining risks."
+    },
+    "VERIFICATION.md": {
+      "name": "Verification run log",
+      "description": "Records executed checks with their commands, results, evidence locations, failures, and explicitly untested or blocked work."
+    }
+  }
+}

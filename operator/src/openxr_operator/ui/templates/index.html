@@ -4,14 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OpenXR Operator</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css', token=token) }}">
 </head>
 <body>
-  <main>
+  <main data-operator-status
+    data-state="{{ status.state }}"
+    data-task="{{ status.task }}"
+    data-summary="{{ status.summary }}"
+    data-error="{{ status.error }}"
+    data-pending='{{ status.pending | tojson }}'>
     <h1>OpenXR Operator</h1>
-    <p class="state" role="status">
+    <p class="state" role="status" aria-live="polite" aria-atomic="true">
       State: <strong>{{ status.state }}</strong>
-      {% if status.state == "running" %}<span class="spinner" aria-label="running"></span>{% endif %}
+      {% if status.state == "running" %}<span class="spinner" aria-hidden="true"></span>{% endif %}
     </p>
 
     <section aria-labelledby="task-heading">
@@ -31,8 +37,8 @@
     <section aria-labelledby="approval-heading">
       <h2 id="approval-heading">Needs your approval</h2>
       {% for req in pending %}
-      <article class="card">
-        <h3>{{ req.diff.title }}</h3>
+      <article class="card" aria-labelledby="approval-{{ loop.index }}-heading">
+        <h3 id="approval-{{ loop.index }}-heading">{{ req.diff.title }}</h3>
         <ul>
           {% for line in req.diff.lines %}<li>{{ line }}</li>{% endfor %}
         </ul>
@@ -45,13 +51,15 @@
             <input type="hidden" name="token" value="{{ token }}">
             <input type="hidden" name="id" value="{{ req.id }}">
             <input type="hidden" name="approved" value="1">
-            <button class="approve" type="submit">Approve</button>
+            <button class="approve" type="submit"
+              aria-label="Approve: {{ req.diff.title }}">Approve</button>
           </form>
           <form method="post" action="{{ url_for('approve') }}">
             <input type="hidden" name="token" value="{{ token }}">
             <input type="hidden" name="id" value="{{ req.id }}">
             <input type="hidden" name="approved" value="0">
-            <button class="reject" type="submit">Reject</button>
+            <button class="reject" type="submit"
+              aria-label="Reject: {{ req.diff.title }}">Reject</button>
           </form>
         </div>
       </article>
@@ -72,24 +80,6 @@
       {% endif %}
     </section>
   </main>
-<script>
-// Poll status without stealing focus: only reload on completion or a new
-// approval request, never while the user is typing.
-let lastStatus = "";
-setInterval(async () => {
-  try {
-    const r = await fetch("/status?token={{ token }}");
-    if (!r.ok) return;
-    const s = JSON.stringify(await r.json());
-    if (s !== lastStatus) {
-      lastStatus = s;
-      const parsed = JSON.parse(s);
-      if (parsed.pending.length > 0 || parsed.state === "done" || parsed.state === "error") {
-        location.reload();
-      }
-    }
-  } catch (e) { /* keep the current page */ }
-}, 3000);
-</script>
+<script src="{{ url_for('static', filename='status.js', token=token) }}" defer></script>
 </body>
 </html>

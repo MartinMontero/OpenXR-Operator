@@ -1,0 +1,164 @@
+{
+  "files": {
+    "docs/BUILD_KIT_v2.0.md": {
+      "name": "Production build kit v2",
+      "description": "Lays out the corrected Godot XR agent design, security controls, reference code, and delivery plan before implementation began."
+    },
+    "docs/contracts/flow-schema.md": {
+      "name": "Automation flow rules",
+      "description": "Defines the frozen format for repeatable Godot actions, with deny-by-default permissions and validation before any step runs."
+    },
+    "docs/contracts/wire-protocol.md": {
+      "name": "Engine connection rules",
+      "description": "Defines the local-only link between Godot and the agent, including sign-in, message limits, command replies, and frame-file handling."
+    },
+    "docs/prompts/audit-prompt-v3.md": {
+      "name": "Independent audit instructions",
+      "description": "Guides an evidence-based build-kit audit, requiring executed checks, fresh sources, and explicit verdicts on unresolved risks."
+    },
+    "docs/prompts/implementation-prompt-v2.md": {
+      "name": "Single-session build guide",
+      "description": "Guides one agent through preflight, planning, implementation, and repeated verification, with audit findings tracked throughout."
+    },
+    "docs/prompts/P-0-orchestrator.md": {
+      "name": "Build coordinator instructions",
+      "description": "Directs the coordinator through early checks, shared contracts, task review, human decisions, verification, and the final release report."
+    },
+    "docs/prompts/P-1-worker-addon.md": {
+      "name": "Godot addon instructions",
+      "description": "Assigns the engine role exclusive responsibility for the Godot addon and demo, with strict capture, input, sign-in, and test requirements."
+    },
+    "docs/prompts/P-2-worker-operator.md": {
+      "name": "Agent core instructions",
+      "description": "Sets agent-core rules for human-approved changes, safe file paths, audit records, model failures, and automatic checks."
+    },
+    "docs/prompts/P-3-worker-ui.md": {
+      "name": "Control panel instructions",
+      "description": "Requires a local-only control panel with access checks, accessible screens, clear approvals, and no direct browser link to Godot."
+    },
+    "docs/prompts/P-4-worker-layer.md": {
+      "name": "Headset capture layer instructions",
+      "description": "Starts only after human approval and requires a per-process OpenXR layer, no persistent installation, and honest capture-quality evidence."
+    },
+    "docs/prompts/P-5-worker-qa.md": {
+      "name": "Quality assurance instructions",
+      "description": "Assigns repeatable connection, security, and end-to-end checks, with executed evidence and multiple clean runs required before completion."
+    },
+    "docs/prompts/README.md": {
+      "name": "Prompt setup guide",
+      "description": "Explains prompt order and session setup, and warns that orchestration is blocked until the build-kit v3 PDF is added."
+    },
+    "docs/RELEASE-v1.0.0.md": {
+      "name": "Version 1 release notes",
+      "description": "Describes the approval workflow, installation, privacy, release artifacts, and known capture, performance, and testing limits."
+    },
+    "docs/SITREP-ROADMAP-v1.md": {
+      "name": "Version 1 status and roadmap",
+      "description": "Snapshots the code-complete MVP on 5 November 2026 and maps remaining integration, hardening, usability, and release work."
+    },
+    "swarm/decisions/D-02.md": {
+      "name": "Meta funding proximity",
+      "description": "Accepts Meta funding proximity to Godot XR while continuing to ban Meta code, services, models, and other technical dependencies."
+    },
+    "swarm/decisions/D-04.md": {
+      "name": "Defer OpenXR layer",
+      "description": "Defers the OpenXR layer past version 1, limiting capture to mirror and desktop modes and requiring honest labels about what they prove."
+    },
+    "swarm/decisions/D-10.md": {
+      "name": "Model provider policy",
+      "description": "Defines central model-provider selection, rejects banned vendors, ships two local adapters, and fails clearly for unimplemented adapters."
+    },
+    "swarm/decisions/D-11.md": {
+      "name": "Vendor gate scope",
+      "description": "Bans excluded vendor software, services, and models while permitting the common OpenAI-compatible message format over direct web requests."
+    },
+    "swarm/decisions/D-12.md": {
+      "name": "Local-first model hosting",
+      "description": "Defaults to local models; explicitly enabled hosted providers can receive project screenshots and scene data through one allowed domain."
+    },
+    "swarm/decisions/D-13.md": {
+      "name": "No automatic model fallback",
+      "description": "Stops with a clear error when the chosen model is unreachable instead of switching providers or sending project data elsewhere."
+    },
+    "swarm/decisions/D-14.md": {
+      "name": "Plain-language product surface",
+      "description": "Requires non-developers to describe tasks and approve changes in plain language, without writing code or flows or weakening safety gates."
+    },
+    "swarm/decisions/D-15.md": {
+      "name": "Optional Kimi hosting",
+      "description": "Approves Kimi as a future opt-in hosted model only, with manual selection, vendor checks, one allowed domain, and privacy disclosure."
+    },
+    "swarm/decisions/D-16.md": {
+      "name": "Blender after Godot",
+      "description": "Keeps version 1 Godot-only and makes Blender a later candidate behind the same driver contract, approval, and audit controls."
+    },
+    "swarm/decisions/D-17.md": {
+      "name": "Mark scene text untrusted",
+      "description": "Approves wrapping scene-tree content in warning tags so models treat it as data, without claiming this alone stops prompt injection."
+    },
+    "swarm/decisions/D-18.md": {
+      "name": "Guard model response parsing",
+      "description": "Approves rejecting oversized or deeply nested model replies as named errors so the existing retry-and-stop logic can handle them safely."
+    },
+    "swarm/decisions/D-19.md": {
+      "name": "Multi-engine roadmap",
+      "description": "Sequences Godot, Blender, Unity, and Unreal support and permits Quest and other OpenXR hardware under the development-side vendor ban."
+    },
+    "swarm/done/W2-01-addon-server.md": {
+      "name": "Engine server completion",
+      "description": "Records the completed local Godot server and evidence for sign-in, protocol, size, rate, peer, and idle-limit enforcement."
+    },
+    "swarm/done/W2-01-operator-fsguard.md": {
+      "name": "Safe file writes",
+      "description": "Records checks that absolute paths, parent traversal, link escapes, and oversized content are rejected and logged before files are written."
+    },
+    "swarm/done/W2-01-orchestrator-adapters.md": {
+      "name": "Model adapter hardening",
+      "description": "Records fixes for model availability, malformed replies, image limits, and oversized or deeply nested responses, with passing offline tests."
+    },
+    "swarm/done/W2-01-qa-demo-project.md": {
+      "name": "Demo project completion",
+      "description": "Records the runnable Godot demo and test harness, executed setup checks, and the missing editor-plugin gap escalated for later work."
+    },
+    "swarm/done/W2-02-addon-capture.md": {
+      "name": "Screen capture completion",
+      "description": "Records screen captures with accurate tier labels, checksums, and black-frame rejection; headset-composited capture remains unresolved."
+    },
+    "swarm/done/W2-02-operator-driver.md": {
+      "name": "Godot driver completion",
+      "description": "Records driver and settle checks for pre-send permission enforcement, frame verification, named failures, and timeout accuracy."
+    },
+    "swarm/done/W2-02-qa-contract-roundtrip.md": {
+      "name": "Engine contract verification",
+      "description": "Records two clean 17-check runs of the real Godot addon and driver, covering sign-in, limits, capture, input, approval, and safe paths."
+    },
+    "swarm/done/W2-03-addon-inject.md": {
+      "name": "Controller input completion",
+      "description": "Records desktop input for left and right controllers, with default poses and explicit errors when no compatible controller binds."
+    },
+    "swarm/done/W2-04-addon-debugger-matrix.md": {
+      "name": "Editor bridge verification",
+      "description": "Records a working editor rescan and clear failure without the debugger; exported builds remain untested without export templates."
+    },
+    "swarm/requests/contract-amendment-P1-04-observation-delimiting.md": {
+      "name": "Untrusted scene text amendment",
+      "description": "Records scene-text warning tags, approved and implemented to reduce prompt-injection risk without replacing approval or permission checks."
+    },
+    "swarm/requests/contract-amendment-P3-10-parse-guards.md": {
+      "name": "Model reply guard amendment",
+      "description": "Records approval and implementation of size and nesting limits that turn oversized or deeply nested model replies into named errors."
+    },
+    "swarm/requests/external-audit-2026-08-11.md": {
+      "name": "Independent code audit",
+      "description": "Documents 12 prioritized security and quality findings from an independent review of commit b0440d1, with fixes and a remediation plan."
+    },
+    "swarm/requests/W2-01-qa-register-ci-requests.md": {
+      "name": "Godot test setup requests",
+      "description": "Requests dependency records, corrected Godot test automation, digest-aware model checks, and an owner for the missing editor plugin."
+    },
+    "swarm/STATUS.md": {
+      "name": "Build role status",
+      "description": "Snapshots each build role assignment on 29 October 2026 and restates exclusive ownership, contract-change, and executed-evidence rules."
+    }
+  }
+}

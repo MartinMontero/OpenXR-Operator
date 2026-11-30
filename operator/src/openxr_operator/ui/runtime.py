@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 import threading
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from ..agent import AgentLoop, AgentReport
@@ -30,8 +31,11 @@ class ApprovalRequest:
 
 
 class UIRuntime:
-    def __init__(self, loop: AgentLoop) -> None:
+    def __init__(
+        self, loop: AgentLoop, *, before_task: Callable[[], None] | None = None
+    ) -> None:
         self._loop = loop
+        self._before_task = before_task
         self._pending: dict[str, ApprovalRequest] = {}
         self._lock = threading.Lock()
         self._state = "idle"  # idle | running | done | error
@@ -52,6 +56,8 @@ class UIRuntime:
 
     def _run(self, task: str) -> None:
         try:
+            if self._before_task is not None:
+                self._before_task()
             report: AgentReport = self._loop.run_task(task, decide=self._decide)
             self._summary = report.summary
             self._state = "done"

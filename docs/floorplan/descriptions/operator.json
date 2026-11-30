@@ -1,0 +1,12 @@
+{
+  "files": {
+    "operator/src/openxr_operator/__init__.py": {
+      "name": "Agent package",
+      "description": "Identifies the agent package and contains no behaviour of its own."
+    },
+    "operator/src/openxr_operator/cli.py": {
+      "name": "Operator command line",
+      "description": "Runs model-free test flows or starts local browser control, reconnecting to Godot at task start and again after approval, before execution."
+    }
+  }
+}

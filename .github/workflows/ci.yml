@@ -55,10 +55,19 @@ jobs:
             tar xzf gitleaks.tar.gz gitleaks
             ./gitleaks git . --log-opts=--all --redact --exit-code 1
           else
-            echo "::warning::tools/gitleaks.sha256 absent — generate it (see tools/) before release"
+            echo "::error::tools/gitleaks.sha256 missing; secrets gate cannot verify its scanner (P3-11)"
+            exit 1
           fi
       - name: SBOM
-        run: uv run --project operator cyclonedx-py environment -o sbom.json
+        run: uv run --project operator cyclonedx-py environment -o sbom.cdx.json
+      - name: Vulnerability scan (lockfile + SBOM)
+        run: |
+          curl -sSfL -o osv-scanner \
+            https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_linux_amd64
+          sha256sum -c tools/osv-scanner.sha256
+          chmod +x osv-scanner
+          ./osv-scanner scan source --lockfile operator/uv.lock --config osv-scanner.toml
+          ./osv-scanner scan source --lockfile sbom.cdx.json --config osv-scanner.toml
 
   test:
     runs-on: ubuntu-24.04
@@ -67,7 +76,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
       - run: uv sync --frozen --project operator
-      - run: uv run --project operator pytest -q
+      - name: Python tests + coverage gates
+        run: |
+          uv run --project operator pytest -q \
+            --cov=openxr_operator --cov-report=term-missing \
+            --cov-report=json:coverage.json --cov-fail-under=80
+          uv run --project operator python tools/check_coverage.py coverage.json
       - name: Fetch Godot
         run: |
           curl -sSfL -o godot.zip \

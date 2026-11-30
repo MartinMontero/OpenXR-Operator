@@ -65,6 +65,7 @@ class AgentLoop:
         *,
         project_root: Path,
         capabilities: frozenset[str],
+        before_execute: Callable[[], None] | None = None,
         system: str = DEFAULT_SYSTEM,
     ) -> None:
         self._driver = driver
@@ -74,6 +75,7 @@ class AgentLoop:
         self._artifacts = artifacts
         self._project_root = project_root
         self._capabilities = capabilities
+        self._before_execute = before_execute
         self._system = system
 
     def run_task(
@@ -180,6 +182,8 @@ class AgentLoop:
         if not approval.approved:
             return self._record(index, "rejected", f"human rejected {kind}")
 
+        if self._before_execute is not None:
+            self._before_execute()
         result = self._execute(action)
         self._audit.append(
             {**audit_base, "event": "executed", "action": action, "result": result}

@@ -1,6 +1,14 @@
 {
-  "ui-endpoints-no-auth-check": {
-    "reason": "Every route requires the UI token (query/form/header) and POST additionally enforces an Origin allowlist (ui/app.py before_request). Scanner cannot see the before_request gate.",
-    "dismissed_by": "human review"
-  }
+  "dismissed": [
+    {
+      "id": "no-auth:.",
+      "severity": "medium",
+      "locations": [
+        "operator/src/openxr_operator/ui/app.py:96",
+        "operator/src/openxr_operator/ui/app.py:103"
+      ],
+      "reason": "Central app.before_request requires the UI token on every route, including POST /task and /approve; POST additionally enforces Origin/Referer/Sec-Fetch-Site rules. Real HTTP and Chrome checks verified rejection. The scanner only inspects individual route bodies.",
+      "at": "2026-11-29T00:00:00Z"
+    }
+  ]
 }

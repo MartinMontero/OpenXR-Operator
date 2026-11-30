@@ -2,7 +2,12 @@ __pycache__/
 *.pyc
 .venv/
 runs/
-sbom.json
+/dist/
+/.openxr-operator/
+.coverage
+.coverage.*
+coverage.json
+htmlcov/
 .godot/
 *.import
 .tools/

@@ -43,24 +43,18 @@ You can also write flows in YAML that script a sequence of actions — useful fo
 
 ## Current status
 
-The MVP implementation is complete and unit-tested: 123 Python tests passing (2 marked skips), plus the Godot-side test suites (85 tests across server, rendering, injection, and editor bridge). What's built and verified:
+v1.0.0 packages the executed MVP integration: authenticated Godot addon and real Driver
+roundtrip, schema/capability checks, human-approved mutations, hash-chained audit logs,
+deterministic flows, a pinned real-model property change, and the loopback browser UI.
+The Python suite and coverage thresholds, Godot suites, browser keyboard checks, secrets
+scan, and vulnerability scans are listed with their exact commands in `SHIP.md`.
 
-- Authenticated addon with connection limits and token-first security
-- Driver — the bridge between the agent and the addon, with id-matching, capability checks, and tier/hash verification
-- Flow runner for scripted, model-free test sessions
-- Agent loop with plain-language approval cards (approve executes; reject and capability violations never reach the wire)
-- Hash-chained, tamper-evident audit log with automatic secret redaction
-- File-system guard that blocks path traversal, absolute paths, symlinks, and oversized writes
-- Loopback web UI with CSP headers, origin allowlisting, and token-required access
-
-See `SHIP.md` for the full evidence list and `CHANGELOG.md` for the decision register (build kit Part 8).
-
-**What hasn't been tested yet** (see `SHIP.md` for details):
-- **Real model-in-the-loop:** The full cycle — AI model seeing your app, proposing actions, you approving them — hasn't been run end to end on actual hardware yet. The latency measurement (S-11) and model-digest pinning (S-09) are outstanding.
-- **Real addon ↔ driver contract round-trip:** Unit fakes on both sides are green; the live pairing over a real WebSocket is the remaining proof.
-- **XR headset:** No headset test. Current capture is screen-based (T2/T3 tiers); headset-native composited-frame capture (T1) is deferred to v2 (D-04).
-- **Fresh-clone install** on a second machine, and a usability pass with a non-developer user.
-- **WCAG 2.2 AA formal audit:** Keyboard, focus, empty, and error states are built in, but no formal accessibility audit has been run.
+Known boundaries include T2/T3 screen capture only (no T1 headset capture), no executed
+headset or export-template debugger-cell test, slow local CPU inference, and a pending
+friend-run D-14 usability pass. `assign_script` deliberately raises a named error because
+that editor-bridge execution path is not wired. See `SHIP.md`, `VERIFICATION.md`,
+`SECURITY.md`, and `docs/RELEASE-v1.0.0.md` for evidence and limits rather than treating
+unit coverage as a headset or usability guarantee.
 
 ## Getting started (local, no cloud required)
 
@@ -73,7 +67,42 @@ Everything runs on your machine. No account to create, no service to sign up for
 - **uv** — a fast Python package manager ([docs.astral.sh/uv](https://docs.astral.sh/uv)). Used to install the agent's dependencies with exact, locked versions.
 - **Ollama** — a local AI model runner ([ollama.com](https://ollama.com)). This runs the AI on your machine instead of in the cloud. You'll need to pull the default model: `ollama pull qwen2.5vl:7b` (a 7-billion-parameter vision-language model, roughly 4–5 GB download).
 
-### Step by step
+### First five minutes (demo, no code)
+
+Install Godot **4.7.1**, `uv`, and Ollama from the links below. Then, from the downloaded
+project folder, run one command.
+
+**Windows:**
+```bat
+powershell -ExecutionPolicy Bypass -File tools\start-openxr-operator.ps1
+```
+If Godot is not on PATH, add `-GodotPath "C:\path\to\Godot.exe"`.
+
+**macOS / Linux:**
+```sh
+sh tools/start-openxr-operator.sh
+```
+Set `OPENXROP_GODOT` to the Godot executable if it is not on PATH. The launcher checks the
+exact versions, installs only the locked project dependencies, starts missing local
+services, and prints and opens a private browser URL. Its files stay under the project;
+the first model download can be several gigabytes. To keep the same browser token across
+restarts, set `OPENXROP_UI_TOKEN` to your own private value (at least 16 characters).
+
+1. Leave the small Godot demo window running. In the browser, type **Set the status label
+   text to STATUS: RED** and click **Start task**.
+2. Wait for **Needs your approval**. Read the card's target, property or file, and value.
+   The model's “why” is its unverified explanation, not a guarantee.
+3. Click **Approve** only if that exact change is acceptable. Click **Reject** to block it.
+   There is no auto-approve mode. An approval card is a request for one mutation—not
+   permission for later cards—and every decision is written to the audit log.
+4. Watch the demo label change. If the model cannot produce a valid action after one
+   retry, the UI reports the failure instead of executing something else.
+
+The launcher is idempotent: running it again reuses the healthy UI and prints the same
+URL when `OPENXROP_UI_TOKEN` is unchanged. Read `SECURITY.md` before using a real project
+or a hosted model.
+
+### Step by step (manual setup)
 
 **Step 1 — Install the addon into your Godot project.**
 Copy the folder `addon/openxr_operator/` into your project's `addons/` directory (so the path looks like `<your-project>/addons/openxr_operator/`). Open your project in Godot, go to Project → Project Settings → Plugins, and enable "OpenXR Operator." Run your project once — the addon writes a security token file to your Godot user data directory at `user://openxr_operator.token`. You'll need the path to this file in step 4.
@@ -81,7 +110,7 @@ Copy the folder `addon/openxr_operator/` into your project's `addons/` directory
 **Step 2 — Install the agent's dependencies.**
 In a terminal, from the repo root:
 ```
-uv sync --project operator
+uv sync --frozen --project operator
 ```
 This installs everything the Python agent needs, locked to exact tested versions.
 

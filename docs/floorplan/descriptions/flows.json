@@ -1,0 +1,8 @@
+{
+  "files": {
+    "flows/smoke.yaml": {
+      "name": "Demo launch smoke check",
+      "description": "Starts a clean demo session, waits up to eight seconds for it to settle, then captures the main scene with all optional permissions denied."
+    }
+  }
+}

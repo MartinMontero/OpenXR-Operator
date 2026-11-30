@@ -1,0 +1,8 @@
+{
+  "files": {
+    "swarm/tasks/_context.md": {
+      "name": "Shared task rules",
+      "description": "Gives every task card the canonical design, read-only contracts, evidence labels, and standing safety and licensing rules."
+    }
+  }
+}

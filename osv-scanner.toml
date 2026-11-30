@@ -1,0 +1,8 @@
+# OSV-Scanner vulnerability policy
+#
+# No vulnerability or package is ignored by this configuration.
+#
+# If a vulnerability cannot be remediated immediately, an accepted risk must name its exact
+# OSV ID in [[IgnoredVulns]], include a concrete reason, and set an effectiveUntil expiry
+# date. The release evidence must also record the affected package and the review of that
+# exception. Do not use package-wide ignores to hide a vulnerable dependency.

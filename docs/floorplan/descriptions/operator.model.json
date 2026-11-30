@@ -1,0 +1,20 @@
+{
+  "files": {
+    "operator/src/openxr_operator/backends/__init__.py": {
+      "name": "Model connection guard",
+      "description": "Uses only the configured, permitted AI model and fails clearly if it cannot connect, never silently switching to another model."
+    },
+    "operator/src/openxr_operator/backends/local_llamacpp.py": {
+      "name": "Local llama.cpp connection",
+      "description": "Sends the task, scene tree, and up to four images to a local llama.cpp server and strictly checks its reply."
+    },
+    "operator/src/openxr_operator/backends/local_ollama.py": {
+      "name": "Local Ollama connection",
+      "description": "Checks the chosen model is available, then sends the task, scene tree, and up to eight images to local Ollama."
+    },
+    "operator/src/openxr_operator/model.py": {
+      "name": "Model safety contract",
+      "description": "Sets shared model rules, labels scene observations as untrusted, checks replies, and permanently blocks excluded hosts and models."
+    }
+  }
+}

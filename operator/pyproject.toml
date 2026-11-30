@@ -1,6 +1,6 @@
 [project]
 name = "openxr-operator"
-version = "0.1.0"
+version = "1.0.0"
 description = "Local-first AI agent that observes and drives Godot XR applications"
 requires-python = ">=3.11"
 license = { text = "AGPL-3.0-or-later" }
@@ -22,6 +22,7 @@ dev = [
     "ruff",
     "gdtoolkit",
     "cyclonedx-bom",
+    "pytest-cov>=7.1.0",
 ]
 
 [project.scripts]

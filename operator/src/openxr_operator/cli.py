@@ -120,6 +120,12 @@ def _run_ui(args: argparse.Namespace) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
+    def reconnect_engine() -> None:
+        # Idle timeouts intentionally close quiet connections. Re-authenticate
+        # at task start and after approval, never to replay an uncertain result.
+        driver.close()
+        driver.connect(token=read_token(args.token_file))
+
     artifacts = ArtifactWriter(args.runs_dir, flow_name="ui")
     loop = AgentLoop(
         driver,
@@ -127,6 +133,7 @@ def _run_ui(args: argparse.Namespace) -> int:
         ApprovalGate(),
         AuditLog(args.runs_dir / "audit.jsonl"),
         artifacts,
+        before_execute=reconnect_engine,
         project_root=Path(args.project).resolve(),
         capabilities=capabilities,
     )
@@ -135,7 +142,11 @@ def _run_ui(args: argparse.Namespace) -> int:
     print("OpenXR Operator UI (loopback only). Open this URL in your browser:")
     print(f"  http://127.0.0.1:{args.ui_port}/?token={ui_token}")
     print("Keep this token private. Ctrl-C stops the server.")
-    serve(UIRuntime(loop), ui_token=ui_token, port=args.ui_port)
+    serve(
+        UIRuntime(loop, before_task=reconnect_engine),
+        ui_token=ui_token,
+        port=args.ui_port,
+    )
     return 0
 
 

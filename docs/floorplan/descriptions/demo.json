@@ -1,0 +1,56 @@
+{
+  "files": {
+    "demo_project/addons/gdUnit4/plugin.cfg": {
+      "name": "gdUnit4 test add-in",
+      "description": "Registers gdUnit4 6.2.2 as the demo's add-in for automatic Godot script checks, bundled as vendored test infrastructure."
+    },
+    "demo_project/addons/gdUnit4/runtest.sh": {
+      "name": "Vendored test runner",
+      "description": "Runs gdUnit4 checks with the chosen Godot program, builds C# support when needed, copies the test log, and returns the test result."
+    },
+    "demo_project/addons/gdUnit4/src/dotnet/GdUnit4CSharpApi.cs": {
+      "name": "Vendored C# test bridge",
+      "description": "Connects gdUnit4 to C# test discovery, creation, execution and cancellation; without C# support, these features are unavailable."
+    },
+    "demo_project/addons/gdUnit4/src/reporters/html/template/css/breadcrumb.css": {
+      "name": "Test report breadcrumbs",
+      "description": "Styles the linked path trail in gdUnit4 test reports; part of the demo's vendored test infrastructure."
+    },
+    "demo_project/addons/gdUnit4/src/reporters/html/template/css/styles.css": {
+      "name": "Test report styling",
+      "description": "Styles the layout, result colours, tables and summaries in gdUnit4 test reports; part of the demo's vendored test infrastructure."
+    },
+    "demo_project/addons/gdUnit4/src/reporters/html/template/folder_report.html": {
+      "name": "Results by folder",
+      "description": "Groups gdUnit4 test-suite results by folder with totals and success rates; part of the demo's vendored test infrastructure."
+    },
+    "demo_project/addons/gdUnit4/src/reporters/html/template/index.html": {
+      "name": "Test report overview",
+      "description": "Summarizes gdUnit4 results with suite, folder and log views; part of the demo's vendored test infrastructure."
+    },
+    "demo_project/addons/gdUnit4/src/reporters/html/template/suite_report.html": {
+      "name": "Test suite details",
+      "description": "Shows one gdUnit4 test suite's cases, outcomes and failure details; part of the demo's vendored test infrastructure."
+    },
+    "demo_project/addons/openxr_operator/DEBUGGER.md": {
+      "name": "Editor rescan test results",
+      "description": "Records which Godot launch modes support editor-triggered project rescans, with evidence, connection limits and untested export modes."
+    },
+    "demo_project/addons/openxr_operator/plugin.cfg": {
+      "name": "OpenXR Operator add-in",
+      "description": "Declares the demo's testing add-in for secured local commands, captures, controller input and editor rescans; its startup script is missing."
+    },
+    "demo_project/addons/oxr_debug_probe/plugin.cfg": {
+      "name": "Editor debug probe",
+      "description": "Declares the demo-only editor probe used to prove that project rescan messages reach the editor and return an acknowledgement."
+    },
+    "demo_project/INSTALL.md": {
+      "name": "Demo installation record",
+      "description": "Documents how the demo and bundled test tools were installed and rerun, and records the missing OpenXR Operator startup script."
+    },
+    "demo_project/VENDORED.md": {
+      "name": "Bundled gdUnit4 record",
+      "description": "Pins down the bundled gdUnit4 test tools by version, source revision and download checksum, and records their MIT licence."
+    }
+  }
+}
