@@ -91,7 +91,9 @@ def test_post_requires_origin_allowlist(engine: FakeEngine, tmp_path: Path) -> N
     assert client.post("/task", data=data, headers=ORIGIN).status_code == 302
 
 
-def test_referer_fallback_when_origin_stripped(engine: FakeEngine, tmp_path: Path) -> None:
+def test_referer_fallback_when_origin_stripped(
+    engine: FakeEngine, tmp_path: Path
+) -> None:
     client = _client(_runtime(engine, tmp_path, [FINISH]))
     data = {"token": "secret", "task": "x"}
     ok = client.post(
@@ -102,7 +104,9 @@ def test_referer_fallback_when_origin_stripped(engine: FakeEngine, tmp_path: Pat
     assert bad.status_code == 403
 
 
-def test_sec_fetch_site_same_origin_accepted(engine: FakeEngine, tmp_path: Path) -> None:
+def test_sec_fetch_site_same_origin_accepted(
+    engine: FakeEngine, tmp_path: Path
+) -> None:
     client = _client(_runtime(engine, tmp_path, [FINISH]))
     data = {"token": "secret", "task": "x"}
     ok = client.post("/task", data=data, headers={"Sec-Fetch-Site": "same-origin"})
