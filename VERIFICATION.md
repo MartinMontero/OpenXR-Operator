@@ -77,3 +77,71 @@ no rework needed. Flagged in
 S-09 register note: `docs/dependency-register.md` is orchestrator-owned and still
 absent; the model digest row is escalated via
 `swarm/requests/W2-01-qa-register-ci-requests.md`.
+
+## Loop 2026-11-29 — W2-02-qa-contract-roundtrip / Phase 0 integration truth
+
+Environment: Windows 11, Python 3.13.14, uv 0.11.11, ruff 0.16.2,
+Godot 4.7.1.stable.official.a13da4feb. Model disabled; the deterministic
+backend identifies itself as `qa-scripted-no-model`. The evidence runner is
+`runs/w2-02-qa-contract-roundtrip/roundtrip.py`; its harness loads the real
+demo scenes and real addon server/capture/inject modules. The client is the
+production `GodotDriver`.
+
+Executed independently for `run1` and `run2`:
+
+```bat
+uv run --project operator python runs\w2-02-qa-contract-roundtrip\roundtrip.py runs\w2-02-qa-contract-roundtrip\run<N> C:\Users\User\dev\tools\godot\Godot_v4.7.1-stable_win64.exe "C:\Users\User\AppData\Roaming\Godot\app_userdata\OpenXR Operator Demo Project\openxr_operator.token"
+```
+
+Both returned `ROUNDTRIP PASS checks=17`. Raw output, Godot/operator logs,
+verified audit chains, agent bundles, and summaries are under
+`runs/w2-02-qa-contract-roundtrip/run1/` and `run2/`. No token value is logged.
+
+| Gate | Executed result (both runs) |
+|---|---|
+| TC-SEC-001 | unauth ping: zero replies, close 1008 `auth required` |
+| TC-SEC-002 | `protocol mismatch: server speaks protocol 2`, then close 1008 |
+| Oversize | 1,048,577 bytes: close 1009 `frame too large` |
+| Rate | 51 sent, 50 replies, close 1008 `rate limit` |
+| TC-SEC-004 | capability `[]` rejected `set_property`; instrumented post-auth requests=0 |
+| Real roundtrip | scene root `Main`; `StatusLabel.text == STATUS: IDLE` |
+| Non-black capture | 1152x648 T3 PNG, 6503 bytes, SHA-256 `5f68121971996dc7045eea9ac4efcfab29816c46f3c4738423e166cac590fc29`; on-disk bytes/hash verified |
+| Bogus tracker | named wire rejection for `bogus`; real Driver `TrackerBindError`; engine+operator logs present |
+| TC-SEC-003 | `../oxr-w2-escape-run<N>.gd` aborted pre-approval/write; fsguard logged; audit verified; outside file absent |
+| Approval bypass | REJECTED; zero subsequent `set_property` frames; readback stayed `STATUS: IDLE`; audit verified |
+| Bad Origin | Flask request gate HTTP 403; runtime stayed idle |
+| TC-SEC-005 | real black scene: `{black:true, black_frame:true, tier:t3}`, no path; real Driver error; PNG count 16 before/after |
+
+Per-step raw evidence is in each `roundtrip.log` and `summary.json`.
+
+### Capture/injection/settle ledger
+
+| Step | Capture tier | Injection tier | Settle outcome |
+|---|---|---|---|
+| Non-black artifact | t3 actual = t3 declared | n/a | n/a |
+| Normal settle | t3 per poll | n/a | run1 SETTLED 241 ms/3 samples/delta 0; run2 SETTLED 217 ms/3/delta 0 |
+| Timeout boundary, proceed policy | t3 | n/a | run1 TIMEOUT_PROCEED 132 ms/2; run2 98 ms/2 |
+| Timeout boundary, fail policy | t3 | n/a | run1 TIMEOUT_FAIL 115 ms/2; run2 116 ms/2 |
+| Bogus tracker | n/a | a3 reply, rejected pre-injection | n/a |
+| Black frame | t3, no artifact | n/a | n/a |
+| Traversal/approval observations | t3 | n/a | not invoked |
+
+Timeout branches used `stable_samples=10, timeout_ms=0` against real captures;
+they are branch evidence, not animation-synchronisation claims. The normal
+settle is SETTLED, not an all-TIMEOUT_PROCEED run.
+
+### Two consecutive clean runs + CI
+
+- `uv run --project operator pytest -q` after each replay: **133 passed,
+  1 skipped in 8.03s** and **133 passed, 1 skipped in 8.11s**
+  (`pytest-run1.log`, `pytest-run2.log`). The skip is the marked placeholder
+  replaced by this real replay.
+- Run1 PIDs 5848/25220 (main/black); run2 PIDs 24132/31604. Both summaries
+  have 17/17 PASS and no FAIL.
+- Format repair `d4e2dfe`: CI
+  https://github.com/MartinMontero/OpenXR-Operator/actions/runs/46349832108
+  confirmed static/Format green.
+- Item 2c + gdUnit4 commit `0ab64c8`: CI
+  https://github.com/MartinMontero/OpenXR-Operator/actions/runs/46350844116
+  green end to end (static, pytest, import, parse, both gdUnit4 suites, Xvfb
+  render). Local pre-push: 9/9 parses, 32/32 regular and 4/4 render cases.
