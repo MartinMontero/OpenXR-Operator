@@ -13,7 +13,7 @@ Facebook's XR Operator demonstrated that an AI agent can meaningfully help build
 - **Open source.** The in-engine plugin is MIT-licensed (use it however you want). The agent is AGPL-3.0-or-later (modifications must stay open).
 - **Privacy-first.** The AI runs on your own machine by default. Your project's screenshots and scene data never leave your computer unless you explicitly opt in to a hosted AI provider — and even then, it connects to exactly one provider you choose, never silently (D-12).
 - **No vendor lock-in.** Facebook, OpenAI, and xAI are permanently blocked at the code level — not by policy, by architecture (D-11). The system is built for the open ecosystem, not to feed another platform's moat.
-- **Godot-native.** Built for Godot 4.7+, the open-source game engine. No Unity. No Unreal. No proprietary runtime.
+- **Godot-native today, multi-engine by roadmap.** Godot 4.7+ is the implemented runtime. Blender (D-16) and Unreal Engine (D-19) are approved roadmap items, but their drivers and real-engine verification have not shipped.
 
 ## Who this is for
 
@@ -65,11 +65,13 @@ Operate launchpad, Field guide, learning simulations, and Festival Lab. The site
 by a Cloudflare Worker and is independent of the project owner's laptop.
 
 The public site is deliberately read-only: it does **not** run Godot, host Ollama, or accept
-project mutations. To control a real project, each user installs the operator on the machine
-running their Godot project (or another runtime they control). That private runtime retains
-the loopback, token, Origin, and human-approval security contracts. Festival planner state
-stays in the visitor's browser. See `docs/CLOUDFLARE.md` for the architecture, deployment,
-health endpoint, and verification commands.
+project mutations. Its Engine tabs distinguish the available Godot installer from the
+Blender and Unreal Engine roadmaps; selecting a roadmap engine does not enable a driver.
+To control a real project, each user installs the operator on the machine running their
+Godot project. That private runtime retains the loopback, token, Origin, and human-approval
+security contracts. Festival planner state stays in the visitor's browser. See
+`docs/CLOUDFLARE.md` for the architecture, deployment, health endpoint, and verification
+commands.
 
 ## Getting started (local project control, no cloud required)
 

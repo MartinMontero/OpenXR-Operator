@@ -8,6 +8,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import TypeVar, cast
 
+from flask import render_template
+
 from openxr_operator.approval import PlainLanguageDiff
 from openxr_operator.ui.app import create_app
 from openxr_operator.ui.runtime import ApprovalRequest, UIRuntime
@@ -66,6 +68,19 @@ def _render(state: str = "idle", pending: tuple[ApprovalRequest, ...] = ()) -> s
     response = app.test_client().get("/?token=secret")
     assert response.status_code == 200
     return response.get_data(as_text=True)
+
+
+def _render_public() -> str:
+    runtime = cast(UIRuntime, _Runtime("idle", ()))
+    app = create_app(runtime, ui_token="secret")
+    with app.test_request_context("/"):
+        return render_template(
+            "index.html",
+            status=runtime.status(),
+            pending=[],
+            token="",
+            public=True,
+        )
 
 
 def _parse(page: str) -> list[Element]:
@@ -254,6 +269,51 @@ def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> No
         and 'data-view="festival"' in source
     )
     assert 'role="tablist"' in source and 'aria-selected="true"' in source
+
+
+def test_public_engine_tabs_show_real_availability_without_task_controls() -> None:
+    source = _render_public()
+    page = _parse(source)
+    tabs = [a for a in _elements(page, "button") if a.get("data-engine")]
+    assert [(a["data-engine"], a.get("aria-selected")) for a in tabs] == [
+        ("godot", "true"),
+        ("blender", "false"),
+        ("unreal", "false"),
+    ]
+    assert [a.get("tabindex") for a in tabs] == [None, "-1", "-1"]
+    panels = [a for a in _elements(page, "div") if a.get("data-engine-panel")]
+    assert [a["data-engine-panel"] for a in panels] == ["godot", "blender", "unreal"]
+    assert "hidden" not in panels[0]
+    assert "hidden" in panels[1] and "hidden" in panels[2]
+    for tab in tabs:
+        panel = _only([a for a in panels if a["id"] == tab["aria-controls"]])
+        assert panel["aria-labelledby"] == tab["id"]
+    for text in (
+        "Godot",
+        "Available now",
+        "Blender support is designed, not shipped.",
+        "Unreal Engine support is planned, not shipped.",
+        "Selecting this tab only shows the roadmap.",
+        "D-16",
+        "D-19",
+    ):
+        assert text in source
+    assert 'action="/task"' not in source
+    assert 'action="/approve"' not in source
+    assert "data-operator-status" not in source
+
+    local = _render()
+    assert "Godot is the only implemented local runtime." in local
+    assert "data-engine=" not in local
+
+
+def test_engine_tabs_use_accessible_keyboard_wiring_and_local_persistence() -> None:
+    script = (UI_ROOT / "static" / "workspace.js").read_text(encoding="utf-8")
+    assert 'wireTabs("[data-engine]", "[data-engine-panel]", "engine"' in script
+    assert 'store.set("engine", engine)' in script
+    assert 'store.get("engine", "godot")' in script
+    assert 'event.key === "ArrowRight"' in script
+    assert 'event.key === "Home"' in script and 'event.key === "End"' in script
 
 
 def test_light_and_dark_semantic_color_pairs_meet_wcag_aa() -> None:

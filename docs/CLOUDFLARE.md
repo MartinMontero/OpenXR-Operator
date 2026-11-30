@@ -26,6 +26,20 @@ The public site has no task-submission or approval implementation. It does not c
 hosted Godot session. Users install the operator from the repository to control a real
 project. The owner's laptop is not part of either plane.
 
+### Engine availability
+
+The public Operate launchpad exposes keyboard-accessible Engine tabs for Godot, Blender,
+and Unreal Engine. The selected tab is stored only in the visitor's browser.
+
+- **Godot — available now:** shows the existing local installation and project-control flow.
+- **Blender — planned next:** presents D-16 and the work required for a real driver.
+- **Unreal Engine — roadmap:** presents D-19 and the work required for a real driver.
+
+Blender and Unreal are visibility and roadmap choices, not execution backends. No driver,
+bridge, installer, or real-engine verification for either engine is present. The local UI
+continues to construct `GodotDriver` directly and does not offer an unsupported engine
+selector.
+
 Festival plans and checklist state remain in the visitor's browser local storage. The
 Worker has no accounts, project database, analytics beacon, or third-party frontend
 assets. Standard Cloudflare request/observability processing still applies.
@@ -69,7 +83,7 @@ contracts are not relaxed for public hosting.
 Start the Worker locally:
 
 ```bat
-npm run dev --prefix cloud
+npm run dev --prefix cloud -- --port 8787
 ```
 
 Then, in another terminal:
@@ -85,9 +99,11 @@ uv run --project operator --with playwright python tools/public_browser_review.p
 ```
 
 The review checks health, headers, read-only mutation behavior, real 404s, public honesty
-markers, installation links, navigation, simulations, planner math and persistence,
-mobile overflow, reduced motion, local-only request absence, and browser/CSP errors.
-Screenshots and results go to the ignored `runs/public-review/` directory. Playwright is
+markers, installation links, all three engine tabs, keyboard navigation, selection persistence
+without task execution, navigation, simulations, planner math and persistence, mobile overflow
+(including both roadmap panels), reduced motion, local-only request absence, and browser/CSP
+errors. The current local result is **25/25 checks passed**. Screenshots and results go to the
+ignored `runs/public-review/` directory (or the explicit `--out` directory). Playwright is
 transient verification tooling, not a runtime dependency.
 
 ## Deploy

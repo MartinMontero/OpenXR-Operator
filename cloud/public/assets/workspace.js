@@ -194,6 +194,10 @@ function wireTabs(buttonSelector, panelSelector, dataKey, onChange) {
   });
   return activate;
 }
+const activateEngine = wireTabs("[data-engine]", "[data-engine-panel]", "engine", (engine) => { store.set("engine", engine); });
+const savedEngine = store.get("engine", "godot");
+const initialEngine = $(`[data-engine="${savedEngine}"]`);
+if (initialEngine) activateEngine(initialEngine);
 wireTabs("[data-platform]", "[data-platform-panel]", "platform");
 const activateFormat = wireTabs("[data-format]", "[data-format-panel]", "format", (format) => { $("#planner-format").value = format; updatePlanner(); });
 

@@ -133,6 +133,43 @@ def main() -> None:
             .startswith("https://github.com/MartinMontero/OpenXR-Operator")
             and page.get_by_role("link", name="Source", exact=True).is_visible(),
         )
+        check(
+            "Godot, Blender, and Unreal Engine choices are visible",
+            page.locator("[data-engine]").count() == 3
+            and page.locator("#tab-engine-godot").get_attribute("aria-selected")
+            == "true"
+            and "Available now" in page.locator("#tab-engine-godot").inner_text()
+            and "Planned next" in page.locator("#tab-engine-blender").inner_text()
+            and "Roadmap" in page.locator("#tab-engine-unreal").inner_text(),
+        )
+        page.locator("#tab-engine-blender").click()
+        blender_visible = page.locator("#panel-engine-blender").is_visible()
+        blender_honest = (
+            "Blender support is designed, not shipped."
+            in page.locator("#panel-engine-blender").inner_text()
+        )
+        page.locator("#tab-engine-blender").press("ArrowRight")
+        check(
+            "engine tabs switch honestly with keyboard navigation",
+            blender_visible
+            and blender_honest
+            and page.locator("#panel-engine-godot").is_hidden()
+            and page.locator("#panel-engine-unreal").is_visible()
+            and page.locator("#tab-engine-unreal").get_attribute("aria-selected")
+            == "true"
+            and "Unreal Engine support is planned, not shipped."
+            in page.locator("#panel-engine-unreal").inner_text(),
+        )
+        page.reload(wait_until="networkidle")
+        check(
+            "roadmap engine choice persists without enabling execution",
+            page.locator("#tab-engine-unreal").get_attribute("aria-selected") == "true"
+            and page.locator("#panel-engine-unreal").is_visible()
+            and page.locator("#task").count() == 0
+            and page.locator('form[action="/task"]').count() == 0,
+        )
+        page.screenshot(path=str(out / "desktop-unreal-roadmap.png"), full_page=True)
+        page.locator("#tab-engine-godot").click()
         page.locator("[data-open-tour]").last.click()
         check("quick tour opens on demand", page.locator("#tour-dialog").is_visible())
         page.locator("[data-close-tour]").click()
@@ -180,6 +217,21 @@ def main() -> None:
                 page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),
             )
             if view == "operate":
+                for engine in ("blender", "unreal"):
+                    page.locator(f"#tab-engine-{engine}").click()
+                    check(
+                        f"mobile {engine} roadmap has no page overflow",
+                        page.locator(f"#panel-engine-{engine}").is_visible()
+                        and page.evaluate(
+                            "document.documentElement.scrollWidth <= innerWidth + 1"
+                        ),
+                    )
+                page.evaluate("window.scrollTo(0, 0)")
+                page.wait_for_function("window.scrollY === 0")
+                page.screenshot(
+                    path=str(out / "mobile-unreal-roadmap.png"), full_page=True
+                )
+                page.locator("#tab-engine-godot").click()
                 page.screenshot(path=str(out / "mobile-operate.png"), full_page=False)
         page.emulate_media(reduced_motion="reduce")
         check(

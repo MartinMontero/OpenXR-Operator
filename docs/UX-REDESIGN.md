@@ -6,7 +6,9 @@ The browser UI now has three destinations rather than one undifferentiated form:
 
 - **Operate** preserves the live Godot task and human-approval workflow. A three-step
   journey, example tasks, focused approval cards, honest result states, and nearby guidance
-  make the next action clear.
+  make the next action clear. The public launchpad also has Engine tabs for Godot
+  (available), Blender (planned next under D-16), and Unreal Engine (roadmap under D-19);
+  the latter two explain missing drivers rather than offering fake execution.
 - **Field guide** teaches the shared observe → decide → act → verify model with custom SVG
   diagrams, a clearly labelled learning simulation, capability filters, platform tabs,
   progressive setup details, a prompt builder, and explicit limits/sources.
@@ -51,7 +53,7 @@ welcome, technical, and gallery staffing still require production planning.
 - Hash deep links and browser history; all content remains present without JavaScript.
 - Native forms, buttons, labels, details/summary, and dialog; no inline handlers or remote
   assets. Existing token, Origin, loopback, CSP, and approval contracts are unchanged.
-- Arrow/Home/End keyboard support for platform and format tab sets.
+- Arrow/Home/End keyboard support for engine, platform, and format tab sets.
 - User-initiated tour with native focus containment and Escape; no forced first-run modal.
 - Explicit light/dark choice persisted locally; OS color preference is the initial default.
 - Learning simulations never send device commands. Copy actions have a visible status and
@@ -79,13 +81,14 @@ Focused Flask/UI suite:
 uv run --project operator pytest -q operator/tests/test_ui.py operator/tests/test_ui_accessibility.py operator/tests/test_ui_reconnect.py
 ```
 
-Result after redesign: **17 passed**. The full project suite and CI-equivalent Python coverage
-commands also passed: **192 passed, 2 skipped; 90.41% total coverage**, with `model.py`,
-`schema.py`, and `fsguard.py` at 100%. Ruff format/lint, strict mypy, Node syntax checking,
-and the vendor gate passed. Focused UI checks cover real task/approval HTTP behavior,
-token/Origin/CSP gates, decision fields, contextual control names, unique IDs, local assets,
-source boundaries, both themes' semantic color pairs, focus indicators, target sizing,
-responsive navigation, and reduced motion.
+Result after the engine-availability update: **19 passed**. The full project suite and
+CI-equivalent Python coverage command also passed: **194 passed, 2 skipped; 90.41% total
+coverage**, with `model.py`, `schema.py`, and `fsguard.py` at 100%. Ruff format/lint, strict
+mypy, Node syntax checking, and the vendor gate passed. Focused UI checks cover real
+task/approval HTTP behavior, token/Origin/CSP gates, decision fields, contextual control
+names, unique IDs, local assets, source boundaries, Godot-only local execution, all three
+public engine tabs, keyboard wiring, local selection persistence, both themes' semantic
+color pairs, focus indicators, target sizing, responsive navigation, and reduced motion.
 
 Real Chrome review (Playwright driving the installed Chrome executable):
 
@@ -99,11 +102,13 @@ dark mode, mobile overflow, reduced motion, and a task → approval → result r
 Screenshots and machine-readable results are under the ignored `runs/ux-review/` directory.
 Playwright is transient verification tooling, not a project dependency.
 
-The public Worker export passed a separate **20/20-check real-Chrome/HTTP review** against
+The public Worker export passed a separate **25/25-check real-Chrome/HTTP review** against
 `cf dev`: health and security headers, read-only mutations, 404 behavior, no task/status
-traffic, public runtime honesty, navigation, planner math and persistence, mobile overflow,
-reduced motion, and zero JavaScript/CSP errors. `npm run check --prefix cloud` covers stale
-export detection, generated Worker types, TypeScript, and the production build.
+traffic, public runtime honesty, all three engine choices, keyboard switching and selection
+persistence without execution, navigation, planner math and persistence, desktop/mobile
+layouts including both roadmap panels, reduced motion, and zero JavaScript/CSP errors.
+`npm run check --prefix cloud` covers stale export detection, generated Worker types,
+TypeScript, and the production build.
 
 ## Boundaries of this pass
 
