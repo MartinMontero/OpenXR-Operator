@@ -74,9 +74,31 @@ jobs:
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           unzip -q godot.zip && sudo mv Godot_v*_linux.x86_64 /usr/local/bin/godot
           sudo chmod +x /usr/local/bin/godot
+      - name: Import demo project (class cache for parse)
+        run: timeout 120 godot --headless --path demo_project --import
       - name: GDScript parse check (timeout-wrapped; warnings need gdlint, R-9)
         run: |
           find addon -name '*.gd' -print0 | while IFS= read -r -d '' f; do
-            timeout 60 godot --headless --check-only --script "$f" \
+            timeout 60 godot --headless --path demo_project --check-only --script "$(realpath "$f")" \
               || { echo "::error file=$f::parse failed"; exit 1; }
           done
+      - name: gdUnit4
+        run: |
+          set -o pipefail
+          godot --headless --path demo_project \
+            -s addons/gdUnit4/bin/GdUnitCmdTool.gd \
+            -a addon/tests -a addons/openxr_operator/tests \
+            -c -rd reports --ignoreHeadlessMode 2>&1 | tee demo_project/gdunit4.log
+          sed -r 's/\x1B\[[0-9;]*m//g' demo_project/gdunit4.log > demo_project/gdunit4-clean.log
+          grep -Eq 'Overall Summary:.*\| 0 errors \| 0 failures \|' demo_project/gdunit4-clean.log
+          grep -q 'Exit code: 0' demo_project/gdunit4-clean.log
+      - name: gdUnit4 render suite (capture)
+        run: |
+          set -o pipefail
+          xvfb-run -a godot --path demo_project --audio-driver Dummy \
+            -s addons/gdUnit4/bin/GdUnitCmdTool.gd \
+            -a addons/openxr_operator/tests_render -c -rd reports-render \
+            2>&1 | tee demo_project/gdunit4-render.log
+          sed -r 's/\x1B\[[0-9;]*m//g' demo_project/gdunit4-render.log > demo_project/gdunit4-render-clean.log
+          grep -Eq 'Overall Summary:.*\| 0 errors \| 0 failures \|' demo_project/gdunit4-render-clean.log
+          grep -q 'Exit code: 0' demo_project/gdunit4-render-clean.log
