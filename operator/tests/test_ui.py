@@ -79,7 +79,7 @@ def test_token_required(engine: FakeEngine, tmp_path: Path) -> None:
     assert client.get("/?token=wrong").status_code == 401
     ok = client.get("/?token=secret")
     assert ok.status_code == 200
-    assert b"No task yet" in ok.data  # empty state
+    assert b"Nothing to show yet" in ok.data  # empty state
 
 
 def test_post_requires_origin_allowlist(engine: FakeEngine, tmp_path: Path) -> None:

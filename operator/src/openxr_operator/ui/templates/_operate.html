@@ -1,124 +1,61 @@
-<section class="view operate-view" id="operate" data-view="operate" aria-labelledby="operate-title">
-  {% if public %}
-  <header class="view-heading">
-    <div><p class="eyebrow">PUBLIC WEB WORKSPACE</p><h1 id="operate-title">Explore in the cloud.<br><em>Create in your own project.</em></h1><p>Learn the system and plan an experience here. Choose Godot for the available local operator, or inspect the Blender and Unreal Engine roadmap.</p></div>
-    <p class="state status-badge status-idle"><span class="status-dot"></span><strong>Public site online</strong></p>
-  </header>
-  {% else %}
-  <header class="view-heading">
-    <div><p class="eyebrow">LIVE WORKSPACE</p><h1 id="operate-title">Direct the change.<br><em>Keep the final say.</em></h1><p>Describe one clear outcome. Review every proposed mutation. See the result.</p></div>
-    <p class="state status-badge status-{{ status.state }}" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot"></span><strong>{{ {"idle":"Ready", "running":"Working", "done":"Complete", "error":"Needs attention"}.get(status.state, status.state) }}</strong>{% if status.state == "running" %}<span class="spinner" aria-hidden="true"></span>{% endif %}</p>
-  </header>
-  {% endif %}
-  <button class="welcome-strip js-only" type="button" data-open-tour><span class="welcome-icon"><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg></span><span><strong>New here? Take the 60-second orientation.</strong><small>{{ 'See what runs in the cloud and what runs beside Godot.' if public else 'Learn the three-step loop before your first run.' }}</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
-  {% if public %}
-  <ol class="run-stepper" aria-label="Getting started">
-    <li class="active"><span>1</span><div><strong>Explore</strong><small>Use the public workspace</small></div></li>
-    <li><span>2</span><div><strong>Install</strong><small>Run your own operator</small></div></li>
-    <li><span>3</span><div><strong>Operate</strong><small>Approve every mutation</small></div></li>
-  </ol>
-  {% else %}
-  <ol class="run-stepper" aria-label="Task progress">
-    <li class="active"><span>1</span><div><strong>Describe</strong><small>Name a clear outcome</small></div></li>
-    <li class="{% if pending or status.state != 'idle' %}active{% endif %}"><span>2</span><div><strong>Review</strong><small>Approve each mutation</small></div></li>
-    <li class="{% if status.state == 'done' %}active{% endif %}"><span>3</span><div><strong>Verify</strong><small>Check the result</small></div></li>
-  </ol>
-  {% endif %}
-  <div class="operate-grid">
-    <div class="run-column">
-      {% if public %}
-      <section class="panel task-panel" aria-labelledby="task-heading">
-        <div class="panel-heading"><div><p class="section-number">START WITH THE REAL TOOL</p><h2 id="task-heading">Your public launchpad</h2></div><span class="subtle-label">Open source</span></div>
-        <section class="engine-picker" aria-labelledby="engine-picker-title">
-          <div class="engine-picker-heading"><div><p class="section-number">CHOOSE AN ENGINE</p><h3 id="engine-picker-title">One operating model. Clear availability.</h3></div><span class="subtle-label">D-16 / D-19 roadmap</span></div>
-          <div class="engine-tabs" role="tablist" aria-label="Engine availability">
-            <button id="tab-engine-godot" role="tab" aria-selected="true" aria-controls="panel-engine-godot" data-engine="godot"><span>Godot</span><small>Available now</small></button>
-            <button id="tab-engine-blender" role="tab" aria-selected="false" aria-controls="panel-engine-blender" data-engine="blender" tabindex="-1"><span>Blender</span><small>Planned next</small></button>
-            <button id="tab-engine-unreal" role="tab" aria-selected="false" aria-controls="panel-engine-unreal" data-engine="unreal" tabindex="-1"><span>Unreal Engine</span><small>Roadmap</small></button>
-          </div>
-          <div class="engine-panel" id="panel-engine-godot" role="tabpanel" aria-labelledby="tab-engine-godot" data-engine-panel="godot">
-            <div class="notice hosting-notice"><strong>This website is not connected to Godot.</strong><br>Cloudflare hosts the public guide and planning tools. To change a project, install the operator on the machine where that Godot project runs.</div>
-            <ol class="install-steps">
-              <li><strong>Install the prerequisites.</strong> Godot 4.7.1, Python 3.11+, uv, and Ollama.</li>
-              <li><strong>Download or clone this repository.</strong> Then run its launcher from the project folder.</li>
-              <li><strong>Open the private local URL.</strong> Describe a task and approve or reject each proposed mutation.</li>
-            </ol>
-            <div class="install-command"><span>Windows</span><pre><code>powershell -ExecutionPolicy Bypass -File tools\start-openxr-operator.ps1</code></pre></div>
-            <div class="install-command"><span>macOS / Linux</span><pre><code>sh tools/start-openxr-operator.sh</code></pre></div>
-            <div class="public-actions"><a class="button primary" href="https://github.com/MartinMontero/OpenXR-Operator#first-five-minutes-demo-no-code" target="_blank" rel="noopener noreferrer"><span>Get the installation guide</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a class="button secondary" href="#learn" data-view-link="learn">Explore the field guide</a></div>
-            <small class="install-note">The launcher starts Godot, the local agent, and the default local model. It does not connect your project to this public website.</small>
-          </div>
-          <div class="engine-panel roadmap-panel" id="panel-engine-blender" role="tabpanel" aria-labelledby="tab-engine-blender" data-engine-panel="blender" hidden>
-            <div class="engine-status"><span class="roadmap-tag">PLANNED NEXT · D-16</span><h4>Blender support is designed, not shipped.</h4></div>
-            <p>Blender is the next engine in the approved roadmap. Its Python API is a promising fit for scene observation and property control, but this repository does not yet include a Blender driver, bridge, installer, or real-Blender verification.</p>
-            <div class="roadmap-requirements"><strong>Required before Blender can be used</strong><ul><li>A Blender driver behind the existing frozen <code>Driver</code> contract.</li><li>Scene-tree, property, capture, and input implementations.</li><li>Token authentication, capability checks, human approval, and hash-chained audit records.</li><li>Real-engine tests, including an explicit Blender XR viewport capture design.</li></ul></div>
-            <p class="engine-boundary">Selecting this tab only shows the roadmap. It does not install Blender support or submit a task.</p>
-            <a class="text-link" href="https://github.com/MartinMontero/OpenXR-Operator/blob/main/swarm/decisions/D-16.md" target="_blank" rel="noopener noreferrer">Read the Blender decision <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-          </div>
-          <div class="engine-panel roadmap-panel" id="panel-engine-unreal" role="tabpanel" aria-labelledby="tab-engine-unreal" data-engine-panel="unreal" hidden>
-            <div class="engine-status"><span class="roadmap-tag">ROADMAP · D-19</span><h4>Unreal Engine support is planned, not shipped.</h4></div>
-            <p>Unreal Engine is accepted into the multi-engine product roadmap after Godot and Blender. No Unreal driver, editor/runtime bridge, installer, or real-Unreal verification is currently implemented.</p>
-            <div class="roadmap-requirements"><strong>Required before Unreal Engine can be used</strong><ul><li>An Unreal driver and editor/runtime bridge behind the frozen <code>Driver</code> contract.</li><li>Verified scene reflection, property control, capture, and input injection.</li><li>The same token, allowlist, plain-language approval, and audit gates as Godot.</li><li>Real-engine and XR-device evidence; roadmap acceptance alone is not support.</li></ul></div>
-            <p class="engine-boundary">Selecting this tab only shows the roadmap. It does not install Unreal support or submit a task.</p>
-            <a class="text-link" href="https://github.com/MartinMontero/OpenXR-Operator/blob/main/swarm/decisions/D-19.md" target="_blank" rel="noopener noreferrer">Read the multi-engine decision <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-          </div>
-        </section>
-      </section>
-      {% else %}
-      <section class="panel task-panel" aria-labelledby="task-heading">
-        <div class="panel-heading"><div><p class="section-number">YOUR TASK</p><h2 id="task-heading">What should change?</h2></div><span class="subtle-label">One task at a time</span></div>
-        <form method="post" action="{{ url_for('start_task') }}">
-          <input type="hidden" name="token" value="{{ token }}">
-          <label for="task">Describe a concrete, checkable outcome</label>
-          <textarea id="task" name="task" rows="4" placeholder="e.g. Set the status label text to STATUS: RED" {% if status.state == "running" %}disabled{% endif %}>{{ status.task }}</textarea>
-          <div class="example-row"><span>Try an example</span><button type="button" data-task-example="Set the status label text to STATUS: RED">Status text</button><button type="button" data-task-example="Make the status label red">Label color</button></div>
-          <div class="composer-foot"><small><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>You’ll review changes before they run.</small><button class="button primary start-task" type="submit" {% if status.state == "running" %}disabled{% endif %}><span>{{ "Task running" if status.state == "running" else "Start task" }}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
-        </form>
-      </section>
-      {% endif %}
-      {% if not public and pending %}
-      <section class="approval-zone" aria-labelledby="approval-heading">
-        <div class="approval-intro"><span class="approval-symbol"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span><div><p class="eyebrow">HUMAN DECISION</p><h2 id="approval-heading" tabindex="-1">Needs your approval</h2><p>Nothing changes until you choose.</p></div></div>
-        {% for req in pending %}
-        <article class="approval-card" aria-labelledby="approval-{{ loop.index }}-heading">
-          <div class="approval-card-top"><span class="change-tag">PROPOSED CHANGE {{ loop.index }}</span><span>1 mutation</span></div>
-          <h3 id="approval-{{ loop.index }}-heading">{{ req.diff.title }}</h3>
-          <ul class="change-list">{% for line in req.diff.lines %}<li><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg><span>{{ line }}</span></li>{% endfor %}</ul>
-          <details class="rationale-details"><summary>Why the agent proposed this <span>unverified</span></summary><p class="rationale">The agent’s rationale (its words, not verified): <em>{{ req.diff.rationale or "(none given)" }}</em></p></details>
-          <div class="approval-actions">
-            <form method="post" action="{{ url_for('approve') }}"><input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="id" value="{{ req.id }}"><input type="hidden" name="approved" value="0"><button class="button secondary reject" type="submit" aria-label="Reject: {{ req.diff.title }}">Reject</button></form>
-            <form method="post" action="{{ url_for('approve') }}"><input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="id" value="{{ req.id }}"><input type="hidden" name="approved" value="1"><button class="button primary approve" type="submit" aria-label="Approve: {{ req.diff.title }}"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Approve change</button></form>
-          </div>
-          <small class="decision-note">This decision applies only to the change shown above.</small>
-        </article>
-        {% endfor %}
-      </section>
-      {% endif %}
-      {% if public %}
-      <section class="panel result-panel" aria-labelledby="result-heading">
-        <div class="panel-heading"><div><p class="section-number">HOSTING BOUNDARY</p><h2 id="result-heading">What runs where</h2></div><span class="verified-label"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>No owner laptop required</span></div>
-        <div class="hosting-grid">
-          <section><span class="hosting-label">ON CLOUDFLARE</span><h3>Public workspace</h3><p>Field guide, learning simulations, Festival Lab, installation links, and the health endpoint. Available independently of the project owner’s computer.</p></section>
-          <section><span class="hosting-label">ON EACH USER’S RUNTIME</span><h3>Real Godot control</h3><p>Godot, the Python agent, the default Ollama model, project data, and approval decisions. A Worker does not execute Godot or connect to a visitor’s localhost.</p></section>
+<section class="view operate-view {{ 'product-home' if public else 'local-workspace' }}" id="operate" data-view="operate" aria-labelledby="operate-title">
+{% if public %}
+{% include "_product.html" %}
+{% else %}
+<header class="view-heading">
+  <div><p class="eyebrow">YOUR GODOT WORKSPACE</p><h1 id="operate-title">What would you like to change?<br><em>Take it one approved step at a time.</em></h1><p>Describe the result in your own words. OpenXR Operator will inspect the scene and ask before it changes anything.</p></div>
+  <p class="state status-badge status-{{ status.state }}" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot"></span><strong>{{ {"idle":"Ready", "running":"Working", "done":"Complete", "error":"Needs attention"}.get(status.state, status.state) }}</strong>{% if status.state == "running" %}<span class="spinner" aria-hidden="true"></span>{% endif %}</p>
+</header>
+<button class="welcome-strip js-only" type="button" data-open-tour><span class="welcome-icon"><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg></span><span><strong>New here? Take the 60-second tour.</strong><small>See how your request becomes an approved change.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+<ol class="run-stepper" aria-label="Task progress">
+  <li class="active"><span>1</span><div><strong>Describe</strong><small>Say what you need</small></div></li>
+  <li class="{% if pending or status.state != 'idle' %}active{% endif %}"><span>2</span><div><strong>Review</strong><small>Choose what happens</small></div></li>
+  <li class="{% if status.state == 'done' %}active{% endif %}"><span>3</span><div><strong>Verify</strong><small>Check the result</small></div></li>
+</ol>
+<div class="operate-grid">
+  <div class="run-column">
+    <section class="panel task-panel" aria-labelledby="task-heading">
+      <div class="panel-heading"><div><p class="section-number">START A TASK</p><h2 id="task-heading">What can I help you do?</h2></div><span class="subtle-label">One task at a time</span></div>
+      <form method="post" action="{{ url_for('start_task') }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        <label for="task">Describe the change and how you’ll check it</label>
+        <textarea id="task" name="task" rows="4" placeholder="For example: Set the status label text to STATUS: RED" {% if status.state == "running" %}disabled{% endif %}>{{ status.task }}</textarea>
+        <div class="example-row"><span>Need a starting point?</span><button type="button" data-task-example="Set the status label text to STATUS: RED">Change status text</button><button type="button" data-task-example="Make the status label red">Change label color</button></div>
+        <div class="composer-foot"><small><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>You’ll see each change before it runs.</small><button class="button primary start-task" type="submit" {% if status.state == "running" %}disabled{% endif %}><span>{{ "Task running" if status.state == "running" else "Start task" }}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
+      </form>
+    </section>
+    {% if pending %}
+    <section class="approval-zone" aria-labelledby="approval-heading">
+      <div class="approval-intro"><span class="approval-symbol"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span><div><p class="eyebrow">YOUR DECISION</p><h2 id="approval-heading" tabindex="-1">Needs your approval</h2><p>Take a look. Nothing changes until you choose.</p></div></div>
+      {% for req in pending %}
+      <article class="approval-card" aria-labelledby="approval-{{ loop.index }}-heading">
+        <div class="approval-card-top"><span class="change-tag">PROPOSED CHANGE {{ loop.index }}</span><span>One change</span></div>
+        <h3 id="approval-{{ loop.index }}-heading">{{ req.diff.title }}</h3>
+        <ul class="change-list">{% for line in req.diff.lines %}<li><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg><span>{{ line }}</span></li>{% endfor %}</ul>
+        <details class="rationale-details"><summary>Why the agent suggested this <span>unverified</span></summary><p class="rationale">The agent’s rationale (its words, not verified): <em>{{ req.diff.rationale or "(none given)" }}</em></p></details>
+        <div class="approval-actions">
+          <form method="post" action="{{ url_for('approve') }}"><input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="id" value="{{ req.id }}"><input type="hidden" name="approved" value="0"><button class="button secondary reject" type="submit" aria-label="Reject: {{ req.diff.title }}">Reject</button></form>
+          <form method="post" action="{{ url_for('approve') }}"><input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="id" value="{{ req.id }}"><input type="hidden" name="approved" value="1"><button class="button primary approve" type="submit" aria-label="Approve: {{ req.diff.title }}"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Approve change</button></form>
         </div>
-        <p class="hosting-footnote">Festival plans and checklist state stay in this browser’s local storage. This public Worker has no accounts, project database, task submission route, or approval route.</p>
-        <a class="text-link" href="https://github.com/MartinMontero/OpenXR-Operator/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Read the security model <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-      </section>
-      {% else %}
-      <section class="panel result-panel" aria-labelledby="result-heading">
-        <div class="panel-heading"><div><p class="section-number">RESULT</p><h2 id="result-heading">What happened</h2></div>{% if status.state == "done" %}<span class="verified-label"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Run finished</span>{% endif %}</div>
-        {% if status.state == "error" %}<div class="result-message error" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg><div><strong>Something went wrong</strong><p>{{ status.error }}</p><small>Review the run log and verify project state before retrying.</small></div></div>
-        {% elif status.summary %}<div class="result-message success"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><div><strong>Agent report</strong><p>{{ status.summary }}</p><small>Verify the scene yourself before continuing.</small></div></div>
-        {% elif status.state == "running" %}<div class="empty-result"><div class="working-illustration" aria-hidden="true"><span></span><span></span><span></span></div><h3>Working through the loop</h3><p class="muted">Approvals will appear here when the agent proposes a change.</p></div>
-        {% else %}<div class="empty-result"><svg class="empty-illustration" viewBox="0 0 260 100" role="img" aria-label="A scene frame, an inspection cursor, and a verified result"><rect x="15" y="14" width="120" height="72" rx="12"/><path d="M29 67 55 42l22 17 18-24 26 32M45 29h20"/><path class="accent-stroke" d="m109 55 25 25m-2-33 9 2-4 8"/><rect class="accent-fill" x="166" y="25" width="76" height="50" rx="12"/><path class="check-stroke" d="m188 50 10 10 21-23"/></svg><h3>No task yet</h3><p class="muted">Your result will appear here after your first run.</p></div>{% endif %}
-      </section>
-      {% endif %}
-    </div>
-    <aside class="run-aside" aria-label="Run guidance">
-      <section class="safety-card"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><h2>A human stays in the loop.</h2><p>{{ 'After installation, the private browser UI talks to its local agent. Only that agent talks to Godot.' if public else 'The browser talks to the local agent. Only the agent talks to Godot.' }}</p><ul><li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Schema and capability checked</li><li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>No auto-approve mode</li><li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Decisions written to the audit log</li></ul></section>
-      <details class="guidance-card"><summary><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Write a better task</span></summary><div><p>Make it easy to act—and easy to check.</p><ol><li><strong>Target</strong> one object or file.</li><li><strong>Change</strong> one property or behavior.</li><li><strong>Verify</strong> the visible or readable result.</li></ol><p class="mini-example">“Set StatusLabel.text to STATUS: RED” is clearer than “make it better.”</p></div></details>
-      <details class="guidance-card"><summary><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>Known v1.0.0 boundaries</span></summary><div>{% if public %}<p>This public deployment provides learning and planning tools, not a hosted Godot session. Real project control requires the installed local runtime.</p>{% endif %}<p>T2/T3 screen capture only; no executed headset capture or export-template debugger-cell test. Local CPU inference can be slow. The <code>assign_script</code> editor path is not wired.</p><p>Godot is the only implemented local runtime. Blender and Unreal Engine remain roadmap items (D-16/D-19), not selectable execution backends.</p><p>Unit coverage is not a headset or usability guarantee.</p></div></details>
-      <a class="text-link" href="#learn" data-view-link="learn">Understand the full system <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-    </aside>
+        <small class="decision-note">Your choice applies only to the change shown above.</small>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+    <section class="panel result-panel" aria-labelledby="result-heading">
+      <div class="panel-heading"><div><p class="section-number">THE OUTCOME</p><h2 id="result-heading">Here’s what happened</h2></div>{% if status.state == "done" %}<span class="verified-label"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Task complete</span>{% endif %}</div>
+      {% if status.state == "error" %}<div class="result-message error" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg><div><strong>That didn’t work</strong><p>{{ status.error }}</p><small>Check the run log and your project before trying again.</small></div></div>
+      {% elif status.summary %}<div class="result-message success"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><div><strong>The agent’s report</strong><p>{{ status.summary }}</p><small>Take a look at the scene yourself before moving on.</small></div></div>
+      {% elif status.state == "running" %}<div class="empty-result"><div class="working-illustration" aria-hidden="true"><span></span><span></span><span></span></div><h3>Working on it</h3><p class="muted">If the agent suggests a change, its approval card will appear above.</p></div>
+      {% else %}<div class="empty-result"><svg class="empty-illustration" viewBox="0 0 260 100" role="img" aria-label="A scene frame, an inspection cursor, and a verified result"><rect x="15" y="14" width="120" height="72" rx="12"/><path d="M29 67 55 42l22 17 18-24 26 32M45 29h20"/><path class="accent-stroke" d="m109 55 25 25m-2-33 9 2-4 8"/><rect class="accent-fill" x="166" y="25" width="76" height="50" rx="12"/><path class="check-stroke" d="m188 50 10 10 21-23"/></svg><h3>Nothing to show yet</h3><p class="muted">Start a task and the result will appear here.</p></div>{% endif %}
+    </section>
   </div>
+  <aside class="run-aside" aria-label="Help and safety">
+    <section class="safety-card"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><h2>You make the final call.</h2><p>The agent can look at your Godot scene, but it must ask before every change.</p><ul><li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Only allowed actions can run</li><li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>No automatic approvals</li><li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Every decision is recorded</li></ul></section>
+    <details class="guidance-card"><summary><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Tips for a clear task</span></summary><div><p>Make the request easy to understand and easy to check.</p><ol><li><strong>Name</strong> the object or file.</li><li><strong>Describe</strong> one change.</li><li><strong>Say</strong> what the result should look like.</li></ol><p class="mini-example">“Set StatusLabel.text to STATUS: RED” gives the agent a clear target and result.</p></div></details>
+    <details class="guidance-card"><summary><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>Good to know in v1.0.0</span></summary><div><p>Godot is the only implemented local runtime. Blender and Unreal Engine are roadmap items, not execution backends.</p><p>Screen capture uses T2/T3 paths; an executed headset capture is not included. Local CPU inference can be slow, and the <code>assign_script</code> editor path is not wired.</p><p>Tests are useful evidence, but they are not a substitute for trying your actual headset and workflow.</p></div></details>
+    <a class="text-link" href="#learn" data-view-link="learn">Visit the field guide<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+  </aside>
+</div>
+{% endif %}
 </section>

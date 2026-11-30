@@ -94,7 +94,7 @@ try:
             and not page.locator("#learn").is_visible(),
         )
         page.screenshot(path=str(OUT / "desktop-operate.png"), full_page=False)
-        page.get_by_role("button", name="Quick tour").click()
+        page.get_by_role("button", name="Take the tour").click()
         check("tour opens", page.locator("#tour-dialog").is_visible())
         page.get_by_role("button", name="Next").click()
         page.get_by_role("button", name="Next").click()

@@ -248,10 +248,12 @@ def test_markup_has_no_inline_handlers_positive_tab_order_or_remote_assets() -> 
 def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> None:
     source = _render()
     for text in (
-        "Direct the change.",
-        "Two products. One operating idea.",
+        "What would you like to change?",
+        "A good run starts with a small, clear task.",
+        "Two tools, similar ideas.",
         "No device commands are sent",
-        "Eight ways to understand and act.",
+        "Explore Meta’s eight XR tool groups.",
+        "They are not a feature list for OpenXR Operator’s Godot runtime.",
         "Unity 6000.0.x+",
         "v207+",
         "1.17.0+",
@@ -291,9 +293,9 @@ def test_public_engine_tabs_show_real_availability_without_task_controls() -> No
     for text in (
         "Godot",
         "Available now",
-        "Blender support is designed, not shipped.",
+        "Blender is on the roadmap, but you can’t use it yet.",
         "Unreal Engine support is planned, not shipped.",
-        "Selecting this tab only shows the roadmap.",
+        "This is a roadmap preview.",
         "D-16",
         "D-19",
     ):
@@ -305,6 +307,27 @@ def test_public_engine_tabs_show_real_availability_without_task_controls() -> No
     local = _render()
     assert "Godot is the only implemented local runtime." in local
     assert "data-engine=" not in local
+
+
+def test_public_home_is_product_first_and_drops_hosting_claims() -> None:
+    source = _render_public()
+    page = _parse(source)
+    for text in (
+        "Build XR with an AI partner.",
+        "A real operator for your Godot project.",
+        "Example run · not a live session",
+        "Use the model setup that works for you.",
+        "This public site does not run Godot or accept project changes.",
+        "The field guide has practical task tips",
+    ):
+        assert text in source
+    assert (
+        len([a for a in _elements(page, "span") if a.get("class") == "feature-tag"])
+        == 6
+    )
+    assert 'id="product-preview"' in source and 'id="get-started"' in source
+    assert 'class="hosting-grid"' not in source
+    assert 'class="hosting-notice"' not in source
 
 
 def test_engine_tabs_use_accessible_keyboard_wiring_and_local_persistence() -> None:

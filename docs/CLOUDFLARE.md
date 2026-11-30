@@ -7,9 +7,9 @@
 - **Worker name:** `openxr-operator`
 - **Source:** <https://github.com/MartinMontero/OpenXR-Operator>
 
-The Worker serves the Operate launchpad, Field guide, Festival Lab, static assets, and
-health endpoint. It is independent of the project owner's laptop. No custom domain or
-Cloudflare zone is changed by this deployment.
+The Worker serves the product overview, Godot quickstart, Field guide, Festival Lab,
+static assets, and health endpoint. No custom domain or Cloudflare zone is changed by this
+deployment.
 
 ## Runtime boundary
 
@@ -19,16 +19,16 @@ has two explicitly separate planes:
 
 | Plane | Runs where | Responsibility |
 |---|---|---|
-| Public web | Cloudflare Worker + Workers Static Assets | Read-only launchpad, learning content, simulations, Festival planner, source/install links, health |
+| Public web | Cloudflare Worker + Workers Static Assets | Read-only product overview, learning content, simulations, Festival planner, source/install links, health |
 | Project control | Each user's own Godot machine or another runtime they operate | Godot addon, Python agent, local/private UI, model, project data, approvals, audit records |
 
 The public site has no task-submission or approval implementation. It does not claim a
 hosted Godot session. Users install the operator from the repository to control a real
-project. The owner's laptop is not part of either plane.
+project.
 
 ### Engine availability
 
-The public Operate launchpad exposes keyboard-accessible Engine tabs for Godot, Blender,
+The public Operate page exposes keyboard-accessible Engine tabs for Godot, Blender,
 and Unreal Engine. The selected tab is stored only in the visitor's browser.
 
 - **Godot — available now:** shows the existing local installation and project-control flow.

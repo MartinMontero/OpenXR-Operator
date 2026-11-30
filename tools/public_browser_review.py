@@ -114,11 +114,14 @@ def main() -> None:
         )
         page.goto(f"{base}/#operate", wait_until="networkidle")
         check(
-            "public launchpad is honest about the Godot boundary",
-            page.get_by_text(
-                "This website is not connected to Godot.", exact=True
-            ).is_visible()
-            and "No owner laptop required" in page.locator("#operate").inner_text(),
+            "public home leads with the product and an honest example run",
+            page.locator("#product-preview").is_visible()
+            and "Example run · not a live session"
+            in page.locator("#product-preview").inner_text()
+            and page.locator(".product-feature-grid article").count() == 6
+            and "This public site does not run Godot or accept project changes."
+            in page.locator("#get-started").inner_text()
+            and page.locator(".hosting-grid").count() == 0,
         )
         check(
             "public export has no live task controls or status poller",
@@ -128,7 +131,7 @@ def main() -> None:
         )
         check(
             "installation and source links are available",
-            page.get_by_role("link", name="Get the installation guide")
+            page.get_by_role("link", name="Open the quickstart")
             .get_attribute("href")
             .startswith("https://github.com/MartinMontero/OpenXR-Operator")
             and page.get_by_role("link", name="Source", exact=True).is_visible(),
@@ -140,12 +143,12 @@ def main() -> None:
             == "true"
             and "Available now" in page.locator("#tab-engine-godot").inner_text()
             and "Planned next" in page.locator("#tab-engine-blender").inner_text()
-            and "Roadmap" in page.locator("#tab-engine-unreal").inner_text(),
+            and "On the roadmap" in page.locator("#tab-engine-unreal").inner_text(),
         )
         page.locator("#tab-engine-blender").click()
         blender_visible = page.locator("#panel-engine-blender").is_visible()
         blender_honest = (
-            "Blender support is designed, not shipped."
+            "Blender is on the roadmap, but you can’t use it yet."
             in page.locator("#panel-engine-blender").inner_text()
         )
         page.locator("#tab-engine-blender").press("ArrowRight")
@@ -173,6 +176,8 @@ def main() -> None:
         page.locator("[data-open-tour]").last.click()
         check("quick tour opens on demand", page.locator("#tour-dialog").is_visible())
         page.locator("[data-close-tour]").click()
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_function("window.scrollY === 0")
         page.screenshot(path=str(out / "desktop-operate.png"), full_page=True)
 
         page.locator('.primary-nav a[data-view-link="learn"]').click()
@@ -186,6 +191,8 @@ def main() -> None:
             "capability explorer remains interactive",
             page.locator("[data-capability]:visible").count() > 0,
         )
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_function("window.scrollY === 0")
         page.screenshot(path=str(out / "desktop-guide.png"), full_page=True)
 
         page.locator('.primary-nav a[data-view-link="festival"]').click()
@@ -202,6 +209,8 @@ def main() -> None:
             "planner survives reload",
             page.locator("#participant-count").input_value() == "25",
         )
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_function("window.scrollY === 0")
         page.screenshot(path=str(out / "desktop-festival.png"), full_page=True)
         page.locator("[data-theme-toggle]").click()
         check(
@@ -232,6 +241,8 @@ def main() -> None:
                     path=str(out / "mobile-unreal-roadmap.png"), full_page=True
                 )
                 page.locator("#tab-engine-godot").click()
+                page.evaluate("window.scrollTo(0, 0)")
+                page.wait_for_function("window.scrollY === 0")
                 page.screenshot(path=str(out / "mobile-operate.png"), full_page=False)
         page.emulate_media(reduced_motion="reduce")
         check(

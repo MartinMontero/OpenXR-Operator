@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102a2c">
-  <meta name="description" content="OpenXR Operator: a public field guide, planning workspace, and installation launchpad for human-approved AI assistance, with Godot available and Blender and Unreal Engine on the roadmap.">
-  <title>OpenXR Operator — Create with confidence</title>
+  <meta name="description" content="Meet OpenXR Operator, the open-source AI partner for Godot XR projects. Inspect scenes, review proposed changes, and keep control of every mutation.">
+  <title>OpenXR Operator — Your AI partner for Godot XR</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') if public else url_for('static', filename='style.css', token=token) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='product.css') if public else url_for('static', filename='product.css', token=token) }}">
 </head>
 <body class="{{ 'public-deployment' if public else 'local-deployment' }}">
   <a class="skip-link" href="#main-content">Skip to workspace</a>
@@ -19,21 +20,21 @@
         <span><strong>OpenXR</strong><small>OPERATOR</small></span>
       </a>
       <nav class="primary-nav" aria-label="Workspace">
-        <a href="#operate" data-view-link="operate" aria-label="Operate" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span>Operate<small>{{ 'Install & create' if public else 'Create & approve' }}</small></span></a>
-        <a href="#learn" data-view-link="learn" aria-label="Field guide"><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Field guide<small>Understand the system</small></span></a>
-        <a href="#festival" data-view-link="festival" aria-label="Festival lab"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><span>Festival lab<small>Design the experience</small></span></a>
+        <a href="#operate" data-view-link="operate" aria-label="Operate" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span>Operate<small>{{ 'Meet the operator' if public else 'Your Godot workspace' }}</small></span></a>
+        <a href="#learn" data-view-link="learn" aria-label="Field guide"><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Field guide<small>Tips, tools, and examples</small></span></a>
+        <a href="#festival" data-view-link="festival" aria-label="Festival lab"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><span>Festival lab<small>Plan a shared XR experience</small></span></a>
       </nav>
       <div class="sidebar-spacer"></div>
-      <div class="trust-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><div><strong>{{ 'Public learning workspace' if public else 'You have the final say' }}</strong><span>{{ 'Live control stays on your runtime.' if public else 'Every mutation needs approval.' }}</span></div></div>
-      <div class="sidebar-foot"><span class="live-dot"></span> {{ 'Cloudflare Worker' if public else 'Local workspace' }} <span>{{ 'Public web' if public else 'v1.0.0' }}</span></div>
+      <div class="trust-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><div><strong>You make the final call</strong><span>Every change needs your approval.</span></div></div>
+      <div class="sidebar-foot"><span class="live-dot"></span> {{ 'OpenXR Operator' if public else 'Local workspace' }} <span>v1.0.0</span></div>
     </aside>
     <div class="app-body">
       <header class="topbar">
         <a class="mobile-brand" href="#operate" data-view-link="operate" aria-label="OpenXR Operator home"><svg class="icon" aria-hidden="true"><use href="#i-headset"></use></svg><strong>OXR</strong></a>
-        <div class="topbar-context"><span class="live-dot"></span><span id="view-context">{{ 'Public launchpad' if public else 'Godot workspace' }}</span><span class="topbar-divider"></span><span class="muted">{{ 'Cloudflare Worker' if public else 'Loopback UI' }}</span></div>
+        <div class="topbar-context"><span class="live-dot"></span><span id="view-context">{{ 'Product overview' if public else 'Godot workspace' }}</span><span class="topbar-divider"></span><span class="muted">{{ 'v1.0.0 · Open source' if public else 'On this machine' }}</span></div>
         <div class="topbar-actions">
           <a class="button quiet" href="https://github.com/MartinMontero/OpenXR-Operator" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg><span>Source</span></a>
-          <button class="button quiet js-only" type="button" data-open-tour><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Quick tour</span></button>
+          <button class="button quiet js-only" type="button" data-open-tour><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Take the tour</span></button>
           <button class="icon-button" type="button" data-theme-toggle aria-label="Use dark theme" aria-pressed="false"><svg class="icon theme-light" aria-hidden="true"><use href="#i-sun"></use></svg><svg class="icon theme-dark" aria-hidden="true"><use href="#i-moon"></use></svg></button>
         </div>
       </header>
@@ -41,7 +42,7 @@
         data-state="{{ status.state }}" data-task="{{ status.task }}"
         data-summary="{{ status.summary }}" data-error="{{ status.error }}"
         data-pending='{{ status.pending | tojson }}'{% endif %}>
-        <noscript><p class="notice">{{ 'JavaScript is off. All three sections remain readable; interactive simulations and saved planners need JavaScript.' if public else 'JavaScript is off. All three sections are visible; task submission and approvals still work.' }}</p></noscript>
+        <noscript><p class="notice">{{ 'JavaScript is off. You can still read every section. Turn it on to use the interactive examples and save planner choices.' if public else 'JavaScript is off. You can still submit tasks and respond to approval requests; the tour and other enhancements will be unavailable.' }}</p></noscript>
         {% include "_operate.html" %}
         {% include "_learn.html" %}
         {% include "_festival.html" %}
@@ -52,13 +53,13 @@
     <div class="dialog-top"><span class="eyebrow">60-second orientation</span><button class="icon-button" type="button" data-close-tour aria-label="Close tour"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
     <div class="tour-visual" aria-hidden="true"><svg class="icon"><use href="#i-headset"></use></svg><span></span><svg class="icon"><use href="#i-shield"></use></svg><span></span><svg class="icon"><use href="#i-check"></use></svg></div>
     {% if public %}
-    <div data-tour-slide="0"><p class="step-kicker">01 / 03 → EXPLORE</p><h2 id="tour-title">Start anywhere. No setup needed.</h2><p>This public site hosts the field guide, learning simulations, and Festival Lab. It is not connected to a Godot project.</p></div>
-    <div data-tour-slide="1" hidden><p class="step-kicker">02 / 03 → INSTALL</p><h2>Run the real operator on your project.</h2><p>Install the open-source agent on the machine running Godot. That local approval loop—not this public website—controls your project.</p></div>
-    <div data-tour-slide="2" hidden><p class="step-kicker">03 / 03 → CREATE</p><h2>Keep the final say.</h2><p>Describe a clear result, review each proposed mutation, and verify the scene. Explore the field guide before your first run.</p></div>
+    <div data-tour-slide="0"><p class="step-kicker">01 / 03 → MEET THE OPERATOR</p><h2 id="tour-title">An AI partner for your Godot XR project.</h2><p>Inspect a scene, request a focused change, or exercise an XR interaction. The example on this page shows the workflow; the installed app connects to your project.</p></div>
+    <div data-tour-slide="1" hidden><p class="step-kicker">02 / 03 → TRY IT</p><h2>Start small with the included demo.</h2><p>Follow the Godot quickstart, run the launcher, and ask for one clear change. You’ll get a plain-language request before anything happens.</p></div>
+    <div data-tour-slide="2" hidden><p class="step-kicker">03 / 03 → MAKE IT YOURS</p><h2>Build, check, and keep the evidence.</h2><p>Approve only the changes you want, verify the result in your scene, and use the field guide for practical tips and deeper technical background.</p></div>
     {% else %}
-    <div data-tour-slide="0"><p class="step-kicker">01 / 03 → DIRECT</p><h2 id="tour-title">Start with one clear outcome.</h2><p>Name the object, the change, and what success looks like. The agent works on one task at a time.</p></div>
-    <div data-tour-slide="1" hidden><p class="step-kicker">02 / 03 → REVIEW</p><h2>Nothing changes behind your back.</h2><p>Read each plain-language request. Approve that exact mutation or reject it. The agent’s rationale is useful, but unverified.</p></div>
-    <div data-tour-slide="2" hidden><p class="step-kicker">03 / 03 → UNDERSTAND</p><h2>Turn each run into practical wisdom.</h2><p>Explore the visual field guide, then use Festival Lab to design a consent-first, human-led Vancouver experience.</p></div>
+    <div data-tour-slide="0"><p class="step-kicker">01 / 03 → DESCRIBE</p><h2 id="tour-title">Start with one clear outcome.</h2><p>Name what you want to change and how you’ll know it worked. The agent handles one task at a time.</p></div>
+    <div data-tour-slide="1" hidden><p class="step-kicker">02 / 03 → REVIEW</p><h2>You decide what happens.</h2><p>Read the request in plain language, then approve or reject that exact change. The agent’s explanation can be helpful, but it isn’t proof.</p></div>
+    <div data-tour-slide="2" hidden><p class="step-kicker">03 / 03 → VERIFY</p><h2>Check the result for yourself.</h2><p>Inspect the scene and review the run record. When you want more detail, the field guide and Festival Lab are here to help.</p></div>
     {% endif %}
     <div class="dialog-actions"><button class="button secondary" type="button" data-tour-back disabled>Back</button><div class="tour-dots" aria-label="Tour progress"><span class="active"></span><span></span><span></span></div><button class="button primary" type="button" data-tour-next>Next</button></div>
   </dialog>

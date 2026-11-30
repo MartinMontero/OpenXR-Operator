@@ -1,0 +1,39 @@
+<header class="product-hero" aria-labelledby="operate-title">
+  <div class="product-hero-copy">
+    <p class="eyebrow">OPEN-SOURCE AI FOR GODOT XR</p>
+    <h1 id="operate-title">Build XR with an AI partner. <em>You make the final call.</em></h1>
+    <p>OpenXR Operator can inspect your running Godot project, help change a scene, and test XR interactions. It explains each proposed change and waits for your approval.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="#get-started">Get started with Godot<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      <a class="button secondary" href="#product-preview">See a typical run</a>
+    </div>
+    <ul class="hero-meta" aria-label="Product facts"><li>v1.0.0</li><li>Godot 4.7.1</li><li>Free and open source</li></ul>
+  </div>
+  <div class="product-preview" id="product-preview" aria-labelledby="preview-title">
+    <div class="preview-topbar"><div class="preview-brand"><svg class="icon" aria-hidden="true"><use href="#i-headset"></use></svg><strong id="preview-title">OpenXR Operator</strong></div><span class="preview-status"><span class="live-dot"></span>Ready</span></div>
+    <div class="preview-context"><span>Demo project</span><span>Example run · not a live session</span></div>
+    <div class="preview-body">
+      <div class="preview-main">
+        <div class="preview-task"><span>YOUR REQUEST</span><p>“Set the status label text to STATUS: RED.”</p></div>
+        <div class="preview-approval"><div class="preview-approval-heading"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><div><span>YOUR APPROVAL IS NEEDED</span><strong>Change a property in your scene</strong></div></div><dl><div><dt>Node</dt><dd>/root/Main/StatusLabel</dd></div><div><dt>Change</dt><dd>Set text to “STATUS: RED”</dd></div></dl><div class="preview-decision" aria-label="Example approval choices"><span>Reject</span><span class="preview-approve"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Approve change</span></div></div>
+      </div>
+      <ol class="preview-progress" aria-label="Example task progress"><li class="complete"><span>1</span><div><strong>Describe</strong><small>Request received</small></div></li><li class="current"><span>2</span><div><strong>Review</strong><small>Waiting for you</small></div></li><li><span>3</span><div><strong>Verify</strong><small>Check the result</small></div></li></ol>
+    </div>
+    <div class="preview-footer"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>No change runs until you approve that exact request.</div>
+  </div>
+</header>
+<ul class="product-assurances" aria-label="Product principles"><li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Approval before every change</li><li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Local AI by default</li><li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>A record of every decision</li></ul>
+
+<section class="product-section" id="product-features" aria-labelledby="features-title">
+  <div class="product-section-heading"><div><p class="eyebrow">WHAT YOU CAN DO TODAY</p><h2 id="features-title">A real operator for your Godot project.</h2></div><p>From understanding a scene to checking a change, the tools work together in one focused workspace.</p></div>
+  <div class="product-feature-grid">
+    <article><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-network"></use></svg></span><h3>Understand the scene</h3><p>Read the scene tree, inspect node properties, and capture the current frame before choosing a next step.</p><span class="feature-tag">OBSERVE</span></article>
+    <article><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg></span><h3>Make focused changes</h3><p>Update approved node properties and write project code through guarded file paths—not unchecked commands.</p><span class="feature-tag">CREATE</span></article>
+    <article><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-controller"></use></svg></span><h3>Try XR interactions</h3><p>Move a controller, send button or trigger input, restart a scene, and inspect what happened.</p><span class="feature-tag">INTERACT</span></article>
+    <article><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span><h3>Review every change</h3><p>Get a plain-language approval card for each change. Reject it or approve it; there is no auto-approve mode.</p><span class="feature-tag">APPROVE</span></article>
+    <article><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></span><h3>Repeat a test without AI</h3><p>Run version-controlled YAML flows against the same Godot driver and produce results with a JUnit report.</p><span class="feature-tag">AUTOMATE</span></article>
+    <article><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg></span><h3>Keep a clear record</h3><p>Save captures and run artifacts with a tamper-evident history of every proposal, decision, and action.</p><span class="feature-tag">VERIFY</span></article>
+  </div>
+  <div class="model-choice"><svg class="icon" aria-hidden="true"><use href="#i-cube"></use></svg><div><strong>Use the model setup that works for you.</strong><p>Ollama is the default. You can also configure a supported hosted provider explicitly; the operator never silently falls back to one.</p></div><a class="text-link" href="https://github.com/MartinMontero/OpenXR-Operator#security-model-non-negotiable" target="_blank" rel="noopener noreferrer">How model privacy works<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a></div>
+</section>
+{% include "_product_setup.html" %}

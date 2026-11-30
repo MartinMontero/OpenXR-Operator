@@ -4,21 +4,24 @@
 
 The browser UI now has three destinations rather than one undifferentiated form:
 
-- **Operate** preserves the live Godot task and human-approval workflow. A three-step
-  journey, example tasks, focused approval cards, honest result states, and nearby guidance
-  make the next action clear. The public launchpad also has Engine tabs for Godot
+- **Operate** is the product home and live Godot workspace. The public page leads with the
+  product, a labelled example approval run, six current capability areas, model choice,
+  the four-step task loop, and a direct Godot quickstart. Engine tabs distinguish Godot
   (available), Blender (planned next under D-16), and Unreal Engine (roadmap under D-19);
-  the latter two explain missing drivers rather than offering fake execution.
-- **Field guide** teaches the shared observe → decide → act → verify model with custom SVG
-  diagrams, a clearly labelled learning simulation, capability filters, platform tabs,
-  progressive setup details, a prompt builder, and explicit limits/sources.
+  the latter two explain missing drivers rather than offering fake execution. The local
+  page retains the real task form, focused approval cards, status, results, and guidance.
+- **Field guide** begins with practical OpenXR Operator basics, then clearly labels the
+  Meta XR Operator architecture, tool explorer, and Unity setup as reference material.
+  It also includes an interactive loop, prompt builder, testing guidance, and limits/sources.
 - **Festival lab** is an independent Vancouver concept studio. It combines a seven-stage
   participant journey, three formats, transparent capacity heuristics, spatial zoning,
   roles, safety scenarios, and a locally persisted production checklist.
 
 The guide deliberately distinguishes this repository's Godot operator from Meta XR
-Operator's Unity/OpenXR API-layer/MCP architecture. It does not imply that this app
-implements the Meta capabilities it teaches.
+Operator's Unity/OpenXR API-layer/MCP architecture. Each Meta reference section is labelled,
+and its eight-tool explorer explicitly says it is not an OpenXR Operator feature list.
+The primary product and workspace copy was rewritten in direct, conversational language;
+deployment-centric promotional claims were removed rather than rephrased.
 
 ## Source handling
 
@@ -67,10 +70,10 @@ welcome, technical, and gallery staffing still require production planning.
 ## Public Worker mode
 
 The same templates also render a token-free public site for Cloudflare Workers. Public
-Operate becomes an installation launchpad rather than a task form; Field guide and
-Festival Lab retain their interactive tools. The public Worker is read-only and clearly
-states that real Godot control runs on each user's own runtime. It never polls `/status`
-or emits task/approval forms. See `docs/CLOUDFLARE.md` for the production boundary,
+Operate is a product overview with an example run and installation path, not a task form.
+Field guide and Festival Lab retain their interactive tools. The public Worker is read-only
+and states plainly that it does not run Godot or accept project changes. It never polls
+`/status` or emits task/approval forms. See `docs/CLOUDFLARE.md` for the production boundary,
 repeatable export, deployment, and browser review.
 
 ## Verification evidence
@@ -81,8 +84,8 @@ Focused Flask/UI suite:
 uv run --project operator pytest -q operator/tests/test_ui.py operator/tests/test_ui_accessibility.py operator/tests/test_ui_reconnect.py
 ```
 
-Result after the engine-availability update: **19 passed**. The full project suite and
-CI-equivalent Python coverage command also passed: **194 passed, 2 skipped; 90.41% total
+Result after the product-first and copy update: **20 passed**. The full project suite and
+CI-equivalent Python coverage command also passed: **195 passed, 2 skipped; 90.41% total
 coverage**, with `model.py`, `schema.py`, and `fsguard.py` at 100%. Ruff format/lint, strict
 mypy, Node syntax checking, and the vendor gate passed. Focused UI checks cover real
 task/approval HTTP behavior, token/Origin/CSP gates, decision fields, contextual control
@@ -104,7 +107,8 @@ Playwright is transient verification tooling, not a project dependency.
 
 The public Worker export passed a separate **25/25-check real-Chrome/HTTP review** against
 `cf dev`: health and security headers, read-only mutations, 404 behavior, no task/status
-traffic, public runtime honesty, all three engine choices, keyboard switching and selection
+traffic, the product-first home and labelled example run, all six current capability cards,
+the concise runtime boundary, all three engine choices, keyboard switching and selection
 persistence without execution, navigation, planner math and persistence, desktop/mobile
 layouts including both roadmap panels, reduced motion, and zero JavaScript/CSP errors.
 `npm run check --prefix cloud` covers stale export detection, generated Worker types,

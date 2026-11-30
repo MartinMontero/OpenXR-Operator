@@ -56,7 +56,7 @@ themeButton?.addEventListener("click", () => {
 // Hash navigation keeps deep links and works as ordinary anchors without JavaScript.
 const views = $$('[data-view]');
 const publicWorkspace = document.body.classList.contains("public-deployment");
-const contexts = { operate: publicWorkspace ? "Public launchpad" : "Godot workspace", learn: "Visual field guide", festival: "Vancouver concept studio" };
+const contexts = { operate: publicWorkspace ? "Product overview" : "Godot workspace", learn: "Field guide", festival: "Festival lab" };
 function requestedView() {
   const id = location.hash.slice(1);
   if (contexts[id]) return id;
@@ -70,7 +70,7 @@ function showView(name) {
     else link.removeAttribute("aria-current");
   });
   if ($("#view-context")) $("#view-context").textContent = contexts[name];
-  document.title = `${name === "operate" ? "OpenXR Operator" : name === "learn" ? "Field guide" : "Festival lab"} — OpenXR Operator`;
+  document.title = `${name === "operate" ? "Your AI partner for Godot XR" : name === "learn" ? "Field guide" : "Festival lab"} — OpenXR Operator`;
 }
 function followHash() {
   const name = requestedView(); showView(name);
