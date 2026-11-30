@@ -184,8 +184,14 @@ def parse_model_response(
     backend_id: str,
     constraint: ConstrainMode,
     duration_ns: int,
+    usage: dict[str, int] | None = None,
 ) -> ModelResponse:
-    """Shared response floor for every adapter: non-empty, JSON, an object."""
+    """Shared response floor for every adapter: non-empty, JSON, an object.
+
+    ``usage`` is an optional provider-defined, integer-valued observation
+    mapping. Adapters document their stable keys and units at the extraction
+    site; this shared parser deliberately performs no unit conversion.
+    """
     if not content:
         raise ModelError("empty content from model")
     # D-18 (P3-10): bounded size, bounded depth - this function is the
@@ -209,6 +215,7 @@ def parse_model_response(
         backend_id=backend_id,
         constraint=constraint,
         duration_ns=duration_ns,
+        usage={} if usage is None else dict(usage),
     )
 
 

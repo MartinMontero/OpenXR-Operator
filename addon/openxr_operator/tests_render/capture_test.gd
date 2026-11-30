@@ -17,6 +17,7 @@ const URL := "ws://127.0.0.1:9099"
 const CAPTURE_DIR := "user://openxr_operator_captures"
 
 var _server: Node
+var _owns_server := false
 var _capture: Node
 
 
@@ -30,12 +31,18 @@ func before() -> void:
 	# readback, so restore the window and ask for foreground.
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_move_to_foreground()
-	_server = Server.new()
-	get_tree().root.add_child(_server)
+	_server = get_tree().root.get_node_or_null("OpenXROperatorServer")
+	_owns_server = _server == null
+	if _owns_server:
+		_server = Server.new()
+		get_tree().root.add_child(_server)
 	assert_bool(_server.is_listening()).is_true()
-	_capture = Capture.new()
-	get_tree().root.add_child(_capture)
-	_capture.register_on(_server)
+	if _owns_server:
+		_capture = Capture.new()
+		get_tree().root.add_child(_capture)
+		_capture.register_on(_server)
+	else:
+		_capture = _server._handlers["capture"].get_object()
 	# This host can take >100 s to present the first frame (executed
 	# finding); give captures a generous budget. Code-side knob.
 	_capture.frame_timeout_ms = 180000
@@ -58,8 +65,10 @@ func before() -> void:
 
 
 func after() -> void:
-	_capture.free()
-	_server.free()
+	if _owns_server:
+		_capture.free()
+	if _owns_server:
+		_server.free()
 
 
 func after_test() -> void:
@@ -83,7 +92,7 @@ func _connect_authed() -> WebSocketPeer:
 	var f := FileAccess.open(Protocol.TOKEN_PATH, FileAccess.READ)
 	var token := f.get_as_text().strip_edges()
 	f.close()
-	c.send_text(JSON.stringify({"cmd": "auth", "id": 1, "token": token, "protocol": 2}))
+	c.send_text(JSON.stringify({"cmd": "auth", "id": 1, "token": token, "protocol": 3}))
 	c.poll()
 	var reply := await _recv_dict(c)
 	assert_bool(reply.get("ok", false)).is_true()

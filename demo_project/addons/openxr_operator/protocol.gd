@@ -1,7 +1,7 @@
 extends RefCounted
 ## Wire protocol constants (FROZEN contract — orchestrator-owned).
 ## See docs/contracts/wire-protocol.md. Changes bump PROTOCOL_VERSION.
-const PROTOCOL_VERSION := 2
+const PROTOCOL_VERSION := 3
 const PORT := 9099
 const BIND := "127.0.0.1"
 const MAX_FRAME_BYTES := 1048576

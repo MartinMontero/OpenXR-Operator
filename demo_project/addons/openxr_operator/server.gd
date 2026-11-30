@@ -1,4 +1,4 @@
-## Authenticated loopback WebSocket command server — wire protocol v2.
+## Authenticated loopback WebSocket command server — wire protocol v3.
 ##
 ## Contract: docs/contracts/wire-protocol.md (FROZEN — orchestrator-owned).
 ## Constants: addon/openxr_operator/protocol.gd (same freeze). This file may
@@ -8,7 +8,7 @@
 ##
 ## S-16 auth nits, as specified — no more, no less:
 ##   - The first frame on every connection MUST be
-##     {"cmd":"auth","token":"<64 hex>","protocol":2}. Exactly one attempt.
+##     {"cmd":"auth","token":"<64 hex>","protocol":3}. Exactly one attempt.
 ##   - 2-second deadline from connect; close 1008 on expiry or failure.
 ##   - Token compare is constant-time (_constant_time_equal).
 ##   - Nothing dispatches pre-auth, including error messages that would
@@ -32,6 +32,9 @@
 extends Node
 
 const Protocol = preload("res://addons/openxr_operator/protocol.gd")
+const Capture = preload("res://addons/openxr_operator/capture.gd")
+const Inject = preload("res://addons/openxr_operator/inject.gd")
+const EditorBridge = preload("res://addons/openxr_operator/editor_bridge.gd")
 
 const CLOSE_POLICY_VIOLATION := 1008
 const CLOSE_TOO_BIG := 1009
@@ -80,6 +83,9 @@ func _ready() -> void:
 		)
 		return
 	print("openxr_operator: command server listening on %s:%d" % [Protocol.BIND, Protocol.PORT])
+	for module in [Capture.new(), Inject.new(), EditorBridge.new()]:
+		add_child(module)
+		module.register_on(self)
 
 
 func _exit_tree() -> void:

@@ -1,6 +1,6 @@
 """Driver tests against a fake in-process engine (W2-02-operator-driver).
 
-No real Godot required: the fake speaks wire protocol v2 over a real loopback
+No real Godot required: the fake speaks wire protocol v3 over a real loopback
 WebSocket, records every frame it receives, and lets each test script the
 replies. TC-SEC-004 asserts on that record: a rejected mutation must leave
 nothing but the auth frame on the wire.
@@ -44,22 +44,24 @@ def _free_port() -> int:
 
 
 class FakeEngine:
-    """Wire-protocol v2 server with scripted replies and a received-frame log."""
+    """Wire-protocol v3 server with scripted replies and a received-frame log."""
 
     def __init__(
         self,
         *,
         token: str = TOKEN,
-        reply_protocol: int = 2,
+        reply_protocol: int = 3,
         capture: dict[str, Any] | None = None,
         inject_ok: bool = True,
         wrong_id_once: bool = False,
+        assign_error: str | None = None,
     ) -> None:
         self.token = token
         self.reply_protocol = reply_protocol
         self.capture = capture
         self.inject_ok = inject_ok
         self.wrong_id_once = wrong_id_once
+        self.assign_error = assign_error
         self.received: list[dict[str, Any]] = []
         self.port = _free_port()
         self.server = serve(self._handler, "127.0.0.1", self.port)
@@ -75,7 +77,7 @@ class FakeEngine:
             if (
                 first.get("cmd") != "auth"
                 or first.get("token") != self.token
-                or first.get("protocol") != 2
+                or first.get("protocol") != 3
             ):
                 ws.close(code=1008, reason="bad auth")
                 return
@@ -103,6 +105,10 @@ class FakeEngine:
                     out = {"value": "STATUS: IDLE"}
                 elif cmd in ("set_property", "restart_scene"):
                     out = {"ok": True}
+                elif cmd == "assign_script":
+                    out = {"ok": self.assign_error is None}
+                    if self.assign_error is not None:
+                        out["error"] = self.assign_error
                 elif cmd == "inject":
                     out = (
                         {"ok": True, "tier": "a3"}
@@ -155,7 +161,7 @@ def test_auth_frame_carries_token_and_protocol(engine: FakeEngine) -> None:
     d = _driver(engine)
     assert engine.received[0]["cmd"] == "auth"
     assert engine.received[0]["token"] == TOKEN
-    assert engine.received[0]["protocol"] == 2
+    assert engine.received[0]["protocol"] == 3
     assert d.get_property("/root/Main/StatusLabel", "text") == "STATUS: IDLE"
     d.close()
 
@@ -170,7 +176,7 @@ def test_bad_token_raises_auth_error() -> None:
 
 
 def test_protocol_mismatch_raises_auth_error() -> None:
-    e = FakeEngine(reply_protocol=3)
+    e = FakeEngine(reply_protocol=4)
     try:
         with pytest.raises(AuthError, match="protocol mismatch"):
             GodotDriver(port=e.port, timeout_s=2.0).connect(token=TOKEN)

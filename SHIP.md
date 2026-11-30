@@ -1,5 +1,40 @@
 # SHIP — OpenXR Operator v1.0.0 status (2026-11-29)
 
+## Post-v1.0.0 local closure update — 2026-11-30
+
+The v1.0.0 material below is historical. This section describes the current working tree,
+not a retroactively changed release or a new published tag.
+
+- Production `plugin.gd`/`debugger_plugin.gd` now exist. The server autoload assembles
+  capture, A3 injection, and the editor bridge; the demo no longer maintains separate
+  production wiring. Wire protocol v3 adds `assign_script` and both ends changed together.
+- Assignment validates project containment and `.gd` type before approval, has a second
+  driver capability check, uses unique operation IDs, ignores stale acknowledgments, and
+  treats timeout as outcome-unknown. The approval card discloses edited-scene save and
+  separate restart. Engine failure produces an audited `execution_failed` abort.
+- **Real editor integration PASS:** in a disposable demo copy, a new Label script was
+  assigned to `/root/Main/StatusLabel`, the edited scene was saved, a separate restart was
+  requested, and running-game readback returned `production-editor-roundtrip`.
+- **Real exports:** Godot 4.7.1 stable and matching installed Windows templates built
+  debug and release executables. Both unattached binaries passed named editor-unavailable
+  errors, property readback, and verified non-black T3 capture. A debug export attached
+  with `--remote-debug tcp://127.0.0.1:6006` still **FAILS** its editor round trip after
+  the bounded 30 s no-ack timeout. See `addon/openxr_operator/DEBUGGER.md`.
+- **Executed inference benchmark:** cold full-image request 96.339 s (19.200 s load);
+  first downscaled request 98.516 s; identical repeated downscaled request 12.203 s.
+  All three returned valid property actions. Resize did not reduce Ollama's reported 1,394
+  prompt tokens, so no resize speedup or closed CPU boundary is claimed. Provider timing
+  and token usage are now retained and audited; full-resolution artifacts are preserved.
+  See `docs/PERFORMANCE.md`.
+- Local suites after the changes: Python **206 passed, 2 skipped**; gdUnit4 non-render
+  **32/32** and real windowed render **4/4**. Ruff, strict mypy, gdlint, and format checks
+  are run separately in the final gate. Required model/schema/filesystem files remain at
+  100% coverage. Local real-Chrome reviews passed 19/19 local and 25/25 built-Worker
+  checks; Worker typecheck/build, npm audit, vendor/action-pin gates, both OSV scans, and
+  full-history gitleaks (73 commits) passed. A real model/release task achieved RED with
+  readback and audit timing but repeated the mutation and ended at max_steps, not finish.
+  Hardware, T1, friend-run D-14, fresh-clone, and complete accessibility boundaries remain open.
+
 ## What is built and executed-tested
 
 | Component | Evidence |

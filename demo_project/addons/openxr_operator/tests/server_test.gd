@@ -1,4 +1,4 @@
-# W2-01-addon-server: wire protocol v2 server tests (TC-SEC-001, TC-SEC-002,
+# W2-01-addon-server: wire protocol v3 server tests (TC-SEC-001, TC-SEC-002,
 # W2 exit-gate limits). Executed headless via gdUnit4 against the demo
 # project install (addons/openxr_operator == addon/openxr_operator, S-05).
 #
@@ -15,18 +15,23 @@ const URL := "ws://127.0.0.1:9099"
 const MAIN_SCENE := "res://scenes/main.tscn"
 
 var _server: Node
+var _owns_server := false
 
 
 func before() -> void:
-	_server = Server.new()
-	get_tree().root.add_child(_server)
+	_server = get_tree().root.get_node_or_null("OpenXROperatorServer")
+	_owns_server = _server == null
+	if _owns_server:
+		_server = Server.new()
+		get_tree().root.add_child(_server)
 	assert_bool(_server.is_listening()).is_true().append_failure_message(
 		"server did not bind %s:%d" % [Protocol.BIND, Protocol.PORT]
 	)
 
 
 func after() -> void:
-	_server.free()
+	if _owns_server:
+		_server.free()
 	_server = null
 
 
@@ -104,7 +109,7 @@ func _await_close(c: WebSocketPeer, max_ms := 5000) -> int:
 	return -1
 
 
-func _auth(c: WebSocketPeer, id := 1, protocol := 2, token := "") -> Dictionary:
+func _auth(c: WebSocketPeer, id := 1, protocol := 3, token := "") -> Dictionary:
 	_send(
 		c,
 		{
@@ -151,7 +156,7 @@ func test_auth_succeeds_and_echoes_id() -> void:
 
 func test_bad_token_closes_1008() -> void:
 	var c := await _connect_client()
-	var reply: Dictionary = await _auth(c, 1, 2, "f".repeat(64))
+	var reply: Dictionary = await _auth(c, 1, 3, "f".repeat(64))
 	assert_bool(reply.get("ok", true)).is_false()
 	assert_int(await _await_close(c)).is_equal(1008)
 
@@ -160,7 +165,7 @@ func test_second_auth_attempt_rejected() -> void:
 	var c := await _connect_client()
 	var reply: Dictionary = await _auth(c)
 	assert_bool(reply.get("ok", false)).is_true()
-	_send(c, {"cmd": "auth", "id": 2, "token": _token(), "protocol": 2})
+	_send(c, {"cmd": "auth", "id": 2, "token": _token(), "protocol": 3})
 	assert_int(await _await_close(c)).is_equal(1008)
 	assert_str(c.get_close_reason()).is_equal("one auth attempt")
 
@@ -298,12 +303,13 @@ func test_unknown_command_errors_and_connection_stays_up() -> void:
 	assert_int(int(pong.get("id", -1))).is_equal(10)
 
 
-func test_unregistered_command_errors_and_connection_stays_up() -> void:
+func test_production_editor_bridge_registered_when_unavailable() -> void:
 	var c := await _connect_client()
 	await _auth(c)
-	_send(c, {"cmd": "capture", "id": 9})  # lands with W2-02-addon-capture
+	_send(c, {"cmd": "editor_rescan", "id": 9})
 	var reply := await _recv_dict(c)
 	assert_bool(reply.get("ok", true)).is_false()
+	assert_str(str(reply.get("error", ""))).contains("EngineDebugger is inactive")
 	_send(c, {"cmd": "ping", "id": 10})
 	assert_bool((await _recv_dict(c)).get("ok", false)).is_true()
 

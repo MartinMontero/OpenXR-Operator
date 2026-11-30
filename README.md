@@ -49,14 +49,16 @@ deterministic flows, a pinned real-model property change, and the loopback brows
 The Python suite and coverage thresholds, Godot suites, browser keyboard checks, secrets
 scan, and vulnerability scans are listed with their exact commands in `SHIP.md`.
 
-Known boundaries include T2/T3 screen capture only (no T1 headset capture), no executed
-headset or export-template debugger-cell test, slow local CPU inference, and a pending
-friend-run D-14 usability pass. `assign_script` deliberately raises a named error because
-that editor-bridge execution path is not wired. See `SHIP.md`, `VERIFICATION.md`,
-`SECURITY.md`, and `docs/RELEASE-v1.0.0.md` for evidence and limits rather than treating
-unit coverage as a headset or usability guarantee. See `docs/UX-REDESIGN.md` for the
-workspace's Operate / Field guide / Festival lab journey, source reconciliation, design
-system, and UX-specific verification boundaries.
+Known boundaries still include T2/T3 screen capture only (no T1 headset capture), no
+executed headset test, slow local CPU inference, and a pending friend-run D-14 usability
+pass. The current working tree adds a production editor plugin and an editor-verified,
+approved `assign_script` path (opt in through `--capabilities`; saving the edited scene
+and restarting the running scene are disclosed separately). Real unattached Windows
+debug/release exports now pass named-unavailable, readback, and T3 capture checks. A
+`--remote-debug` export still fails its editor round trip with a bounded no-ack error.
+See `SHIP.md`, `VERIFICATION.md`, `SECURITY.md`, `docs/PERFORMANCE.md`, and the historical
+`docs/RELEASE-v1.0.0.md` for evidence and limits rather than treating unit coverage as a
+headset or usability guarantee. See `docs/UX-REDESIGN.md` for the workspace journey.
 
 ## Public web workspace
 

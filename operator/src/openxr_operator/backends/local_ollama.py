@@ -20,6 +20,30 @@ from . import register
 
 DEFAULT_HOST = "http://127.0.0.1:11434"
 
+# Ollama /api/chat documents the three durations as nanoseconds and the two
+# eval counts as tokens. Keep its field names unchanged: consumers can rely on
+# these integer keys without guessing at a normalization or a unit conversion.
+_USAGE_FIELDS = (
+    "total_duration",
+    "load_duration",
+    "prompt_eval_count",
+    "prompt_eval_duration",
+    "eval_count",
+    "eval_duration",
+)
+
+
+def _extract_usage(body: dict[str, Any]) -> dict[str, int]:
+    usage: dict[str, int] = {}
+    for key in _USAGE_FIELDS:
+        value = body.get(key)
+        if value is None:
+            continue
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ModelError(f"ollama: invalid integer usage field {key!r}")
+        usage[key] = value
+    return usage
+
 
 def _resolve_model_id(model: str) -> tuple[str, str | None]:
     """Map a configured model id to (request_model, digest_or_prefix).
@@ -143,4 +167,5 @@ class OllamaBackend:
             self.backend_id,
             "native",
             time.monotonic_ns() - t0,
+            _extract_usage(body),
         )

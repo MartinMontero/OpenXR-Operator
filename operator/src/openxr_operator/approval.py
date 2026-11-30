@@ -64,6 +64,7 @@ def summarize(action: dict[str, Any]) -> PlainLanguageDiff:
         lines = (
             f"Node: {action.get('path')}",
             f"Script: {action.get('script_path')}",
+            "The edited scene will be saved. Restarting the running scene is a separate approval.",
         )
     elif kind == "move_controller":
         title = f"Move the {action.get('hand')} controller"

@@ -1,4 +1,4 @@
-"""Operator-side client of wire protocol v2, behind the frozen Driver contract.
+"""Operator-side client of wire protocol v3, behind the frozen Driver contract.
 
 Card: swarm/tasks/W2-02-operator-driver.md (F-004, F-017 companion, F-012
 propagation; audit TC-SEC-004; S-06). docs/contracts/wire-protocol.md is the
@@ -35,6 +35,7 @@ import json
 import logging
 import subprocess
 import time
+import uuid
 from pathlib import Path
 from typing import Any, Literal
 
@@ -46,7 +47,7 @@ from .schema import ActionRejected, validate_action
 
 logger = logging.getLogger("openxr_operator.driver")
 
-PROTOCOL_VERSION = 2
+PROTOCOL_VERSION = 3
 MAX_FRAME_BYTES = 1_048_576
 _CAPTURE_TIERS = ("t1", "t2", "t3")
 
@@ -365,6 +366,31 @@ class GodotDriver(Driver):
                 f"injection bound nothing or was rejected: {reply.get('error')} "
                 "(F-012: silent no-op injection is the worst outcome)"
             )
+
+    def editor_rescan(self) -> None:
+        reply = self._request("editor_rescan")
+        if not reply.get("ok", False):
+            raise DriverError(f"editor_rescan failed: {reply.get('error', 'no reply')}")
+
+    def assign_script(self, path: str, script_path: str) -> None:
+        """Assign a project script in the editor, after local capability checks."""
+        self._gate(
+            {
+                "action": "assign_script",
+                "rationale": "driver assign_script",
+                "path": path,
+                "script_path": script_path,
+            }
+        )
+        request_id = uuid.uuid4().hex
+        reply = self._request(
+            "assign_script",
+            path=path,
+            script_path=script_path,
+            request_id=request_id,
+        )
+        if not reply.get("ok", False):
+            raise DriverError(f"assign_script failed: {reply.get('error', 'no reply')}")
 
     def restart_scene(self) -> None:
         self._gate({"action": "restart_scene", "rationale": "driver restart_scene"})

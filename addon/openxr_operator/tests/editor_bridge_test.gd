@@ -11,21 +11,30 @@ const Protocol = preload("res://addons/openxr_operator/protocol.gd")
 const URL := "ws://127.0.0.1:9099"
 
 var _server: Node
+var _owns_server := false
 var _bridge: Node
 
 
 func before() -> void:
-	_server = Server.new()
-	get_tree().root.add_child(_server)
+	_server = get_tree().root.get_node_or_null("OpenXROperatorServer")
+	_owns_server = _server == null
+	if _owns_server:
+		_server = Server.new()
+		get_tree().root.add_child(_server)
 	assert_bool(_server.is_listening()).is_true()
-	_bridge = Bridge.new()
-	get_tree().root.add_child(_bridge)
-	_bridge.register_on(_server)
+	if _owns_server:
+		_bridge = Bridge.new()
+		get_tree().root.add_child(_bridge)
+		_bridge.register_on(_server)
+	else:
+		_bridge = _server._handlers["editor_rescan"].get_object()
 
 
 func after() -> void:
-	_bridge.free()
-	_server.free()
+	if _owns_server:
+		_bridge.free()
+	if _owns_server:
+		_server.free()
 
 
 func after_test() -> void:
@@ -46,7 +55,7 @@ func _connect_authed() -> WebSocketPeer:
 	var f := FileAccess.open(Protocol.TOKEN_PATH, FileAccess.READ)
 	var token := f.get_as_text().strip_edges()
 	f.close()
-	c.send_text(JSON.stringify({"cmd": "auth", "id": 1, "token": token, "protocol": 2}))
+	c.send_text(JSON.stringify({"cmd": "auth", "id": 1, "token": token, "protocol": 3}))
 	c.poll()
 	var reply := await _recv_dict(c)
 	assert_bool(reply.get("ok", false)).is_true()

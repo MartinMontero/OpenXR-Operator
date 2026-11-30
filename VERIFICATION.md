@@ -3,6 +3,21 @@
 Executed evidence only. States: CONFIRMED / INFERRED / BLOCKED / NOT ATTEMPTED / UNTESTED.
 Run artifacts live under `runs/` (git-ignored); this file records what ran and where the log is.
 
+## Loop 2026-11-30 — production assignment, exports, inference
+
+- **CONFIRMED:** production editor assignment, scene save, separate restart, and
+  running-script readback using Godot 4.7.1 on a disposable demo copy.
+- **CONFIRMED:** actual Windows debug and release exports, unattached: named inactive
+  editor errors for rescan/assignment, subsequent property readback, non-black T3 capture.
+- **FAIL / OPEN:** actual debug export using `--remote-debug tcp://127.0.0.1:6006` reports
+  an active game-side channel but no editor acknowledgment; bounded 30 s outcome-unknown
+  error returned. No retry or support claim.
+- **CONFIRMED:** Python 206 passed, 2 skipped; gdUnit4 32 non-render and 4 render tests.
+- **MEASURED:** three real Ollama requests, all schema/capability-valid; timings and the
+  absence of a proven resize speedup are recorded in `docs/PERFORMANCE.md`.
+- **NOT ATTEMPTED:** T1, physical headset/runtime, friend-run usability, and second-machine
+  fresh-clone validation. No unit or export result is evidence for those boundaries.
+
 ## Loop 2026-10-29 — W2-01-qa-demo-project harness bring-up
 
 Scope note: this is the harness bring-up loop, not a full verification loop.

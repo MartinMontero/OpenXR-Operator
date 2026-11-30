@@ -2,9 +2,9 @@
 
 Channel: `openxr_operator:*` (protocol.gd `DEBUGGER_CAPTURE`), over
 EngineDebugger message captures. Game-side endpoint: `editor_bridge.gd`.
-Editor-side fixture used for measurement: `demo_project/addons/oxr_debug_probe/`
-(demo-local; the addon's production `plugin.gd`/`debugger_plugin.gd` is an
-escalated scheduling gap).
+The original matrix used `demo_project/addons/oxr_debug_probe/`. The 2026-11-30
+update adds and exercises the addon's production `plugin.gd` and
+`debugger_plugin.gd`; the demo probe remains only an auto-play fixture.
 
 Every cell is CONFIRMED by execution (evidence named) or UNTESTED with the
 reason. Nothing here is claimed from documentation alone.
@@ -15,8 +15,8 @@ reason. Nothing here is claimed from documentation alone.
 | Game with `--remote-debug` to a listening editor (not editor-launched) | **CONFIRMED — channel connects (`is_active()` true) but the session is NOT active** (`EditorDebuggerSession.is_active()` false); editor captures do not fire. Editor-launched is the working shape. | `runs/w2-04-addon-debugger/07-editor-instrumented.log` (`sessions=1 states=[[false, false]]`), `08-game-instrumented.log` |
 | Headless editor (`-e --headless`) as debugger host | **CONFIRMED — editor plugins load and register the capture; nothing listens on the debugger port** (connection refused from the game) | `runs/w2-04-addon-debugger/01-editor-import.log` (plugin loaded), `03-game-roundtrip.log` ("Remote Debugger: Unable to connect") |
 | Plain process, no debugger (headless or not) == the release-export code path | **CONFIRMED — unavailable, fails loudly** | gdUnit4 `tests/editor_bridge_test.gd`: `channel_available()` false, `editor_rescan` → `{ok:false, error:"…EngineDebugger is inactive…"}`, connection stays up, push_warning asserted |
-| Debug export binary | **UNTESTED** — no export templates on host (`%APPDATA%\Godot\export_templates` is empty, 2026-10-30). Expectation (INFERRED, not claimed): behaves like editor run only when launched with `--remote-debug` into a listening editor; otherwise the inactive path | — |
-| Release export binary | **UNTESTED** — same missing-templates reason. The unavailability code path (EngineDebugger inactive → named error) is the identical branch exercised in the plain-process cell | — |
+| Debug export binary | **SUPERSEDED by the 2026-11-30 actual-binary matrix below** | Original cell was untested; do not use the old inference. |
+| Release export binary | **SUPERSEDED by the 2026-11-30 actual-binary matrix below** | Original cell was untested; actual unattached release now passes. |
 
 ## Executed protocol findings (recorded for the addon's future plugin.gd)
 
@@ -30,3 +30,22 @@ reason. Nothing here is claimed from documentation alone.
   budget in the demo harness is 30 s (`ack_timeout_ms`, code-only knob).
 - Editor-run games have stdout captured by the editor UI; the bridge logs to
   `user://oxr_game_debug.log` for evidence.
+
+## Protocol v3 / actual export update — 2026-11-30
+
+Godot 4.7.1 stable (`a13da4feb`) and its already-installed matching Windows templates
+were used. The new production editor assignment path passed in a disposable demo copy:
+`assign_script` loaded and compiled a new Label script, mapped `/root/Main/StatusLabel`
+to the edited scene, saved the scene, then a separately requested restart loaded it and
+an independent property readback returned `production-editor-roundtrip`.
+
+| Actual binary cell | Result |
+|---|---|
+| Windows debug export, no debugger | **PASS:** rescan and assignment return named `EngineDebugger is inactive` errors; readback and verified non-black T3 capture still work. |
+| Windows release export, no debugger | **PASS:** same named errors; readback and verified non-black T3 capture still work. |
+| Windows debug export with `--remote-debug tcp://127.0.0.1:6006` to a listening editor | **FAIL / OPEN:** game reports an active debugger but no editor capture round trip completes. After the demo's 30 s bound it returns `no matching editor ack; outcome unknown; do not retry automatically`. Do not claim this cell works. |
+
+Godot 4.7.1 rejected the old bare `127.0.0.1:6006` form and explicitly required the
+`tcp://` URI. An initial 8 s client timeout was also shorter than the demo's intentional
+30 s editor-ack budget; extending it exposed the real no-ack result. These are execution
+findings, not inferred support. Headset capture, T1, and human usability remain untested.

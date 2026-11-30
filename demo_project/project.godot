@@ -15,6 +15,10 @@ config/description="Minimal executable harness for OpenXR Operator integration t
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7")
 
+[autoload]
+
+OpenXROperatorServer="*uid://cc3f5xcjv2klw"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/openxr_operator/plugin.cfg", "res://addons/oxr_debug_probe/plugin.cfg")

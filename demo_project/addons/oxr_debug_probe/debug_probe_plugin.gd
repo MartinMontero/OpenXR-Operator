@@ -17,8 +17,7 @@ var _session_log_done := false
 
 
 func _enter_tree() -> void:
-	var script: GDScript = load(
-		"res://addons/oxr_debug_probe/debug_capture.gd")
+	var script: GDScript = load("res://addons/oxr_debug_probe/debug_capture.gd")
 	_debugger = script.new()
 	add_debugger_plugin(_debugger)
 	print("oxr_debug_probe: editor plugin entered, debugger capture registered")
@@ -34,6 +33,9 @@ func _exit_tree() -> void:
 
 func _play() -> void:
 	print("oxr_debug_probe: auto-playing demo scene (editor-run cell)")
+	EditorInterface.open_scene_from_path("res://scenes/main.tscn")
+	# Opening a scene updates the edited-scene root asynchronously in Godot.
+	await get_tree().create_timer(1.0).timeout
 	EditorInterface.play_custom_scene("res://scenes/main.tscn")
 	_played = true
 

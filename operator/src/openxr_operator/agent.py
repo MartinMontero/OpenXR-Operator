@@ -30,7 +30,9 @@ from .artifacts import ArtifactWriter, tree_to_dict
 from .auditlog import AuditLog
 from .driver import Driver
 from .fsguard import PathRejected, safe_target, safe_write
+from .godot_driver import DriverError
 from .model import ModelBackend, ModelError
+from .observation import downscale_for_inference
 from .schema import ACTION_SCHEMA, ActionRejected, validate_action
 
 logger = logging.getLogger("openxr_operator.agent")
@@ -107,6 +109,7 @@ class AgentLoop:
         # Observe: frame + tree, with their integrity hashes for the audit log.
         frame = self._driver.capture()
         frame_path = self._artifacts.save_frame(frame, f"agent-{index:04d}")
+        inference_path = downscale_for_inference(frame_path)
         tree = self._driver.scene_tree()
         tree_dict = tree_to_dict(tree)
         tree_hash = hashlib.sha256(
@@ -122,9 +125,12 @@ class AgentLoop:
         for attempt in (1, 2):  # exactly one retry, then abort (kit §2.8)
             try:
                 response = self._backend.act(
-                    self._system, task, tree_dict, [frame_path], ACTION_SCHEMA
+                    self._system, task, tree_dict, [inference_path], ACTION_SCHEMA
                 )
                 self._save_model_exchange(index, attempt, task, response.raw)
+                audit_base["model_duration_ns"] = response.duration_ns
+                audit_base["model_usage"] = response.usage
+                audit_base["inference_image"] = inference_path.name
                 action = validate_action(response.parsed, self._capabilities)
                 audit_base["constraint"] = response.constraint
                 break
@@ -159,9 +165,12 @@ class AgentLoop:
             return self._record(index, "observed", "re-observing")
 
         # Mutating: containment first, then the human, then execution.
-        if kind == "write_code":
+        if kind in ("write_code", "assign_script"):
+            field = "file_path" if kind == "write_code" else "script_path"
             try:
-                safe_target(self._project_root, str(action["file_path"]))
+                target = safe_target(self._project_root, str(action[field]))
+                if kind == "assign_script" and target.suffix.lower() != ".gd":
+                    raise PathRejected("assign_script requires a .gd script")
             except PathRejected as exc:
                 self._audit.append(
                     {**audit_base, "event": "containment_rejected", "detail": str(exc)}
@@ -182,9 +191,20 @@ class AgentLoop:
         if not approval.approved:
             return self._record(index, "rejected", f"human rejected {kind}")
 
-        if self._before_execute is not None:
-            self._before_execute()
-        result = self._execute(action)
+        try:
+            if self._before_execute is not None:
+                self._before_execute()
+            result = self._execute(action)
+        except (AgentError, DriverError) as exc:
+            self._audit.append(
+                {
+                    **audit_base,
+                    "event": "execution_failed",
+                    "action": action,
+                    "detail": str(exc),
+                }
+            )
+            return self._record(index, "aborted", f"{kind} failed: {exc}")
         self._audit.append(
             {**audit_base, "event": "executed", "action": action, "result": result}
         )
@@ -214,7 +234,10 @@ class AgentLoop:
             path = safe_write(self._project_root, action["file_path"], action["code"])
             return f"wrote {path.name}"
         if kind == "assign_script":
-            raise AgentError("assign_script is not yet wired (editor bridge, W-addon)")
+            target = safe_target(self._project_root, action["script_path"])
+            script_path = target.relative_to(self._project_root.resolve()).as_posix()
+            self._driver.assign_script(action["path"], script_path)
+            return "script assigned and edited scene saved; restart is separate"
         raise AgentError(f"no execution path for {kind}")
 
     def _save_model_exchange(
