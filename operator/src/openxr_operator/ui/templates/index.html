@@ -3,83 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OpenXR Operator</title>
+  <meta name="theme-color" content="#102a2c">
+  <meta name="description" content="OpenXR Operator: a public field guide, planning workspace, and installation launchpad for human-approved AI assistance in Godot XR projects.">
+  <title>OpenXR Operator — Create with confidence</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', token=token) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') if public else url_for('static', filename='style.css', token=token) }}">
 </head>
-<body>
-  <main data-operator-status
-    data-state="{{ status.state }}"
-    data-task="{{ status.task }}"
-    data-summary="{{ status.summary }}"
-    data-error="{{ status.error }}"
-    data-pending='{{ status.pending | tojson }}'>
-    <h1>OpenXR Operator</h1>
-    <p class="state" role="status" aria-live="polite" aria-atomic="true">
-      State: <strong>{{ status.state }}</strong>
-      {% if status.state == "running" %}<span class="spinner" aria-hidden="true"></span>{% endif %}
-    </p>
-
-    <section aria-labelledby="task-heading">
-      <h2 id="task-heading">Describe what you want to build</h2>
-      <form method="post" action="{{ url_for('start_task') }}">
-        <input type="hidden" name="token" value="{{ token }}">
-        <label for="task">Your task</label>
-        <textarea id="task" name="task" rows="3"
-          placeholder="e.g. Make the status label red">{{ status.task }}</textarea>
-        <button type="submit" {% if status.state == "running" %}disabled{% endif %}>
-          Start task
-        </button>
-      </form>
-    </section>
-
-    {% if pending %}
-    <section aria-labelledby="approval-heading">
-      <h2 id="approval-heading">Needs your approval</h2>
-      {% for req in pending %}
-      <article class="card" aria-labelledby="approval-{{ loop.index }}-heading">
-        <h3 id="approval-{{ loop.index }}-heading">{{ req.diff.title }}</h3>
-        <ul>
-          {% for line in req.diff.lines %}<li>{{ line }}</li>{% endfor %}
-        </ul>
-        <p class="rationale">
-          Why the agent says it wants to do this (its words, not verified):
-          <em>{{ req.diff.rationale or "(none given)" }}</em>
-        </p>
-        <div class="actions">
-          <form method="post" action="{{ url_for('approve') }}">
-            <input type="hidden" name="token" value="{{ token }}">
-            <input type="hidden" name="id" value="{{ req.id }}">
-            <input type="hidden" name="approved" value="1">
-            <button class="approve" type="submit"
-              aria-label="Approve: {{ req.diff.title }}">Approve</button>
-          </form>
-          <form method="post" action="{{ url_for('approve') }}">
-            <input type="hidden" name="token" value="{{ token }}">
-            <input type="hidden" name="id" value="{{ req.id }}">
-            <input type="hidden" name="approved" value="0">
-            <button class="reject" type="submit"
-              aria-label="Reject: {{ req.diff.title }}">Reject</button>
-          </form>
+<body class="{{ 'public-deployment' if public else 'local-deployment' }}">
+  <a class="skip-link" href="#main-content">Skip to workspace</a>
+  {% include "_icons.html" %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#operate" data-view-link="operate" aria-label="OpenXR Operator home">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-headset"></use></svg></span>
+        <span><strong>OpenXR</strong><small>OPERATOR</small></span>
+      </a>
+      <nav class="primary-nav" aria-label="Workspace">
+        <a href="#operate" data-view-link="operate" aria-label="Operate" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span>Operate<small>{{ 'Install & create' if public else 'Create & approve' }}</small></span></a>
+        <a href="#learn" data-view-link="learn" aria-label="Field guide"><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Field guide<small>Understand the system</small></span></a>
+        <a href="#festival" data-view-link="festival" aria-label="Festival lab"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><span>Festival lab<small>Design the experience</small></span></a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="trust-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><div><strong>{{ 'Public learning workspace' if public else 'You have the final say' }}</strong><span>{{ 'Live control stays on your runtime.' if public else 'Every mutation needs approval.' }}</span></div></div>
+      <div class="sidebar-foot"><span class="live-dot"></span> {{ 'Cloudflare Worker' if public else 'Local workspace' }} <span>{{ 'Public web' if public else 'v1.0.0' }}</span></div>
+    </aside>
+    <div class="app-body">
+      <header class="topbar">
+        <a class="mobile-brand" href="#operate" data-view-link="operate" aria-label="OpenXR Operator home"><svg class="icon" aria-hidden="true"><use href="#i-headset"></use></svg><strong>OXR</strong></a>
+        <div class="topbar-context"><span class="live-dot"></span><span id="view-context">{{ 'Public launchpad' if public else 'Godot workspace' }}</span><span class="topbar-divider"></span><span class="muted">{{ 'Cloudflare Worker' if public else 'Loopback UI' }}</span></div>
+        <div class="topbar-actions">
+          <a class="button quiet" href="https://github.com/MartinMontero/OpenXR-Operator" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg><span>Source</span></a>
+          <button class="button quiet js-only" type="button" data-open-tour><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Quick tour</span></button>
+          <button class="icon-button" type="button" data-theme-toggle aria-label="Use dark theme" aria-pressed="false"><svg class="icon theme-light" aria-hidden="true"><use href="#i-sun"></use></svg><svg class="icon theme-dark" aria-hidden="true"><use href="#i-moon"></use></svg></button>
         </div>
-      </article>
-      {% endfor %}
-    </section>
+      </header>
+      <main id="main-content" tabindex="-1" {% if not public %}data-operator-status
+        data-state="{{ status.state }}" data-task="{{ status.task }}"
+        data-summary="{{ status.summary }}" data-error="{{ status.error }}"
+        data-pending='{{ status.pending | tojson }}'{% endif %}>
+        <noscript><p class="notice">{{ 'JavaScript is off. All three sections remain readable; interactive simulations and saved planners need JavaScript.' if public else 'JavaScript is off. All three sections are visible; task submission and approvals still work.' }}</p></noscript>
+        {% include "_operate.html" %}
+        {% include "_learn.html" %}
+        {% include "_festival.html" %}
+      </main>
+    </div>
+  </div>
+  <dialog id="tour-dialog" class="tour-dialog" aria-labelledby="tour-title">
+    <div class="dialog-top"><span class="eyebrow">60-second orientation</span><button class="icon-button" type="button" data-close-tour aria-label="Close tour"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+    <div class="tour-visual" aria-hidden="true"><svg class="icon"><use href="#i-headset"></use></svg><span></span><svg class="icon"><use href="#i-shield"></use></svg><span></span><svg class="icon"><use href="#i-check"></use></svg></div>
+    {% if public %}
+    <div data-tour-slide="0"><p class="step-kicker">01 / 03 → EXPLORE</p><h2 id="tour-title">Start anywhere. No setup needed.</h2><p>This public site hosts the field guide, learning simulations, and Festival Lab. It is not connected to a Godot project.</p></div>
+    <div data-tour-slide="1" hidden><p class="step-kicker">02 / 03 → INSTALL</p><h2>Run the real operator on your project.</h2><p>Install the open-source agent on the machine running Godot. That local approval loop—not this public website—controls your project.</p></div>
+    <div data-tour-slide="2" hidden><p class="step-kicker">03 / 03 → CREATE</p><h2>Keep the final say.</h2><p>Describe a clear result, review each proposed mutation, and verify the scene. Explore the field guide before your first run.</p></div>
+    {% else %}
+    <div data-tour-slide="0"><p class="step-kicker">01 / 03 → DIRECT</p><h2 id="tour-title">Start with one clear outcome.</h2><p>Name the object, the change, and what success looks like. The agent works on one task at a time.</p></div>
+    <div data-tour-slide="1" hidden><p class="step-kicker">02 / 03 → REVIEW</p><h2>Nothing changes behind your back.</h2><p>Read each plain-language request. Approve that exact mutation or reject it. The agent’s rationale is useful, but unverified.</p></div>
+    <div data-tour-slide="2" hidden><p class="step-kicker">03 / 03 → UNDERSTAND</p><h2>Turn each run into practical wisdom.</h2><p>Explore the visual field guide, then use Festival Lab to design a consent-first, human-led Vancouver experience.</p></div>
     {% endif %}
-
-    <section aria-labelledby="result-heading">
-      <h2 id="result-heading">Result</h2>
-      {% if status.state == "error" %}
-        <p class="error" role="alert">Something went wrong: {{ status.error }}</p>
-      {% elif status.summary %}
-        <p>{{ status.summary }}</p>
-      {% elif status.state == "running" %}
-        <p class="muted">Working… approvals will appear here when the agent proposes a change.</p>
-      {% else %}
-        <p class="muted">No task yet. Describe what you want above.</p>
-      {% endif %}
-    </section>
-  </main>
-<script src="{{ url_for('static', filename='status.js', token=token) }}" defer></script>
+    <div class="dialog-actions"><button class="button secondary" type="button" data-tour-back disabled>Back</button><div class="tour-dots" aria-label="Tour progress"><span class="active"></span><span></span><span></span></div><button class="button primary" type="button" data-tour-next>Next</button></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="{{ url_for('static', filename='workspace.js') if public else url_for('static', filename='workspace.js', token=token) }}" defer></script>
+  {% if not public %}<script src="{{ url_for('static', filename='status.js', token=token) }}" defer></script>{% endif %}
 </body>
 </html>

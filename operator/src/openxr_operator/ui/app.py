@@ -91,6 +91,7 @@ def create_app(
             status=runtime.status(),
             pending=runtime.pending(),
             token=request.args.get("token", ""),
+            public=False,
         )
 
     @app.post("/task")

@@ -1,0 +1,114 @@
+# Public Cloudflare Workers deployment
+
+## Production entry points
+
+- **Public workspace:** <https://openxr-operator.these3remain.workers.dev>
+- **Health:** <https://openxr-operator.these3remain.workers.dev/api/health>
+- **Worker name:** `openxr-operator`
+- **Source:** <https://github.com/MartinMontero/OpenXR-Operator>
+
+The Worker serves the Operate launchpad, Field guide, Festival Lab, static assets, and
+health endpoint. It is independent of the project owner's laptop. No custom domain or
+Cloudflare zone is changed by this deployment.
+
+## Runtime boundary
+
+Cloudflare Workers do not run the Godot editor, the Python agent, or Ollama, and they
+cannot connect to a visitor's loopback interface. The production architecture therefore
+has two explicitly separate planes:
+
+| Plane | Runs where | Responsibility |
+|---|---|---|
+| Public web | Cloudflare Worker + Workers Static Assets | Read-only launchpad, learning content, simulations, Festival planner, source/install links, health |
+| Project control | Each user's own Godot machine or another runtime they operate | Godot addon, Python agent, local/private UI, model, project data, approvals, audit records |
+
+The public site has no task-submission or approval implementation. It does not claim a
+hosted Godot session. Users install the operator from the repository to control a real
+project. The owner's laptop is not part of either plane.
+
+Festival plans and checklist state remain in the visitor's browser local storage. The
+Worker has no accounts, project database, analytics beacon, or third-party frontend
+assets. Standard Cloudflare request/observability processing still applies.
+
+## Worker controls
+
+`cloud/src/index.ts` provides:
+
+- `GET`/`HEAD /api/health`, including an explicit `taskSubmission: false` contract;
+- JSON 404 responses for unknown `/api/` routes;
+- HTTP 405 with `Allow: GET, HEAD` for mutation methods;
+- streamed static-asset responses through the generated `ASSETS` binding;
+- CSP, frame denial, MIME sniffing protection, referrer, permissions, and HSTS headers;
+- structured error logging without request query strings in observability.
+
+`cloud/cloudflare.config.ts` enables Workers Logs and sampled Traces. The public source
+contains no API keys, UI tokens, account IDs, or Godot tokens.
+
+## Repeatable build
+
+Requirements: Python with `uv`, Node.js matching `cloud/package.json`, and the locked
+Python/Node dependencies. From the repository root:
+
+```bat
+uv sync --frozen --project operator
+npm ci --prefix cloud
+npm run site:build --prefix cloud
+npm run check --prefix cloud
+```
+
+`tools/build_public_site.py` renders the shared Jinja templates with `public=True` into
+`cloud/public/`. Its safety gate fails if the export contains a task form, approval form,
+status poller, tokenized URL, or local-only main state. `npm run site:check --prefix cloud`
+fails when committed static output is stale.
+
+The real local Flask UI remains intact. Its token, Origin, loopback, CSP, and approval
+contracts are not relaxed for public hosting.
+
+## Browser verification
+
+Start the Worker locally:
+
+```bat
+npm run dev --prefix cloud
+```
+
+Then, in another terminal:
+
+```bat
+uv run --project operator --with playwright python tools/public_browser_review.py --base-url http://localhost:8787
+```
+
+Against production:
+
+```bat
+uv run --project operator --with playwright python tools/public_browser_review.py --base-url https://openxr-operator.these3remain.workers.dev
+```
+
+The review checks health, headers, read-only mutation behavior, real 404s, public honesty
+markers, installation links, navigation, simulations, planner math and persistence,
+mobile overflow, reduced motion, local-only request absence, and browser/CSP errors.
+Screenshots and results go to the ignored `runs/public-review/` directory. Playwright is
+transient verification tooling, not a runtime dependency.
+
+## Deploy
+
+Authenticate with the official `cf` CLI and select the intended Cloudflare account:
+
+```bat
+cf auth whoami
+npm run deploy --prefix cloud -- --dry-run
+npm run deploy --prefix cloud
+```
+
+Do not put Cloudflare credentials in `cloudflare.config.ts`, `.env` files, or Git. The
+existing local launcher and the public Worker are deployed independently.
+
+## Current limits
+
+- The public Worker is a distribution, learning, and planning surface—not a remote Godot
+  executor or multi-user agent service.
+- No custom domain, user accounts, cloud project storage, or public collaboration
+  backend is configured.
+- A fully hosted project-control plane would require separate Godot-capable compute and
+  a new authenticated tenant/approval security design; it is not silently approximated
+  by this Worker.

@@ -54,9 +54,24 @@ headset or export-template debugger-cell test, slow local CPU inference, and a p
 friend-run D-14 usability pass. `assign_script` deliberately raises a named error because
 that editor-bridge execution path is not wired. See `SHIP.md`, `VERIFICATION.md`,
 `SECURITY.md`, and `docs/RELEASE-v1.0.0.md` for evidence and limits rather than treating
-unit coverage as a headset or usability guarantee.
+unit coverage as a headset or usability guarantee. See `docs/UX-REDESIGN.md` for the
+workspace's Operate / Field guide / Festival lab journey, source reconciliation, design
+system, and UX-specific verification boundaries.
 
-## Getting started (local, no cloud required)
+## Public web workspace
+
+Visit **<https://openxr-operator.these3remain.workers.dev>** for the publicly hosted
+Operate launchpad, Field guide, learning simulations, and Festival Lab. The site is served
+by a Cloudflare Worker and is independent of the project owner's laptop.
+
+The public site is deliberately read-only: it does **not** run Godot, host Ollama, or accept
+project mutations. To control a real project, each user installs the operator on the machine
+running their Godot project (or another runtime they control). That private runtime retains
+the loopback, token, Origin, and human-approval security contracts. Festival planner state
+stays in the visitor's browser. See `docs/CLOUDFLARE.md` for the architecture, deployment,
+health endpoint, and verification commands.
+
+## Getting started (local project control, no cloud required)
 
 Everything runs on your machine. No account to create, no service to sign up for.
 

@@ -1,8 +1,4 @@
-"""Static and Flask-rendered accessibility invariants for the operator UI.
-
-These checks complement, rather than replace, keyboard and assistive-technology
-passes in a real browser.
-"""
+"""Static and Flask-rendered accessibility invariants for the redesigned UI."""
 
 from __future__ import annotations
 
@@ -12,8 +8,6 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import TypeVar, cast
 
-import pytest
-
 from openxr_operator.approval import PlainLanguageDiff
 from openxr_operator.ui.app import create_app
 from openxr_operator.ui.runtime import ApprovalRequest, UIRuntime
@@ -22,7 +16,7 @@ T = TypeVar("T")
 Attributes = dict[str, str | None]
 Element = tuple[str, Attributes]
 UI_ROOT = Path(__file__).parents[1] / "src" / "openxr_operator" / "ui"
-STYLE_PATH = UI_ROOT / "static" / "style.css"
+CSS = (UI_ROOT / "static" / "style.css").read_text(encoding="utf-8")
 
 
 class _PageParser(HTMLParser):
@@ -35,8 +29,6 @@ class _PageParser(HTMLParser):
 
 
 class _Runtime:
-    """Read-only runtime sufficient for rendering; no worker or engine needed."""
-
     def __init__(self, state: str, pending: tuple[ApprovalRequest, ...]) -> None:
         self._pending = pending
         self._status: dict[str, object] = {
@@ -44,7 +36,7 @@ class _Runtime:
             "task": "Make the status label red",
             "summary": "",
             "error": "Example failure" if state == "error" else "",
-            "pending": [request.id for request in pending],
+            "pending": [r.id for r in pending],
         }
 
     def status(self) -> dict[str, object]:
@@ -83,7 +75,7 @@ def _parse(page: str) -> list[Element]:
 
 
 def _only(items: list[T]) -> T:
-    assert len(items) == 1
+    assert len(items) == 1, items
     return items[0]
 
 
@@ -92,262 +84,230 @@ def _elements(page: list[Element], tag: str) -> list[Attributes]:
 
 
 def _declarations(selector: str) -> dict[str, str]:
-    """Return cascaded declarations from simple, non-nested CSS rules."""
-    css = STYLE_PATH.read_text(encoding="utf-8")
-    declarations: dict[str, str] = {}
-    found = False
-    for match in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
-        selectors = {part.strip() for part in match.group(1).split(",")}
-        if selector in selectors:
-            found = True
-            declarations.update(
-                {
-                    name.strip(): value.strip()
-                    for name, value in (
-                        declaration.split(":", 1)
-                        for declaration in match.group(2).split(";")
-                        if declaration.strip()
-                    )
-                }
-            )
-    if found:
-        return declarations
-    raise AssertionError(f"missing CSS rule for {selector}")
+    match = re.search(r"(?:^|\})\s*" + re.escape(selector) + r"\s*\{([^{}]*)\}", CSS)
+    assert match, selector
+    return {
+        name.strip(): value.strip()
+        for name, value in (
+            item.split(":", 1) for item in match.group(1).split(";") if item.strip()
+        )
+    }
 
 
-def _property(selector: str, name: str) -> str:
-    value = _declarations(selector)[name]
-    variable = re.fullmatch(r"var\((--[a-z-]+)\)", value)
-    if variable:
-        value = _declarations(":root")[variable.group(1)]
-    assert re.fullmatch(r"#[0-9a-fA-F]{6}", value), (selector, name, value)
+def _theme_color(selector: str, token: str) -> str:
+    value = _declarations(selector)[token]
+    assert re.fullmatch(r"#[0-9a-fA-F]{6}", value), (selector, token, value)
     return value
 
 
-def _relative_luminance(color: str) -> float:
-    channels = [int(color[index : index + 2], 16) / 255 for index in (1, 3, 5)]
+def _luminance(color: str) -> float:
+    channels = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
     linear = [
-        channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
-        for channel in channels
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
     ]
     return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
 
 
 def _contrast(first: str, second: str) -> float:
-    light, dark = sorted(
-        (_relative_luminance(first), _relative_luminance(second)), reverse=True
-    )
+    light, dark = sorted((_luminance(first), _luminance(second)), reverse=True)
     return (light + 0.05) / (dark + 0.05)
 
 
-def test_idle_task_form_has_native_semantics_and_logical_tab_order() -> None:
+def test_task_form_retains_native_semantics_and_security_fields() -> None:
     page = _parse(_render())
-
     assert _only(_elements(page, "html")).get("lang") == "en"
     assert len(_elements(page, "main")) == 1
-    form = _only(
-        [attrs for attrs in _elements(page, "form") if attrs.get("action") == "/task"]
-    )
+    form = _only([a for a in _elements(page, "form") if a.get("action") == "/task"])
     assert form.get("method") == "post"
-
     textarea = _only(_elements(page, "textarea"))
-    assert textarea.get("id") == "task"
-    assert textarea.get("name") == "task"
-    assert "tabindex" not in textarea
-    assert _only(_elements(page, "label")).get("for") == textarea["id"]
-
-    button = _only(_elements(page, "button"))
-    assert button.get("type") == "submit"
-    assert "disabled" not in button
-    assert "tabindex" not in button
-    hidden = _only(_elements(page, "input"))
-    assert hidden.get("type") == "hidden"
-    assert (hidden.get("name"), hidden.get("value")) == ("token", "secret")
-
-    focusable = [
-        (tag, attrs.get("id"), attrs.get("class"))
-        for tag, attrs in page
-        if tag in {"textarea", "button"}
-    ]
-    assert focusable == [("textarea", "task", None), ("button", None, None)]
-
-
-def test_running_status_is_named_atomically_and_spinner_is_decorative() -> None:
-    page = _parse(_render(state="running"))
-
-    status = _only(
-        [attrs for attrs in _elements(page, "p") if attrs.get("role") == "status"]
+    assert textarea["id"] == "task"
+    assert textarea["name"] == "task"
+    label = _only([a for a in _elements(page, "label") if a.get("for") == "task"])
+    assert label
+    start = _only(
+        [
+            a
+            for a in _elements(page, "button")
+            if a.get("type") == "submit" and "start-task" in (a.get("class") or "")
+        ]
     )
-    assert status.get("aria-live") == "polite"
-    assert status.get("aria-atomic") == "true"
-    spinner = _only(_elements(page, "span"))
-    assert spinner.get("class") == "spinner"
+    assert "disabled" not in start and "tabindex" not in start
+    token = [
+        a
+        for a in _elements(page, "input")
+        if a.get("type") == "hidden" and a.get("name") == "token"
+    ]
+    assert token and all(a.get("value") == "secret" for a in token)
+    for tag, attrs in page:
+        if tag in {"input", "textarea", "button", "a", "summary", "select"}:
+            assert attrs.get("tabindex") not in {"1", "2", "3", "4", "5"}
+
+
+def test_running_status_is_atomic_and_spinner_is_decorative() -> None:
+    page = _parse(_render(state="running"))
+    status = _only(
+        [a for a in _elements(page, "p") if "status-badge" in (a.get("class") or "")]
+    )
+    assert (
+        status.get("role") == "status"
+        and status.get("aria-live") == "polite"
+        and status.get("aria-atomic") == "true"
+    )
+    spinner = _only([a for a in _elements(page, "span") if a.get("class") == "spinner"])
     assert spinner.get("aria-hidden") == "true"
+    start = _only(
+        [a for a in _elements(page, "button") if "start-task" in (a.get("class") or "")]
+    )
+    assert "disabled" in start
 
-    start = _only(_elements(page, "button"))
-    assert start.get("type") == "submit"
-    assert "disabled" in start  # Native disabled state is exposed by the browser.
 
-
-def test_approval_controls_have_contextual_names_and_preserve_decision_fields() -> None:
+def test_approval_controls_keep_context_and_exact_decision_fields() -> None:
     first = _approval("request-one", "Move the status label")
     second = _approval("request-two", "Resize the status label")
     page = _parse(_render(pending=(first, second)))
-
-    buttons = _elements(page, "button")
-    assert [
-        (attrs.get("type"), attrs.get("class"), attrs.get("aria-label"))
-        for attrs in buttons
-    ] == [
-        ("submit", None, None),
-        ("submit", "approve", "Approve: Move the status label"),
-        ("submit", "reject", "Reject: Move the status label"),
-        ("submit", "approve", "Approve: Resize the status label"),
-        ("submit", "reject", "Reject: Resize the status label"),
+    buttons = [
+        a
+        for a in _elements(page, "button")
+        if (a.get("aria-label") or "").startswith(("Approve:", "Reject:"))
     ]
-    assert all("tabindex" not in attrs for attrs in buttons)
-
-    forms = _elements(page, "form")
-    assert [attrs.get("action") for attrs in forms] == [
-        "/task",
-        "/approve",
-        "/approve",
-        "/approve",
-        "/approve",
+    assert [(a.get("type"), a.get("aria-label")) for a in buttons] == [
+        ("submit", "Reject: Move the status label"),
+        ("submit", "Approve: Move the status label"),
+        ("submit", "Reject: Resize the status label"),
+        ("submit", "Approve: Resize the status label"),
     ]
-    assert all(attrs.get("method") == "post" for attrs in forms)
-    hidden_fields = [
-        (attrs.get("name"), attrs.get("value"))
-        for attrs in _elements(page, "input")
-        if attrs.get("type") == "hidden"
+    forms = [a for a in _elements(page, "form") if a.get("action") == "/approve"]
+    assert len(forms) == 4 and all(a.get("method") == "post" for a in forms)
+    hidden = [
+        (a.get("name"), a.get("value"))
+        for a in _elements(page, "input")
+        if a.get("type") == "hidden" and a.get("name") != "token"
     ]
-    assert hidden_fields == [
-        ("token", "secret"),
-        ("token", "secret"),
-        ("id", "request-one"),
-        ("approved", "1"),
-        ("token", "secret"),
+    assert hidden == [
         ("id", "request-one"),
         ("approved", "0"),
-        ("token", "secret"),
-        ("id", "request-two"),
+        ("id", "request-one"),
         ("approved", "1"),
-        ("token", "secret"),
         ("id", "request-two"),
         ("approved", "0"),
+        ("id", "request-two"),
+        ("approved", "1"),
     ]
-
-    ids = [attrs["id"] for _, attrs in page if attrs.get("id") is not None]
+    ids = [a["id"] for _, a in page if a.get("id") is not None]
     assert len(ids) == len(set(ids))
     for attrs in _elements(page, "section") + _elements(page, "article"):
-        assert attrs.get("aria-labelledby") in ids
-    assert [attrs.get("aria-labelledby") for attrs in _elements(page, "article")] == [
-        "approval-1-heading",
-        "approval-2-heading",
-    ]
-    assert [tag for tag, _ in page if tag in {"h1", "h2", "h3"}] == [
-        "h1",
-        "h2",
-        "h2",
-        "h3",
-        "h3",
-        "h2",
-    ]
+        if attrs.get("aria-labelledby"):
+            assert attrs["aria-labelledby"] in ids
 
 
-def test_markup_has_no_inline_handlers_positive_tab_order_or_external_assets() -> None:
-    source = _render(pending=(_approval("request-one", "Move the status label"),))
-    page = _parse(source)
-
-    for _, attrs in page:
+def test_markup_has_no_inline_handlers_positive_tab_order_or_remote_assets() -> None:
+    page = _parse(_render(pending=(_approval("request-one", "Move the status label"),)))
+    for tag, attrs in page:
         assert not any(name.lower().startswith("on") for name in attrs)
-        assert attrs.get("tabindex") in {None, "0"}
-
+        assert attrs.get("tabindex") not in {"1", "2", "3", "4", "5"}
+        if attrs.get("tabindex") == "-1":
+            assert tag in {"main", "h2", "button"}
     for tag in ("link", "script", "img", "iframe"):
         for attrs in _elements(page, tag):
             address = attrs.get("href") if tag == "link" else attrs.get("src")
             if address is not None and tag == "link" and attrs.get("rel") == "icon":
-                assert (
-                    address == "data:,"
-                )  # Avoid an unauthenticated /favicon.ico request.
+                assert address == "data:,"
             elif address is not None:
                 assert address.startswith("/") and not address.startswith("//")
-    for script in _elements(page, "script"):
-        assert script.get("src", "").startswith("/static/status.js")
-        assert "src" in script  # CSP script-src 'self' forbids inline JavaScript.
-    stylesheet = _only(
-        [attrs for attrs in _elements(page, "link") if attrs.get("rel") == "stylesheet"]
+    scripts = [a.get("src", "") for a in _elements(page, "script")]
+    assert (
+        len(scripts) == 2
+        and scripts[0].startswith("/static/workspace.js")
+        and scripts[1].startswith("/static/status.js")
     )
-    assert stylesheet.get("href") == "/static/style.css?token=secret"
-    status_script = (UI_ROOT / "static" / "status.js").read_text(encoding="utf-8")
-    assert "fetch(`/status?token=${encodeURIComponent(token)}`)" in status_script
-    assert "statusRoot.dataset.state" in status_script
     main = _only(_elements(page, "main"))
     assert main.get("data-state") == "idle"
     assert json.loads(main["data-pending"]) == ["request-one"]
+    status_js = (UI_ROOT / "static" / "status.js").read_text(encoding="utf-8")
+    assert (
+        "fetch(`/status?token=${encodeURIComponent(token)}`)" in status_js
+        and "statusRoot.dataset.state" in status_js
+    )
 
 
-@pytest.mark.parametrize(
-    ("text_selector", "background_selector"),
-    [
-        ("body", "body"),
-        (".muted", "body"),
-        (".rationale", "body"),
-        (".error", "body"),
-        ("textarea", "textarea"),
-        ("textarea::placeholder", "textarea"),
-        ("textarea:disabled", "textarea:disabled"),
-        ("button", "button"),
-        ("button", "button:hover:not(:disabled)"),
-        ("button.approve", "button.approve"),
-        ("button.approve", "button.approve:hover:not(:disabled)"),
-        ("button.reject", "button.reject"),
-        ("button.reject", "button.reject:hover:not(:disabled)"),
-        ("button:disabled", "button:disabled"),
-    ],
-)
-def test_normal_hover_and_disabled_text_meets_wcag_aa(
-    text_selector: str, background_selector: str
-) -> None:
-    foreground = _property(text_selector, "color")
-    background = _property(background_selector, "background")
-    assert _contrast(foreground, background) >= 4.5
+def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> None:
+    source = _render()
+    for text in (
+        "Direct the change.",
+        "Two products. One operating idea.",
+        "No device commands are sent",
+        "Eight ways to understand and act.",
+        "Unity 6000.0.x+",
+        "v207+",
+        "1.17.0+",
+        "v205",
+        "no hand-tracked interaction",
+        "INDEPENDENT CONCEPT",
+        "starting heuristic",
+        "Not an official Meta event",
+    ):
+        assert text in source, text
+    assert source.count("<svg") >= 10
+    assert (
+        'data-view="operate"' in source
+        and 'data-view="learn"' in source
+        and 'data-view="festival"' in source
+    )
+    assert 'role="tablist"' in source and 'aria-selected="true"' in source
 
 
-def test_focused_button_text_retains_wcag_aa_contrast() -> None:
-    for selector in ("button", "button.approve", "button.reject"):
+def test_light_and_dark_semantic_color_pairs_meet_wcag_aa() -> None:
+    themes = (":root", '[data-theme="dark"]')
+    pairs = (
+        ("ink", "bg"),
+        ("ink", "surface"),
+        ("muted", "bg"),
+        ("muted", "surface"),
+        ("faint", "surface"),
+        ("brand", "surface"),
+        ("brand", "brand-soft"),
+        ("on-brand", "brand"),
+        ("accent", "surface"),
+        ("accent", "accent-soft"),
+        ("warning", "warning-soft"),
+        ("danger", "danger-soft"),
+        ("nav-muted", "nav"),
+    )
+    for theme in themes:
+        for foreground, background in pairs:
+            ratio = _contrast(
+                _theme_color(theme, "--" + foreground),
+                _theme_color(theme, "--" + background),
+            )
+            assert ratio >= 4.5, (theme, foreground, background, ratio)
         assert (
-            _contrast(_property(selector, "color"), _property(selector, "background"))
-            >= 4.5
+            _contrast(
+                _theme_color(theme, "--line-strong"), _theme_color(theme, "--surface")
+            )
+            >= 3
+        )
+        assert (
+            _contrast(_theme_color(theme, "--focus"), _theme_color(theme, "--surface"))
+            >= 3
         )
 
 
-def test_focus_indicator_is_visible_and_has_sufficient_area_and_contrast() -> None:
-    for selector in ("button:focus-visible", "textarea:focus-visible"):
-        declarations = _declarations(selector)
-        assert declarations.get("outline-style") == "solid"
-        width = declarations.get("outline-width", "")
-        offset = declarations.get("outline-offset", "")
-        assert width.endswith("px") and float(width[:-2]) >= 2
-        assert offset.endswith("px") and float(offset[:-2]) >= 1
-        assert _contrast(_property(selector, "outline-color"), "#ffffff") >= 3
-
-
-def test_control_boundaries_and_hover_rules_remain_distinguishable() -> None:
-    for selector in (
-        "button",
-        "button:hover:not(:disabled)",
-        "button.approve",
-        "button.approve:hover:not(:disabled)",
-        "button.reject",
-        "button.reject:hover:not(:disabled)",
-        "button:disabled",
-        "textarea",
-        "textarea:hover:not(:disabled)",
-        "textarea:focus-visible",
-    ):
-        border = _property(selector, "border-color")
-        assert _contrast(border, "#ffffff") >= 3
-
-    assert "opacity" not in _declarations("button:disabled")
-    assert "pointer-events" not in _declarations("button:disabled")
+def test_focus_motion_targets_and_responsive_navigation_are_explicit() -> None:
+    focus = _declarations(":focus-visible")
+    assert (
+        focus["outline-style"] == "solid"
+        and float(focus["outline-width"].removesuffix("px")) >= 2
+        and float(focus["outline-offset"].removesuffix("px")) >= 1
+    )
+    controls = _declarations(".button,.icon-button")
+    assert controls["min-height"] == "2.75rem"
+    assert (
+        "@media(prefers-reduced-motion:reduce)" in CSS
+        and "animation-duration:.01ms!important" in CSS
+    )
+    assert (
+        "@media(max-width:600px)" in CSS
+        and ".primary-nav{grid-template-columns:repeat(3,1fr)" in CSS
+    )
+    assert "@media(prefers-color-scheme:dark)" in CSS
+    assert "outline:none" not in CSS.replace("main:focus{outline:none}", "")
