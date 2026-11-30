@@ -1,4 +1,4 @@
-# SHIP Ã¢â‚¬â€ OpenXR Operator v1.0.0 status (2026-11-29)
+# SHIP — OpenXR Operator v1.0.0 status (2026-11-29)
 
 ## What is built and executed-tested
 
@@ -6,10 +6,10 @@
 |---|---|
 | Wire protocol v2, Driver, action schema, flow schema, ModelBackend (frozen contracts) | In repo; all consumers use them |
 | Addon: token-first auth, limits, capture (T2/T3), A3 injection, editor bridge | gdUnit4 suites green on the build host (20/20 server, 4/4 render, 29/29 inject, 32/32 bridge) |
-| `godot_driver.py` | Real addon Ã¢â€ â€ real Driver roundtrip passed twice (17/17 checks each), plus fake-engine auth, id, capability, tier/hash/black and TrackerBindError tests |
-| `settle.py` | Timeout measured Ã‚Â±50 ms both modes (TC-SEC-007) |
+| `godot_driver.py` | Real addon ↔ real Driver roundtrip passed twice (17/17 checks each), plus fake-engine auth, id, capability, tier/hash/black and TrackerBindError tests |
+| `settle.py` | Timeout measured ±50 ms both modes (TC-SEC-007) |
 | `selectors.py` / `flow.py` | Attribute+structural selectors; parse-time validation incl. S-15; deny-all preflight |
-| `runner.py` / `artifacts.py` / `cli.py` | Full-stack executed run: YAMLÃ¢â€ â€™runnerÃ¢â€ â€™driverÃ¢â€ â€™engineÃ¢â€ â€™bundle+JUnit, CLI pass and failure paths |
+| `runner.py` / `artifacts.py` / `cli.py` | Full-stack executed run: YAML→runner→driver→engine→bundle+JUnit, CLI pass and failure paths |
 | `approval.py` (D-14) | Plain-language cards for every mutating action; no auto-approve; rejections recorded |
 | `auditlog.py` (S-08) | Hash chain; edit/delete/reorder detected; head anchor for truncation; secret redaction |
 | `agent.py` | Approved mutation executes; rejection and capability violation never reach the wire; traversal blocked pre-approval; one-retry-then-abort |
@@ -79,12 +79,12 @@ exit=1
 PASS missing digest hard-fails; repository digest is present
 ```
 
-The digest file remains present and the full-history present-branch result is required
-from the final GitHub CI run; no warning-only fallback remains.
+The digest file remains present. GitHub CI run 46365142464 executed the full-history
+present branch successfully; no warning-only fallback remains.
 
 ### 3. OSV-Scanner and SBOM
 
-`osv-scanner --version` reported **2.4.0** (`b56b5191Ã¢â‚¬Â¦`). The first lockfile scan found
+`osv-scanner --version` reported **2.4.0** (`b56b5191…`). The first lockfile scan found
 46 vulnerability groups in certifi 2026.7.22, Pillow 12.3.0, setuptools 84.0.0, and
 Werkzeug 3.1.8. They were remediated, not ignored:
 
@@ -132,7 +132,7 @@ and focus loss. The script is now a token-authenticated same-origin static asset
 empty data favicon avoids the unauthenticated request, and semantic status fingerprints
 prevent reload loops. CSP and token gates were not relaxed. Evidence:
 `runs/phase2/wcag-browser-results.json` and `wcag-final.png`. This is a scoped keyboard,
-focus, label, and contrast checkÃ¢â‚¬â€not a full WCAG 2.2 AA certification. Screen readers,
+focus, label, and contrast check—not a full WCAG 2.2 AA certification. Screen readers,
 forced-colors mode, and a complete zoom/reflow audit remain **UNTESTED**.
 
 ### 5. D-14 launcher simulation and human status
@@ -195,6 +195,18 @@ layer and Ollama nodes, plain-language label suggestions, and optional kit group
 
 
 
+## Remote CI evidence
+
+Commit `c84df5641c9e462a782d31f5cd182de610bf4c5f` passed GitHub CI run
+[46365142464](https://github.com/MartinMontero/OpenXR-Operator/actions/runs/46365142464).
+The static job passed format, lint, strict types, vendor/digest/bind/layer gates,
+full-history gitleaks, SBOM generation, and both OSV scans. The test job passed import,
+9-file GDScript parse, both gdUnit4 suites, and Xvfb + Dummy-audio render. Its coverage
+step printed **206 passed, 2 skipped in 8.61s; TOTAL 90.41%**, with all three required
+files at 100%. The two Node.js-20 deprecation annotations were reviewed: GitHub forced
+the already-pinned checkout/setup-uv actions onto Node 24; they are warnings, not ignored
+test or security failures.
+
 ## UNTESTED / open before real users
 
 - **XR hardware**: no headset test. Capture is T2/T3 (D-04); T1 is v2 scope.
@@ -212,7 +224,7 @@ layer and Ollama nodes, plain-language label suggestions, and optional kit group
 - CPU inference on the measured floor (Ryzen 5 7530U) is single-digit
   tokens/sec; the UI is designed around that (queued approvals, no
   streaming promises); exact latency was not remeasured in Phase 2.
-- Token at rest is plaintext (documented; the threat model is browser Ã¢â€ â€™
+- Token at rest is plaintext (documented; the threat model is browser →
   engine, not local processes).
 - Prompt injection is reduced, not eliminated (D-17 delimiting). The schema,
   capability, containment, and approval gates remain the load-bearing
