@@ -145,3 +145,55 @@ settle is SETTLED, not an all-TIMEOUT_PROCEED run.
   https://github.com/MartinMontero/OpenXR-Operator/actions/runs/46350844116
   green end to end (static, pytest, import, parse, both gdUnit4 suites, Xvfb
   render). Local pre-push: 9/9 parses, 32/32 regular and 4/4 render cases.
+
+## Loop 2026-11-29 — pinned real model-in-loop (S-09, Phase 0)
+
+Prerequisites executed: Ollama client 0.40.16, server PID 30032; `/api/tags`
+contained `qwen2.5vl:7b` at exactly
+`5ced39dfa4bac325dc183dd1e4febaa1c46b3ea28bce48896c8e69c1e79611cc`
+(`runs/phase0-model/api-tags.json`). A fresh headful demo process (PID 27320)
+ran `godot --path demo_project --audio-driver Dummy --oxr-harness`; its log
+confirmed server+capture+inject+editor_bridge wired. Production-driver auth,
+scene root `Main`, and initial readback `STATUS: IDLE` all passed.
+
+The requested UI command ran once (process PID 31576, with an ephemeral UI
+token supplied through `OPENXROP_UI_TOKEN`):
+
+```bat
+uv run --project operator openxr-operator ui --project demo_project --token-file "C:\Users\User\AppData\Roaming\Godot\app_userdata\OpenXR Operator Demo Project\openxr_operator.token" --model qwen2.5vl:7b@sha256:5ced39dfa4bac325dc183dd1e4febaa1c46b3ea28bce48896c8e69c1e79611cc
+```
+
+Executed HTTP/model driver: `uv run --project operator python runs\phase0-model\drive_ui.py`.
+Output:
+
+```text
+PASS UI no-token gate HTTP 401
+PASS UI wrong-token gate HTTP 401
+PASS UI authenticated index HTTP 200
+PASS UI bad-Origin gate HTTP 403
+PASS in-process exact digest health True
+PASS in-process wrong digest fails closed False
+PASS one real model task accepted HTTP 302
+PASS real model produced approval card {"state": "running", "pending": ["00b07bee3533"], "error": ""}
+PASS approval card names requested change
+PASS human approval accepted once HTTP 302
+PASS independent real-Driver readback STATUS: RED
+TERMINAL_OR_NEXT_STATE {"error": "", "pending": [], "state": "done", "summary": "validation failed twice: set_property requires 'path'", "task": "Set the status label text to STATUS: RED"}
+PASS UI run reached terminal state
+PASS audit hash chain verifies runs/audit.jsonl
+PASS audit records approval and execution approval=True executed=True
+MODEL_E2E_RESULT PASS failures=0
+```
+
+The first real qwen2.5vl action was a valid `set_property` to `STATUS: RED`;
+one human approval executed it and a separate engine connection confirmed the
+readback. The second model response omitted `path`; schema validation rejected
+both the initial response and its one permitted retry, then aborted as
+required. No second mutation was approved or executed. This is recorded here
+as model-quality evidence, not rewritten as a clean finish.
+
+Evidence: `runs/phase0-model/model-e2e-summary.json`, `approval-card.html`,
+`audit-evidence.jsonl`, Godot/Ollama/UI logs, and the timestamped UI artifact
+bundle under `runs/`. Current audit records 8–11 are the new approval,
+execution, and two validation rejections. The UI process was stopped after
+the run; the demo and Ollama were left running for inspection.
