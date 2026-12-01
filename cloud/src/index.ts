@@ -3,10 +3,12 @@ import { env } from "cloudflare:workers";
 const SECURITY_HEADERS: Record<string, string> = {
 	"Content-Security-Policy": [
 		"default-src 'self'",
-		"img-src 'self' data:",
+		"img-src 'self' data: blob:",
 		"style-src 'self' 'unsafe-inline'",
-		"script-src 'self'",
-		"connect-src 'none'",
+		"script-src 'self' 'wasm-unsafe-eval'",
+		// Same-origin GLB and browser-created blob texture URLs only.
+		// Third-party asset, API, telemetry, and device connections stay blocked.
+		"connect-src 'self' blob:",
 		"form-action 'none'",
 		"frame-ancestors 'none'",
 		"base-uri 'none'",

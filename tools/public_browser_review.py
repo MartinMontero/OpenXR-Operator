@@ -64,6 +64,8 @@ def main() -> None:
             "security headers protect the workspace",
             home.ok
             and "default-src 'self'" in home.headers.get("content-security-policy", "")
+            and "connect-src 'self' blob:" in home.headers.get("content-security-policy", "")
+            and "script-src 'self' 'wasm-unsafe-eval'" in home.headers.get("content-security-policy", "")
             and home.headers.get("x-frame-options") == "DENY"
             and home.headers.get("x-content-type-options") == "nosniff",
             f"HTTP {home.status}",
@@ -139,11 +141,12 @@ def main() -> None:
             and page.locator('form[action="/approve"]').count() == 0
             and page.locator('script[src*="status.js"]').count() == 0,
         )
-        page.evaluate("window.scrollTo(0, 0)")
+        page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
         page.screenshot(path=str(out / "desktop-overview.png"), full_page=True)
 
         page.locator('.primary-nav a[data-view-link="operate"]').click()
         page.locator("#operate").wait_for(state="visible")
+        page.locator('#stage-viewer[data-ready="true"]').wait_for(timeout=120000)
         check(
             "Stage Studio keeps an honest example run and creative workbench",
             page.locator("#operate").is_visible()
@@ -159,23 +162,51 @@ def main() -> None:
         page.locator("#stage-tab-bts").click()
         check(
             "Stage Studio presets, simulated hands, and Making-Of notes work",
-            "Copal Smoke-Ship" in page.locator("#stage-world-name").inner_text()
+            "Layered Wing Study" in page.locator("#stage-world-name").inner_text()
+            and page.locator("#stage-viewer").get_attribute("data-ready") == "true"
             and "squeezed" in page.locator("#stage-hand-status").inner_text()
             and "Making-Of note saved" in page.locator("#stage-diary").inner_text()
             and "no hardware input was sent"
             in page.locator("#stage-diary").inner_text(),
         )
         page.locator("#stage-tab-props").click()
-        page.locator('[data-stage-prop="wings"]').click()
         page.locator('[data-stage-color="#d93870"]').click()
         page.locator("[data-stage-demo-next]").click()
         page.locator("[data-stage-demo-approve]").click()
         check(
-            "Stage Studio props and example approval stay local",
-            page.locator('[data-stage-prop="wings"]').get_attribute("aria-pressed")
+            "Stage Studio whole-asset tint and example approval stay local",
+            page.locator('[data-stage-color="#d93870"]').get_attribute("aria-pressed")
             == "true"
+            and page.locator("#stage-tint-name").inner_text() == "Bougainvillea"
             and "No action ran" in page.locator("#stage-demo-feedback").inner_text(),
         )
+        page.locator('[data-stage-preset="orb"]').click()
+        check(
+            "turntable preset rotates the real 3D asset",
+            page.locator("#stage-viewer").get_attribute("auto-rotate") is not None
+            and "One guardian. Every angle."
+            in page.locator("#stage-caption-title").inner_text(),
+        )
+        page.locator("[data-stage-light]").click()
+        page.locator("[data-stage-shadow]").click()
+        check(
+            "inspection light and ground shadow controls affect the viewer",
+            page.locator("[data-stage-light]").get_attribute("aria-pressed") == "true"
+            and page.locator("#stage-viewer").evaluate("el => el.exposure") > 1.2
+            and page.locator("#stage-viewer").get_attribute("shadow-intensity") == "0",
+        )
+        page.locator("[data-stage-reset]").click()
+        check(
+            "studio reset restores the original material and guardian view",
+            page.locator("#stage-tint-name").inner_text() == "Original"
+            and page.locator('[data-stage-color="#ffffff"]').get_attribute("aria-pressed")
+            == "true"
+            and page.locator("#stage-viewer").get_attribute("auto-rotate") is None
+            and page.locator("#stage-caption-kicker").inner_text()
+            == "01 / GUARDIAN STUDY",
+        )
+        page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
+        page.wait_for_timeout(3700)
         page.screenshot(path=str(out / "desktop-stage.png"), full_page=True)
 
         page.locator('.primary-nav a[data-view-link="kit"]').click()
@@ -234,8 +265,8 @@ def main() -> None:
         page.locator("[data-open-tour]").last.click()
         check("quick tour opens on demand", page.locator("#tour-dialog").is_visible())
         page.locator("[data-close-tour]").click()
-        page.evaluate("window.scrollTo(0, 0)")
-        page.wait_for_function("window.scrollY === 0")
+        page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
+        page.wait_for_timeout(50)
         page.screenshot(path=str(out / "desktop-kit.png"), full_page=True)
 
         page.locator('.primary-nav a[data-view-link="learn"]').click()
@@ -249,8 +280,8 @@ def main() -> None:
             "capability explorer remains interactive",
             page.locator("[data-capability]:visible").count() > 0,
         )
-        page.evaluate("window.scrollTo(0, 0)")
-        page.wait_for_function("window.scrollY === 0")
+        page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
+        page.wait_for_timeout(50)
         page.screenshot(path=str(out / "desktop-guide.png"), full_page=True)
 
         page.locator('.primary-nav a[data-view-link="festival"]').click()
@@ -267,8 +298,8 @@ def main() -> None:
             "planner survives reload",
             page.locator("#participant-count").input_value() == "25",
         )
-        page.evaluate("window.scrollTo(0, 0)")
-        page.wait_for_function("window.scrollY === 0")
+        page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
+        page.wait_for_timeout(50)
         page.screenshot(path=str(out / "desktop-festival.png"), full_page=True)
         page.locator("[data-theme-toggle]").click()
         check(
@@ -283,6 +314,8 @@ def main() -> None:
                 f"mobile {view} has no page overflow",
                 page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),
             )
+            if view == "operate":
+                page.locator('#stage-viewer[data-ready="true"]').wait_for(timeout=120000)
             if view == "kit":
                 for engine in ("blender", "unreal"):
                     page.locator(f"#tab-engine-{engine}").click()
@@ -297,8 +330,8 @@ def main() -> None:
                     path=str(out / "mobile-unreal-roadmap.png"), full_page=True
                 )
                 page.locator("#tab-engine-godot").click()
-            page.evaluate("window.scrollTo(0, 0)")
-            page.wait_for_function("window.scrollY === 0")
+            page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
+            page.wait_for_timeout(50)
             page.screenshot(path=str(out / f"mobile-{view}.png"), full_page=False)
         page.goto(f"{base}/#learn", wait_until="networkidle")
         page.emulate_media(reduced_motion="reduce")

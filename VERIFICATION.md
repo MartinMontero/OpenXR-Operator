@@ -3,6 +3,27 @@
 Executed evidence only. States: CONFIRMED / INFERRED / BLOCKED / NOT ATTEMPTED / UNTESTED.
 Run artifacts live under `runs/` (git-ignored); this file records what ran and where the log is.
 
+## Loop 2026-12-01 — Make3D guardian and interactive Stage Studio
+
+- **CONFIRMED:** Kimi 3D Make exported the original Alebrije Guardian as a 6.98 MB GLB
+  with 117,707 triangles and three embedded 2048×2048 PBR maps. Local GLB inspection
+  confirmed no external buffer or image URIs. Enabling double-sided materials restored
+  the paws to match the source Blender previews; geometry and textures were not changed.
+- **CONFIRMED:** the public SVG illustration was replaced with a locally hosted,
+  interactive `<model-viewer>` study. Camera presets, orbit/zoom, turntable, exposure,
+  warmth, high-key light, ground shadow, whole-asset tint, reset, gesture notes, and
+  example approval run only in the browser. No geometry is generated or uploaded.
+- **CONFIRMED:** focused UI tests **22 passed**; full operator suite **208 passed,
+  2 skipped**. Ruff passed for the changed Python files; `npm run check --prefix cloud`
+  passed the fresh-export check, Worker types, and production build.
+- **CONFIRMED:** real-Chrome/HTTP built-Worker review **35/35** with zero JavaScript/CSP
+  errors, no task/status traffic, and no horizontal overflow on all five mobile views.
+  Artifacts: `runs/stage3d-final-review/results.json`, desktop/mobile screenshots, and
+  `browser-errors.json` (empty).
+- **NOT ATTEMPTED:** new headset, external OpenXR/T2 acceptance, real-model inference,
+  Blender/Unreal execution, T1, screen-reader, or friend-run usability execution. Those
+  acceptance boundaries remain unchanged.
+
 ## Loop 2026-11-30 — Magic Lantern rebrand and browser validation
 
 - **CONFIRMED:** the supplied brand guide and prototype were applied as Magic Lantern /

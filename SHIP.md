@@ -1,5 +1,19 @@
 # SHIP — Magic Lantern (formerly OpenXR Operator) v1.0.0 status (2026-11-29)
 
+## Stage Studio Make3D upgrade — 2026-12-01
+
+This is a public presentation upgrade, not a retroactive v1.0.0 release change. Stage
+Studio now renders an original Kimi 3D Make guardian from a locally hosted 6.98 MB GLB
+with 117,707 triangles and embedded 2K PBR maps. Its controls are explicitly browser-only
+camera, light, material-tint, note, and approval examples; the private Godot workflow is
+unchanged.
+
+- Operator: **208 passed, 2 skipped**. Focused UI: **22/22**. Public Worker real
+  Chrome/HTTP: **35/35**, including desktop/mobile rendering and zero JavaScript/CSP
+  errors. Cloudflare fresh-export, TypeScript, and production-build checks passed.
+- No new headset, external OpenXR/T2 acceptance, real-model inference, Blender/Unreal,
+  or T1 execution was performed. Those boundaries remain exactly as recorded below.
+
 ## Magic Lantern rebrand validation — 2026-11-30
 
 This is a frontend/content identity update, not a retroactive v1.0.0 release change. The

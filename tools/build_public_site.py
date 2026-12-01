@@ -73,8 +73,13 @@ def build(destination: Path) -> None:
         "stage.css",
         "workspace.js",
         "stage.js",
+        "stage3d.js",
     ):
         shutil.copyfile(UI_ROOT / "static" / name, assets / name)
+    for folder in ("vendor", "models"):
+        source = UI_ROOT / "static" / folder
+        if source.exists():
+            shutil.copytree(source, assets / folder, dirs_exist_ok=True)
     (destination / "robots.txt").write_text(
         "User-agent: *\nAllow: /\n", encoding="utf-8", newline="\n"
     )

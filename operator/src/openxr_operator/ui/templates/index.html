@@ -81,7 +81,7 @@
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <script src="{{ url_for('static', filename='workspace.js') if public else url_for('static', filename='workspace.js', token=token) }}" defer></script>
-  {% if public %}<script src="{{ url_for('static', filename='stage.js') }}" defer></script>{% endif %}
+  {% if public %}<script type="module" src="{{ url_for('static', filename='vendor/model-viewer.min.js') }}"></script><script src="{{ url_for('static', filename='stage.js') }}" defer></script><script src="{{ url_for('static', filename='stage3d.js') }}" defer></script>{% endif %}
   {% if not public %}<script src="{{ url_for('static', filename='status.js', token=token) }}" defer></script>{% endif %}
 </body>
 </html>

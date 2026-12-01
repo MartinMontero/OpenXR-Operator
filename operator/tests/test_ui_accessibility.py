@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import struct
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import TypeVar, cast
@@ -264,7 +265,12 @@ def test_public_stage_preview_keeps_csp_and_demo_boundaries() -> None:
             ):
                 assert address.startswith("/") and not address.startswith("//")
     scripts = [attrs.get("src", "") for attrs in _elements(page, "script")]
-    assert scripts == ["/static/workspace.js", "/static/stage.js"]
+    assert scripts == [
+        "/static/workspace.js",
+        "/static/vendor/model-viewer.min.js",
+        "/static/stage.js",
+        "/static/stage3d.js",
+    ]
     for marker in (
         "ws://",
         "wss://",
@@ -275,6 +281,8 @@ def test_public_stage_preview_keeps_csp_and_demo_boundaries() -> None:
     ):
         assert marker not in source
     for marker in (
+        'id="stage-viewer"',
+        'src="/assets/models/alebrije-guardian.glb"',
         'id="lantern-cue-input"',
         'data-stage-preset="alebrije"',
         'data-stage-preset="smokeship"',
@@ -285,11 +293,43 @@ def test_public_stage_preview_keeps_csp_and_demo_boundaries() -> None:
         'data-stage-tab="prov"',
         "data-stage-capture",
         "data-stage-stamp",
+        "data-stage-light",
+        "Whole-asset tint",
+        "Kimi 3D Make",
     ):
         assert marker in source
+    assert 'id="stage-scene"' not in source
     stage_script = (UI_ROOT / "static" / "stage.js").read_text(encoding="utf-8")
+    stage_3d_script = (UI_ROOT / "static" / "stage3d.js").read_text(encoding="utf-8")
     assert "addEventListener" in stage_script
-    assert "new WebSocket" not in stage_script and "fetch(" not in stage_script
+    assert "#stage-viewer" not in stage_script
+    assert "camera-orbit" in stage_3d_script
+    for script in (stage_script, stage_3d_script):
+        assert "new WebSocket" not in script and "fetch(" not in script
+
+
+def test_guardian_asset_is_embedded_web_ready_and_double_sided() -> None:
+    data = (UI_ROOT / "static" / "models" / "alebrije-guardian.glb").read_bytes()
+    magic, version, declared_length = struct.unpack_from("<4sII", data)
+    assert (magic, version, declared_length) == (b"glTF", 2, len(data))
+    assert len(data) < 8 * 1024 * 1024
+    json_length, chunk_type = struct.unpack_from("<I4s", data, 12)
+    assert chunk_type == b"JSON"
+    document = json.loads(data[20 : 20 + json_length])
+    primitives = [
+        primitive
+        for mesh in document["meshes"]
+        for primitive in mesh["primitives"]
+    ]
+    triangles = sum(
+        document["accessors"][primitive["indices"]]["count"] // 3
+        for primitive in primitives
+    )
+    assert triangles == 117_707
+    assert document["images"]
+    assert all("bufferView" in image and "uri" not in image for image in document["images"])
+    assert all("uri" not in buffer for buffer in document["buffers"])
+    assert all(material.get("doubleSided") is True for material in document["materials"])
 
 
 def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> None:

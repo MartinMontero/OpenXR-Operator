@@ -7,3 +7,15 @@ in-process into user projects and must not impose copyleft on them
 (build kit v2.0 section 4.1, v3.0 Part 2).
 
 Third-party attributions are recorded here as dependencies are added.
+
+## Local web viewer
+
+- `@google/model-viewer` 4.4.0 is vendored as
+  `operator/src/openxr_operator/ui/static/vendor/model-viewer.min.js`.
+  Copyright 2023 Google LLC; MIT licence. The upstream licence is preserved
+  beside the script as `model-viewer.LICENSE.txt`.
+- `alebrije-guardian.glb` is an original guardian generated for this project
+  through a user-directed Kimi 3D Make session (Tripo generation and Blender
+  export). Textures are embedded. The local compatibility pass enables
+  double-sided materials so the paws render consistently with the source
+  Blender previews; geometry and texture data are otherwise unchanged.
