@@ -222,6 +222,15 @@ def main() -> None:
             and "This public site does not run Godot or accept project changes."
             in page.locator("#get-started").inner_text(),
         )
+        logo = page.locator("#kit .kit-logo-3d")
+        check(
+            "Godot-rendered 3D brand mark loads and the clip art is retired",
+            logo.evaluate(
+                "img => img.complete && img.naturalWidth === 1600 && "
+                "img.currentSrc.endsWith('/assets/brand/magic-lantern-3d.webp')"
+            )
+            and page.locator("#magic-lantern-emblem").count() == 0,
+        )
         check(
             "installation and source links are available",
             page.get_by_role("link", name="Open the quickstart")
@@ -230,12 +239,13 @@ def main() -> None:
             and page.get_by_role("link", name="Source", exact=True).is_visible(),
         )
         check(
-            "Godot, Blender, and Unreal Engine choices are visible",
-            page.locator("[data-engine]").count() == 3
+            "Godot, Blender, Unity, and Unreal Engine choices are visible",
+            page.locator("[data-engine]").count() == 4
             and page.locator("#tab-engine-godot").get_attribute("aria-selected")
             == "true"
             and "Available now" in page.locator("#tab-engine-godot").inner_text()
             and "Planned next" in page.locator("#tab-engine-blender").inner_text()
+            and "On the roadmap" in page.locator("#tab-engine-unity").inner_text()
             and "On the roadmap" in page.locator("#tab-engine-unreal").inner_text(),
         )
         page.locator("#tab-engine-blender").click()
@@ -250,7 +260,16 @@ def main() -> None:
             blender_visible
             and blender_honest
             and page.locator("#panel-engine-godot").is_hidden()
-            and page.locator("#panel-engine-unreal").is_visible()
+            and page.locator("#panel-engine-unity").is_visible()
+            and page.locator("#tab-engine-unity").get_attribute("aria-selected")
+            == "true"
+            and "Unity support is planned, not shipped."
+            in page.locator("#panel-engine-unity").inner_text(),
+        )
+        page.locator("#tab-engine-unity").press("ArrowRight")
+        check(
+            "Unreal remains a roadmap-only engine",
+            page.locator("#panel-engine-unreal").is_visible()
             and page.locator("#tab-engine-unreal").get_attribute("aria-selected")
             == "true"
             and "Unreal Engine support is planned, not shipped."
@@ -278,6 +297,24 @@ def main() -> None:
         check(
             "field guide deep link works",
             page.locator("#learn").is_visible() and page.url.endswith("#learn"),
+        )
+        page.locator("[data-model-step='layer']").click()
+        check(
+            "local privacy explanation is plain and visible",
+            "A private password protects the connection between the two local parts."
+            in page.locator("[data-model-panel='layer']").inner_text()
+            and "no remote server receives your project or its data"
+            in page.locator("[data-model-panel='layer']").inner_text(),
+        )
+        check(
+            "guide contains real commands, demo walkthrough, and documentation",
+            "git clone https://github.com/MartinMontero/OpenXR-Operator.git"
+            in page.locator("#guide-clone").text_content()
+            and "uv sync --frozen --project operator"
+            in page.locator("#guide-sync").text_content()
+            and page.locator("#simulator").count() == 1
+            and page.locator("#engines").count() == 1
+            and page.locator(".sources a").count() >= 8,
         )
         page.locator("[data-capability-filter='observe']").click()
         check(
@@ -322,8 +359,21 @@ def main() -> None:
                 page.locator('#stage-viewer[data-ready="true"]').wait_for(
                     timeout=120000
                 )
+            if view == "learn":
+                page.locator("#setup .setup-steps details").evaluate_all(
+                    "elements => elements.forEach(element => { element.open = true; })"
+                )
+                check(
+                    "mobile setup commands have no page overflow when expanded",
+                    page.evaluate(
+                        "document.documentElement.scrollWidth <= innerWidth + 1"
+                    ),
+                )
+                page.screenshot(
+                    path=str(out / "mobile-guide-setup-expanded.png"), full_page=True
+                )
             if view == "kit":
-                for engine in ("blender", "unreal"):
+                for engine in ("blender", "unity", "unreal"):
                     page.locator(f"#tab-engine-{engine}").click()
                     check(
                         f"mobile {engine} roadmap has no page overflow",

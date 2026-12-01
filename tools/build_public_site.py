@@ -76,7 +76,7 @@ def build(destination: Path) -> None:
         "stage3d.js",
     ):
         shutil.copyfile(UI_ROOT / "static" / name, assets / name)
-    for folder in ("vendor", "models"):
+    for folder in ("brand", "vendor", "models"):
         source = UI_ROOT / "static" / folder
         if source.exists():
             shutil.copytree(source, assets / folder, dirs_exist_ok=True)

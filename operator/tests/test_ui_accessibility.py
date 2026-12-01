@@ -339,12 +339,17 @@ def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> No
     for text in (
         "What would you like to change?",
         "A good run starts with a small, clear task.",
-        "Your Godot project stays in your hands.",
+        "Your Godot project stays on your computer.",
+        "A private password protects the connection between the two local parts.",
+        "With the default local model, no remote server receives your project or its data.",
         "No device commands are sent",
         "Explore eight live XR tool groups.",
         "Magic Lantern’s native Godot 4 addon and Wire Protocol v4",
         "Physical headset behavior, exact compositor output, and vendor-specific room extensions remain runtime acceptance checks",
-        "Set up your own Godot project.",
+        "Download, install, and make your first change.",
+        "Try the workflow before using your own project.",
+        "Godot works today. Three more engines are planned.",
+        "Unity support comes after Godot and Blender.",
         "Godot 4.7.1",
         "Synthetic tracking APIs are implemented",
         "INDEPENDENT CONCEPT",
@@ -370,7 +375,8 @@ def test_public_learning_content_excludes_banned_vendor_onboarding() -> None:
         "Meta’s",
         "META REFERENCE",
         "developers.meta.com",
-        "metavr",
+        "metavr mcp install",
+        "metavr tools install",
         "Quest Link",
         "XR Simulator",
         "Not an official Meta event",
@@ -382,8 +388,12 @@ def test_public_learning_content_excludes_banned_vendor_onboarding() -> None:
         for marker in prohibited:
             assert marker not in source, marker
         assert 'id="setup"' in source
-        assert "MAGIC LANTERN · GODOT QUICKSTART" in source
+        assert "MAGIC LANTERN · DOWNLOAD &amp; SETUP" in source
         assert "openxr-operator-mcp" in source
+        assert source.count("metavr") == 1
+        assert "no <code>metavr</code> installation or configuration" in source
+        assert 'id="simulator"' in source and 'id="engines"' in source
+        assert "Documentation, downloads &amp; evidence" in source
         assert source.count('class="capability-card"') == 8
 
 
@@ -394,13 +404,14 @@ def test_public_engine_tabs_show_real_availability_without_task_controls() -> No
     assert [(a["data-engine"], a.get("aria-selected")) for a in tabs] == [
         ("godot", "true"),
         ("blender", "false"),
+        ("unity", "false"),
         ("unreal", "false"),
     ]
-    assert [a.get("tabindex") for a in tabs] == [None, "-1", "-1"]
+    assert [a.get("tabindex") for a in tabs] == [None, "-1", "-1", "-1"]
     panels = [a for a in _elements(page, "div") if a.get("data-engine-panel")]
-    assert [a["data-engine-panel"] for a in panels] == ["godot", "blender", "unreal"]
+    assert [a["data-engine-panel"] for a in panels] == ["godot", "blender", "unity", "unreal"]
     assert "hidden" not in panels[0]
-    assert "hidden" in panels[1] and "hidden" in panels[2]
+    assert "hidden" in panels[1] and "hidden" in panels[2] and "hidden" in panels[3]
     for tab in tabs:
         panel = _only([a for a in panels if a["id"] == tab["aria-controls"]])
         assert panel["aria-labelledby"] == tab["id"]
@@ -408,6 +419,7 @@ def test_public_engine_tabs_show_real_availability_without_task_controls() -> No
         "Godot",
         "Available now",
         "Blender is on the roadmap, but you can’t use it yet.",
+        "Unity support is planned, not shipped.",
         "Unreal Engine support is planned, not shipped.",
         "This is a roadmap preview.",
         "D-16",
@@ -449,6 +461,33 @@ def test_public_overview_is_brand_first_and_drops_hosting_claims() -> None:
     assert 'id="product-preview"' in source and 'id="get-started"' in source
     assert 'class="hosting-grid"' not in source
     assert 'class="hosting-notice"' not in source
+
+
+def test_wonderworks_uses_the_godot_rendered_3d_brand_mark() -> None:
+    source = _render_public()
+    page = _parse(source)
+    image = _only(
+        [
+            attrs
+            for attrs in _elements(page, "img")
+            if attrs.get("class") == "kit-logo-3d"
+        ]
+    )
+    assert image["src"] == "/static/brand/magic-lantern-3d.png"
+    assert image["alt"] and image["width"] == "1600" and image["height"] == "1200"
+    sources = _elements(page, "source")
+    assert any(
+        attrs.get("srcset") == "/static/brand/magic-lantern-3d.webp"
+        and attrs.get("type") == "image/webp"
+        for attrs in sources
+    )
+    assert "magic-lantern-emblem" not in source
+
+    png = (UI_ROOT / "static" / "brand" / "magic-lantern-3d.png").read_bytes()
+    webp = (UI_ROOT / "static" / "brand" / "magic-lantern-3d.webp").read_bytes()
+    assert png[:8] == b"\x89PNG\r\n\x1a\n"
+    assert struct.unpack(">II", png[16:24]) == (1600, 1200)
+    assert webp[:4] == b"RIFF" and webp[8:12] == b"WEBP"
 
 
 def test_engine_tabs_use_accessible_keyboard_wiring_and_local_persistence() -> None:

@@ -17,7 +17,7 @@ Facebook's XR Operator demonstrated that an AI agent can meaningfully help build
 - **Open source.** The in-engine plugin is MIT-licensed (use it however you want). The agent is AGPL-3.0-or-later (modifications must stay open).
 - **Privacy-first.** The AI runs on your own machine by default. Your project's screenshots and scene data never leave your computer unless you explicitly opt in to a hosted AI provider — and even then, it connects to exactly one provider you choose, never silently (D-12).
 - **No vendor lock-in.** Facebook, OpenAI, and xAI are permanently blocked at the code level — not by policy, by architecture (D-11). The system is built for the open ecosystem, not to feed another platform's moat.
-- **Godot-native today, multi-engine by roadmap.** Godot 4.7+ is the implemented runtime. Blender (D-16) and Unreal Engine (D-19) are approved roadmap items, but their drivers and real-engine verification have not shipped.
+- **Godot-native today, multi-engine by roadmap.** Godot 4.7+ is the implemented runtime. Blender (D-16), Unity, and Unreal Engine (D-19) are approved roadmap items, but their drivers and real-engine verification have not shipped.
 
 ## Who this is for
 
@@ -73,7 +73,7 @@ headset or usability guarantee. See `docs/UX-REDESIGN.md` for the workspace jour
 
 Visit **<https://openxr-operator.these3remain.workers.dev>** (legacy deployment address) for the branded Overview, interactive Stage Studio example, current capabilities, Field Guide, Festival Lab, and Wonderworks Starter Kit. The public site is read-only: it does **not** run Godot, host Ollama, or accept project mutations. Stage Studio's public controls orbit, light, and tint a pre-generated Kimi 3D Make guardian GLB hosted with the site; they do not generate geometry or open a socket, headset, AI-model, or ledger connection.
 
-The Starter Kit contains the real Godot quickstart and Engine tabs, which distinguish the available Godot installer from the Blender and Unreal Engine roadmaps; selecting a roadmap engine does not enable a driver. To control a real project, install Magic Lantern on the machine running your Godot project. That private Stage Studio retains the loopback, token, Origin, and human-approval security contracts. Festival planner state and demo notes stay in the visitor's browser. See `docs/CLOUDFLARE.md` for the architecture, deployment, health endpoint, and verification commands.
+The Starter Kit contains the real Godot quickstart and Engine tabs, which distinguish the available Godot installer from the Blender, Unity, and Unreal Engine roadmaps; selecting a roadmap engine does not enable a driver. To control a real project, install Magic Lantern on the machine running your Godot project. That private Stage Studio retains the loopback, token, Origin, and human-approval security contracts. Festival planner state and demo notes stay in the visitor's browser. See `docs/CLOUDFLARE.md` for the architecture, deployment, health endpoint, and verification commands.
 
 
 ## Getting started (local project control, no cloud required)

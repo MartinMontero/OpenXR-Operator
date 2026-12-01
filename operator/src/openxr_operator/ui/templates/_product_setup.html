@@ -5,6 +5,7 @@
     <div class="engine-tabs" role="tablist" aria-label="Engine availability">
       <button id="tab-engine-godot" role="tab" aria-selected="true" aria-controls="panel-engine-godot" data-engine="godot"><span>Godot</span><small>Available now</small></button>
       <button id="tab-engine-blender" role="tab" aria-selected="false" aria-controls="panel-engine-blender" data-engine="blender" tabindex="-1"><span>Blender</span><small>Planned next</small></button>
+      <button id="tab-engine-unity" role="tab" aria-selected="false" aria-controls="panel-engine-unity" data-engine="unity" tabindex="-1"><span>Unity</span><small>On the roadmap</small></button>
       <button id="tab-engine-unreal" role="tab" aria-selected="false" aria-controls="panel-engine-unreal" data-engine="unreal" tabindex="-1"><span>Unreal Engine</span><small>On the roadmap</small></button>
     </div>
     <div class="engine-panel" id="panel-engine-godot" role="tabpanel" aria-labelledby="tab-engine-godot" data-engine-panel="godot">
@@ -18,6 +19,13 @@
       <details class="roadmap-requirements"><summary>What needs to be built</summary><ul><li>A Blender driver behind the existing <code>Driver</code> contract.</li><li>Scene inspection, property control, capture, and input support.</li><li>The same authentication, capability, approval, and audit protections as Godot.</li><li>Real Blender tests, including a clearly defined XR viewport capture approach.</li></ul></details>
       <p class="engine-boundary">This is a roadmap preview. Selecting it does not install or enable Blender support.</p>
       <a class="text-link" href="https://github.com/MartinMontero/OpenXR-Operator/blob/main/swarm/decisions/D-16.md" target="_blank" rel="noopener noreferrer">Read the Blender plan (D-16)<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+    </div>
+    <div class="engine-panel roadmap-panel" id="panel-engine-unity" role="tabpanel" aria-labelledby="tab-engine-unity" data-engine-panel="unity" hidden>
+      <div class="engine-status"><span class="roadmap-tag">ON THE ROADMAP</span><h3>Unity support is planned, not shipped.</h3></div>
+      <p>Unity comes after Godot and Blender in the multi-engine plan. This release has no Unity driver, editor bridge, installer, or real-engine verification, so there are no working Unity installation commands yet.</p>
+      <details class="roadmap-requirements"><summary>What needs to be built</summary><ul><li>A Unity driver and editor/runtime bridge behind the existing <code>Driver</code> contract.</li><li>Verified scene inspection, property control, capture, and input support.</li><li>The same local passwords, explicit permissions, plain-language approval, and history as Godot.</li><li>Evidence from real Unity and XR-device testing.</li></ul></details>
+      <p class="engine-boundary">This is a roadmap preview. Selecting it does not install or enable Unity support.</p>
+      <a class="text-link" href="https://github.com/MartinMontero/OpenXR-Operator/blob/main/swarm/decisions/D-19.md" target="_blank" rel="noopener noreferrer">Read the multi-engine plan (D-19)<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
     </div>
     <div class="engine-panel roadmap-panel" id="panel-engine-unreal" role="tabpanel" aria-labelledby="tab-engine-unreal" data-engine-panel="unreal" hidden>
       <div class="engine-status"><span class="roadmap-tag">ON THE ROADMAP</span><h3>Unreal Engine support is planned, not shipped.</h3></div>

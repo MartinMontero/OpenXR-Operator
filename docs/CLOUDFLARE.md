@@ -29,14 +29,15 @@ project.
 ### Engine availability
 
 The public Operate page exposes keyboard-accessible Engine tabs for Godot, Blender,
-and Unreal Engine. The selected tab is stored only in the visitor's browser.
+Unity, and Unreal Engine. The selected tab is stored only in the visitor's browser.
 
 - **Godot — available now:** shows the existing local installation and project-control flow.
 - **Blender — planned next:** presents D-16 and the work required for a real driver.
+- **Unity — roadmap:** presents D-19 and the work required for a real driver and bridge.
 - **Unreal Engine — roadmap:** presents D-19 and the work required for a real driver.
 
-Blender and Unreal are visibility and roadmap choices, not execution backends. No driver,
-bridge, installer, or real-engine verification for either engine is present. The local UI
+Blender, Unity, and Unreal are visibility and roadmap choices, not execution backends. No
+driver, bridge, installer, or real-engine verification for these engines is present. The local UI
 continues to construct `GodotDriver` directly and does not offer an unsupported engine
 selector.
 
@@ -102,7 +103,7 @@ The review checks health, headers, read-only mutation behavior, real 404s, publi
 markers, installation links, all three engine tabs, keyboard navigation, selection persistence
 without task execution, navigation, simulations, planner math and persistence, mobile overflow
 (including both roadmap panels), reduced motion, local-only request absence, and browser/CSP
-errors. The current local result is **25/25 checks passed**. Screenshots and results go to the
+errors. The current local result is **41/41 checks passed**. Screenshots and results go to the
 ignored `runs/public-review/` directory (or the explicit `--out` directory). Playwright is
 transient verification tooling, not a runtime dependency.
 
