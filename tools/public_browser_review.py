@@ -112,22 +112,80 @@ def main() -> None:
                 else None
             ),
         )
-        page.goto(f"{base}/#operate", wait_until="networkidle")
+        page.goto(f"{base}/#overview", wait_until="networkidle")
         check(
-            "public home leads with the product and an honest example run",
-            page.locator("#product-preview").is_visible()
-            and "Example run · not a live session"
-            in page.locator("#product-preview").inner_text()
+            "public Overview leads with the Magic Lantern identity",
+            page.locator("#overview").is_visible()
+            and "Give wings to" in page.locator("#overview-title").inner_text()
+            and page.locator(".brand-approval-card").is_visible()
+            and page.locator(".invitation-grid article").count() == 3
+            and page.locator(".pillar-list article").count() == 3
             and page.locator(".product-feature-grid article").count() == 6
-            and "This public site does not run Godot or accept project changes."
-            in page.locator("#get-started").inner_text()
             and page.locator(".hosting-grid").count() == 0,
+        )
+        original_hero_cue = page.locator("#hero-demo-cue").inner_text()
+        page.locator("[data-hero-next]").click()
+        page.locator("[data-hero-approve]").click()
+        check(
+            "Overview example approval is interactive and honest",
+            page.locator("#hero-demo-cue").inner_text() != original_hero_cue
+            and "No Godot project or headset was changed"
+            in page.locator("#hero-demo-feedback").inner_text(),
         )
         check(
             "public export has no live task controls or status poller",
             page.locator("#task").count() == 0
             and page.locator('form[action="/task"]').count() == 0
+            and page.locator('form[action="/approve"]').count() == 0
             and page.locator('script[src*="status.js"]').count() == 0,
+        )
+        page.evaluate("window.scrollTo(0, 0)")
+        page.screenshot(path=str(out / "desktop-overview.png"), full_page=True)
+
+        page.locator('.primary-nav a[data-view-link="operate"]').click()
+        page.locator("#operate").wait_for(state="visible")
+        check(
+            "Stage Studio keeps an honest example run and creative workbench",
+            page.locator("#operate").is_visible()
+            and page.locator("#product-preview").is_visible()
+            and "Example run · not a live session"
+            in page.locator("#product-preview").inner_text()
+            and page.locator("[data-stage-preset]").count() == 4
+            and page.locator("[data-stage-tab]").count() == 3,
+        )
+        page.locator('[data-stage-preset="smokeship"]').click()
+        page.locator('[data-stage-hand="grab"]').click()
+        page.locator("[data-stage-capture]").click()
+        page.locator("#stage-tab-bts").click()
+        check(
+            "Stage Studio presets, simulated hands, and Making-Of notes work",
+            "Copal Smoke-Ship" in page.locator("#stage-world-name").inner_text()
+            and "squeezed" in page.locator("#stage-hand-status").inner_text()
+            and "Making-Of note saved" in page.locator("#stage-diary").inner_text()
+            and "no hardware input was sent"
+            in page.locator("#stage-diary").inner_text(),
+        )
+        page.locator("#stage-tab-props").click()
+        page.locator('[data-stage-prop="wings"]').click()
+        page.locator('[data-stage-color="#d93870"]').click()
+        page.locator("[data-stage-demo-next]").click()
+        page.locator("[data-stage-demo-approve]").click()
+        check(
+            "Stage Studio props and example approval stay local",
+            page.locator('[data-stage-prop="wings"]').get_attribute("aria-pressed")
+            == "true"
+            and "No action ran" in page.locator("#stage-demo-feedback").inner_text(),
+        )
+        page.screenshot(path=str(out / "desktop-stage.png"), full_page=True)
+
+        page.locator('.primary-nav a[data-view-link="kit"]').click()
+        page.locator("#kit").wait_for(state="visible")
+        check(
+            "Wonderworks contains the real setup and deployment boundary",
+            page.locator("#kit").is_visible()
+            and "The Wonderworks" in page.locator("#kit-title").inner_text()
+            and "This public site does not run Godot or accept project changes."
+            in page.locator("#get-started").inner_text(),
         )
         check(
             "installation and source links are available",
@@ -178,7 +236,7 @@ def main() -> None:
         page.locator("[data-close-tour]").click()
         page.evaluate("window.scrollTo(0, 0)")
         page.wait_for_function("window.scrollY === 0")
-        page.screenshot(path=str(out / "desktop-operate.png"), full_page=True)
+        page.screenshot(path=str(out / "desktop-kit.png"), full_page=True)
 
         page.locator('.primary-nav a[data-view-link="learn"]').click()
         page.wait_for_timeout(200)
@@ -219,13 +277,13 @@ def main() -> None:
         )
 
         page.set_viewport_size({"width": 390, "height": 844})
-        for view in ("operate", "learn", "festival"):
+        for view in ("overview", "operate", "learn", "festival", "kit"):
             page.goto(f"{base}/#{view}", wait_until="networkidle")
             check(
                 f"mobile {view} has no page overflow",
                 page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),
             )
-            if view == "operate":
+            if view == "kit":
                 for engine in ("blender", "unreal"):
                     page.locator(f"#tab-engine-{engine}").click()
                     check(
@@ -235,15 +293,14 @@ def main() -> None:
                             "document.documentElement.scrollWidth <= innerWidth + 1"
                         ),
                     )
-                page.evaluate("window.scrollTo(0, 0)")
-                page.wait_for_function("window.scrollY === 0")
                 page.screenshot(
                     path=str(out / "mobile-unreal-roadmap.png"), full_page=True
                 )
                 page.locator("#tab-engine-godot").click()
-                page.evaluate("window.scrollTo(0, 0)")
-                page.wait_for_function("window.scrollY === 0")
-                page.screenshot(path=str(out / "mobile-operate.png"), full_page=False)
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_function("window.scrollY === 0")
+            page.screenshot(path=str(out / f"mobile-{view}.png"), full_page=False)
+        page.goto(f"{base}/#learn", wait_until="networkidle")
         page.emulate_media(reduced_motion="reduce")
         check(
             "reduced motion remains honored",

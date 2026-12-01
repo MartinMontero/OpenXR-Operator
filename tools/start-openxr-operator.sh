@@ -38,7 +38,7 @@ PYTHON="$ROOT/operator/.venv/bin/python"
 port_open() { "$PYTHON" -c 'import socket,sys; s=socket.socket(); s.settimeout(.5); sys.exit(s.connect_ex(("127.0.0.1",int(sys.argv[1]))))' "$1" 2>/dev/null; }
 status_code() { curl -sS -o /dev/null -w '%{http_code}' --max-time 2 "$1" 2>/dev/null || true; }
 show_url() {
-    printf '\nOpenXR Operator is ready. Open this private URL:\n%s\n' "$1"
+    printf '\nMagic Lantern Stage Studio is ready. Open this private URL:\n%s\n' "$1"
     echo "Describe a change, click Start task, then read and Approve or Reject each card."
     if [ "$NO_BROWSER" -eq 0 ]; then
         if [ "$(uname -s)" = Darwin ]; then open "$1" >/dev/null 2>&1 &

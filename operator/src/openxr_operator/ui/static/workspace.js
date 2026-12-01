@@ -56,26 +56,29 @@ themeButton?.addEventListener("click", () => {
 // Hash navigation keeps deep links and works as ordinary anchors without JavaScript.
 const views = $$('[data-view]');
 const publicWorkspace = document.body.classList.contains("public-deployment");
-const contexts = { operate: publicWorkspace ? "Product overview" : "Godot workspace", learn: "Field guide", festival: "Festival lab" };
+const contexts = { overview: "Overview", operate: "Stage Studio", learn: "Field Guide", festival: "Festival Lab", kit: "Wonderworks Starter Kit" };
+const viewAliases = { home: "overview", story: "overview", stage: "operate", studio: "operate", guide: "learn", "field-guide": "learn", lab: "festival", wonderworks: "kit", setup: "kit" };
+const pageTitles = { overview: "Give wings to new worlds.", operate: "Stage Studio", learn: "Field Guide", festival: "Festival Lab", kit: "Wonderworks Starter Kit" };
 function requestedView() {
-  const id = location.hash.slice(1);
+  const id = location.hash.slice(1).toLowerCase();
   if (contexts[id]) return id;
-  const target = document.getElementById(id);
-  return target?.closest("[data-view]")?.dataset.view || "operate";
+  if (viewAliases[id]) return viewAliases[id];
+  const target = document.getElementById(location.hash.slice(1));
+  return target?.closest("[data-view]")?.dataset.view || (publicWorkspace ? "overview" : "operate");
 }
 function showView(name) {
   views.forEach((view) => { view.hidden = view.dataset.view !== name; });
-  $$('[data-view-link]').forEach((link) => {
+  $$('.primary-nav [data-view-link]').forEach((link) => {
     if (link.dataset.viewLink === name) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
   if ($("#view-context")) $("#view-context").textContent = contexts[name];
-  document.title = `${name === "operate" ? "Your AI partner for Godot XR" : name === "learn" ? "Field guide" : "Festival lab"} — OpenXR Operator`;
+  document.title = `${pageTitles[name] || "Magic Lantern"} — Magic Lantern`;
 }
 function followHash() {
   const name = requestedView(); showView(name);
   const target = document.getElementById(location.hash.slice(1));
-  if (target && !contexts[target.id]) requestAnimationFrame(() => target.scrollIntoView());
+  if (target && !contexts[target.id] && !viewAliases[target.id.toLowerCase()]) requestAnimationFrame(() => target.scrollIntoView());
   else requestAnimationFrame(() => window.scrollTo(0, 0));
 }
 window.addEventListener("hashchange", followHash);
@@ -99,6 +102,32 @@ $("[data-tour-next]")?.addEventListener("click", () => {
   if (tourSlide < 2) { tourSlide += 1; paintTour(); }
   else { store.set("tourComplete", true); tour.close(); location.hash = "learn"; }
 });
+
+const seal = $("#seal-dialog");
+$$('[data-open-seal]').forEach((button) => button.addEventListener("click", () => seal?.showModal()));
+$$('[data-close-seal]').forEach((button) => button.addEventListener("click", () => seal?.close()));
+
+// The Overview approval card is a labelled creative example, never a project mutation.
+const heroIdeas = [
+  { cue: "“Place a carved jaguar-serpent guardian at the center of the courtyard and warm the lantern light.”", summary: "Adds a carved chimera sculpture at eye level, warms the lantern glow, and checks a comfortable viewing distance." },
+  { cue: "“Add a floating marigold light orb that chimes softly when a guest squeezes it in VR.”", summary: "Proposes a glowing orb, a gentle interaction cue, and a controller-reach check for the creative example." },
+  { cue: "“Turn the rising copal smoke into a golden three-masted ship drifting across the room.”", summary: "Reimagines the smoke as a golden sailing ship and proposes a slow, comfortable drifting motion." },
+];
+let heroIdea = 0;
+function paintHeroIdea() {
+  if (!$("#hero-demo-cue")) return;
+  $("#hero-demo-cue").textContent = heroIdeas[heroIdea].cue;
+  $("#hero-demo-summary").textContent = heroIdeas[heroIdea].summary;
+  $("#hero-demo-count").textContent = `Idea ${heroIdea + 1} of ${heroIdeas.length}`;
+  $("#hero-demo-feedback").hidden = true;
+}
+$("[data-hero-next]")?.addEventListener("click", () => { heroIdea = (heroIdea + 1) % heroIdeas.length; paintHeroIdea(); });
+$("[data-hero-approve]")?.addEventListener("click", () => {
+  const feedback = $("#hero-demo-feedback");
+  feedback.textContent = "Example approved. No Godot project or headset was changed; the installed Stage Studio handles real approvals.";
+  feedback.hidden = false;
+});
+paintHeroIdea();
 
 $$('[data-task-example]').forEach((button) => button.addEventListener("click", () => {
   const task = $("#task"); task.value = button.dataset.taskExample; task.focus();
@@ -216,7 +245,7 @@ function updatePrompt() {
 }
 promptFields.forEach((field) => field.addEventListener("change", updatePrompt)); updatePrompt();
 $$('[data-copy]').forEach((button) => button.addEventListener("click", () => {
-  const source = document.getElementById(button.dataset.copy); copyText(source.textContent.trim(), "Practice prompt copied");
+  const source = document.getElementById(button.dataset.copy); copyText(source.textContent.trim(), button.dataset.copySuccess || "Practice prompt copied");
 }));
 
 const planner = { participants: $("#participant-count"), format: $("#planner-format"), access: $("#access-track") };

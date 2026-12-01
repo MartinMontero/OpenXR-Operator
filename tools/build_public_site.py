@@ -66,7 +66,14 @@ def build(destination: Path) -> None:
     assets = destination / "assets"
     assets.mkdir(parents=True)
     (destination / "index.html").write_text(page, encoding="utf-8", newline="\n")
-    for name in ("style.css", "product.css", "workspace.js"):
+    for name in (
+        "style.css",
+        "product.css",
+        "brand.css",
+        "stage.css",
+        "workspace.js",
+        "stage.js",
+    ):
         shutil.copyfile(UI_ROOT / "static" / name, assets / name)
     (destination / "robots.txt").write_text(
         "User-agent: *\nAllow: /\n", encoding="utf-8", newline="\n"
@@ -74,12 +81,12 @@ def build(destination: Path) -> None:
     (destination / "404.html").write_text(
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        "<title>Page not found — OpenXR Operator</title>"
+        "<title>Page not found — Magic Lantern</title>"
         '<link rel="stylesheet" href="/assets/style.css">'
         '<main style="max-width:44rem;margin:12vh auto">'
         '<p class="eyebrow">404 / PAGE NOT FOUND</p><h1>We couldn’t find that page.</h1>'
         "<p>Head back to the product overview, field guide, or Festival Lab.</p>"
-        '<p><a class="button primary" href="/">Return to OpenXR Operator</a></p></main></html>',
+        '<p><a class="button primary" href="/">Return to Magic Lantern</a></p></main></html>',
         encoding="utf-8",
         newline="\n",
     )

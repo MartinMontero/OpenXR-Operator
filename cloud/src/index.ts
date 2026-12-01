@@ -58,7 +58,7 @@ export default {
 		if (url.pathname === "/api/health") {
 			return json(request, {
 				status: "ok",
-				service: "openxr-operator-public",
+				service: "magic-lantern-public",
 				hosting: "cloudflare-worker",
 				publicWorkspace: true,
 				godotControlPlane: "user-managed-runtime",

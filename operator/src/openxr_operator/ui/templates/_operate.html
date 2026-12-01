@@ -1,9 +1,9 @@
-<section class="view operate-view {{ 'product-home' if public else 'local-workspace' }}" id="operate" data-view="operate" aria-labelledby="operate-title">
+<section class="view operate-view {{ 'product-home stage-preview' if public else 'local-workspace' }}" id="operate" data-view="operate" aria-label="Stage Studio">
 {% if public %}
-{% include "_product.html" %}
+{% include "_stage_preview.html" %}
 {% else %}
 <header class="view-heading">
-  <div><p class="eyebrow">YOUR GODOT WORKSPACE</p><h1 id="operate-title">What would you like to change?<br><em>Take it one approved step at a time.</em></h1><p>Describe the result in your own words. OpenXR Operator will inspect the scene and ask before it changes anything.</p></div>
+  <div><p class="eyebrow">STAGE STUDIO · YOUR LIVE GODOT WORKSPACE</p><h1 id="operate-title">What would you like to change?<br><em>Take it one approved step at a time.</em></h1><p>Describe the result in your own words. Magic Lantern will inspect the scene and ask before it changes anything.</p></div>
   <p class="state status-badge status-{{ status.state }}" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot"></span><strong>{{ {"idle":"Ready", "running":"Working", "done":"Complete", "error":"Needs attention"}.get(status.state, status.state) }}</strong>{% if status.state == "running" %}<span class="spinner" aria-hidden="true"></span>{% endif %}</p>
 </header>
 <button class="welcome-strip js-only" type="button" data-open-tour><span class="welcome-icon"><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg></span><span><strong>New here? Take the 60-second tour.</strong><small>See how your request becomes an approved change.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>

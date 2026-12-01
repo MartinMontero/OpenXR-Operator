@@ -1,14 +1,18 @@
-# OpenXR Operator
+# Magic Lantern
 
-**Build XR experiences by describing them.**
+**Give wings to new worlds.**
 
-OpenXR Operator is an AI agent that watches your running Godot XR application, understands what's in it, and acts on it — moving controllers, navigating menus, writing and fixing code — while you stay in charge. You describe what you want in plain language. It proposes every change in plain language. Nothing happens until you approve it (D-14).
+Magic Lantern is a warm, local-first 3D and VR storytelling studio for Godot. Its **Stage Studio** watches your running application, understands what's in it, and acts on your direction — moving controllers, navigating menus, writing and fixing code — while you stay in charge. You describe what you want in plain language. It proposes every change in plain language. Nothing happens until you approve it (D-14).
+
+**The Wonderworks Starter Kit** is Magic Lantern's free offline companion pack: the Godot bridge, local agent, demo scene, and private vision-model setup. Wonderworks is part of Magic Lantern, not a separate sponsor or parent brand.
+
+Magic Lantern is the new product identity for **OpenXR Operator**. Repository paths, Python imports, CLI commands, and other technical identifiers retain `openxr_operator` / `openxr-operator` for backwards compatibility.
 
 This is an open-source, vendor-clean alternative to Facebook's XR Operator, built for the Godot engine. No coding required to use it. No cloud service required to run it. No data leaves your machine unless you explicitly configure it to.
 
 ## Why this exists
 
-Facebook's XR Operator demonstrated that an AI agent can meaningfully help build and test XR experiences. But it's locked to Facebook's hardware, Facebook's AI services, and Facebook's ecosystem. OpenXR Operator takes the same core idea — an agent that sees your XR app and acts on your instructions — and builds it open, private, and independent:
+Facebook's XR Operator demonstrated that an AI agent can meaningfully help build and test XR experiences. But it's locked to Facebook's hardware, Facebook's AI services, and Facebook's ecosystem. Magic Lantern takes the same core idea — an agent that sees your XR app and acts on your instructions — and builds it open, private, and independent:
 
 - **Open source.** The in-engine plugin is MIT-licensed (use it however you want). The agent is AGPL-3.0-or-later (modifications must stay open).
 - **Privacy-first.** The AI runs on your own machine by default. Your project's screenshots and scene data never leave your computer unless you explicitly opt in to a hosted AI provider — and even then, it connects to exactly one provider you choose, never silently (D-12).
@@ -58,19 +62,15 @@ debug/release exports now pass named-unavailable, readback, and T3 capture check
 `--remote-debug` export still fails its editor round trip with a bounded no-ack error.
 See `SHIP.md`, `VERIFICATION.md`, `SECURITY.md`, `docs/PERFORMANCE.md`, and the historical
 `docs/RELEASE-v1.0.0.md` for evidence and limits rather than treating unit coverage as a
-headset or usability guarantee. See `docs/UX-REDESIGN.md` for the workspace journey.
+headset or usability guarantee. See `docs/UX-REDESIGN.md` for the workspace journey and
+`docs/BRAND-REBRAND.md` for the Magic Lantern identity and feature-preservation map.
 
-## Public web workspace
+## Public Magic Lantern studio
 
-Visit **<https://openxr-operator.these3remain.workers.dev>** for the product overview,
-an example approval run, current capabilities, the Godot quickstart, Field guide, and
-Festival Lab. The public site is read-only: it does **not** run Godot, host Ollama, or
-accept project mutations. Its Engine tabs distinguish the available Godot installer from
-the Blender and Unreal Engine roadmaps; selecting a roadmap engine does not enable a driver.
-To control a real project, install the operator on the machine running your Godot project.
-That private runtime retains the loopback, token, Origin, and human-approval security
-contracts. Festival planner state stays in the visitor's browser. See `docs/CLOUDFLARE.md`
-for the architecture, deployment, health endpoint, and verification commands.
+Visit **<https://openxr-operator.these3remain.workers.dev>** (legacy deployment address) for the branded Overview, interactive Stage Studio example, current capabilities, Field Guide, Festival Lab, and Wonderworks Starter Kit. The public site is read-only: it does **not** run Godot, host Ollama, or accept project mutations. Stage Studio's public controls drive only a labelled in-browser illustration; no socket, headset, model, or ledger connection is made.
+
+The Starter Kit contains the real Godot quickstart and Engine tabs, which distinguish the available Godot installer from the Blender and Unreal Engine roadmaps; selecting a roadmap engine does not enable a driver. To control a real project, install Magic Lantern on the machine running your Godot project. That private Stage Studio retains the loopback, token, Origin, and human-approval security contracts. Festival planner state and demo notes stay in the visitor's browser. See `docs/CLOUDFLARE.md` for the architecture, deployment, health endpoint, and verification commands.
+
 
 ## Getting started (local project control, no cloud required)
 
@@ -121,7 +121,7 @@ or a hosted model.
 ### Step by step (manual setup)
 
 **Step 1 — Install the addon into your Godot project.**
-Copy the folder `addon/openxr_operator/` into your project's `addons/` directory (so the path looks like `<your-project>/addons/openxr_operator/`). Open your project in Godot, go to Project → Project Settings → Plugins, and enable "OpenXR Operator." Run your project once — the addon writes a security token file to your Godot user data directory at `user://openxr_operator.token`. You'll need the path to this file in step 4.
+Copy the folder `addon/openxr_operator/` into your project's `addons/` directory (so the path looks like `<your-project>/addons/openxr_operator/`). Open your project in Godot, go to Project → Project Settings → Plugins, and enable "Magic Lantern." Run your project once — the addon writes a security token file to your Godot user data directory at `user://openxr_operator.token`. You'll need the path to this file in step 4.
 
 **Step 2 — Install the agent's dependencies.**
 In a terminal, from the repo root:

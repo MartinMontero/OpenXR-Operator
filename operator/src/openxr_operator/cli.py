@@ -139,7 +139,7 @@ def _run_ui(args: argparse.Namespace) -> int:
     )
     # Operator-chosen token via env (stable across restarts), else random.
     ui_token = os.environ.get("OPENXROP_UI_TOKEN") or secrets.token_hex(16)
-    print("OpenXR Operator UI (loopback only). Open this URL in your browser:")
+    print("Magic Lantern Stage Studio (loopback only). Open this URL in your browser:")
     print(f"  http://127.0.0.1:{args.ui_port}/?token={ui_token}")
     print("Keep this token private. Ctrl-C stops the server.")
     serve(

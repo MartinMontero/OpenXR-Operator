@@ -1,4 +1,21 @@
-# SHIP — OpenXR Operator v1.0.0 status (2026-11-29)
+# SHIP — Magic Lantern (formerly OpenXR Operator) v1.0.0 status (2026-11-29)
+
+## Magic Lantern rebrand validation — 2026-11-30
+
+This is a frontend/content identity update, not a retroactive v1.0.0 release change. The
+shared local/public UI now includes Overview, Stage Studio, Field Guide, Festival Lab, and
+the Wonderworks Starter Kit. Existing backend, approval, guide, planner, and checklist
+behavior remains; the public Stage Studio is explicitly a browser-only illustration.
+
+- Python: **207 passed, 2 skipped; 90.45% total coverage**. Model, schema, and filesystem
+  gates remain 100%.
+- Focused UI: **21/21**. Local real Chrome: **23/23**, including a task → approval → result
+  round trip. Public Worker real Chrome/HTTP: **32/32**, with all five mobile layouts, no
+  public task/status traffic, and zero JavaScript/CSP errors.
+- Ruff format/lint, strict mypy, vendor scan, source and generated JavaScript syntax,
+  public-export freshness, Worker TypeScript, and `cf build` passed.
+- No new headset, real-model, Unity, Blender, Unreal, or T1 execution was performed for this
+  rebrand. Those boundaries remain exactly as recorded below.
 
 ## Post-v1.0.0 local closure update — 2026-11-30
 

@@ -3,6 +3,27 @@
 Executed evidence only. States: CONFIRMED / INFERRED / BLOCKED / NOT ATTEMPTED / UNTESTED.
 Run artifacts live under `runs/` (git-ignored); this file records what ran and where the log is.
 
+## Loop 2026-11-30 — Magic Lantern rebrand and browser validation
+
+- **CONFIRMED:** the supplied brand guide and prototype were applied as Magic Lantern /
+  Stage Studio / Wonderworks, with five views and all prior local/public tools retained.
+  See `docs/BRAND-REBRAND.md` for the feature map and compatibility boundaries.
+- **CONFIRMED:** focused UI suite **21 passed**; full Python suite **207 passed, 2 skipped**;
+  total coverage **90.45%** with `model.py`, `schema.py`, and `fsguard.py` at 100%.
+- **CONFIRMED:** Ruff format/lint, strict mypy, vendor scan, Node syntax for source and
+  generated scripts, `npm run check --prefix cloud`, Worker types, and production build.
+- **CONFIRMED:** real-Chrome local review **23/23** with zero JavaScript errors, including
+  task → approval → result. Artifacts: `runs/ux-review/results.json`, screenshots, and
+  `browser-errors.json` (empty).
+- **CONFIRMED:** real-Chrome/HTTP built-Worker review **32/32** through `cf dev` on Vite
+  port 5173, with zero JavaScript/CSP errors, no task/status traffic, and no horizontal
+  overflow on all five mobile views. Artifacts: `runs/public-review/results.json`,
+  screenshots, and `browser-errors.json` (empty).
+- **CONFIRMED:** public Stage Studio uses only local SVG/CSS/JavaScript and browser state.
+  It opens no Godot/headset/model/ledger connection and emits no task or approval form.
+- **NOT ATTEMPTED:** new headset, real-model, Unity, Blender, Unreal, T1, screen-reader, or
+  friend-run usability execution. This rebrand does not change any prior hardware result.
+
 ## Loop 2026-11-30 — production assignment, exports, inference
 
 - **CONFIRMED:** production editor assignment, scene save, separate restart, and

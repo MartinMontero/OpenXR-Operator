@@ -1,32 +1,45 @@
-# UX/UI redesign — Operate, learn, and apply
+# UX/UI redesign — Magic Lantern: direct, learn, gather, and apply
 
 ## Product intent
 
-The browser UI now has three destinations rather than one undifferentiated form:
+Magic Lantern now has five destinations rather than one undifferentiated form. The former
+OpenXR Operator identity is retained only where it explains technical compatibility or the
+historical Meta reference boundary.
 
-- **Operate** is the product home and live Godot workspace. The public page leads with the
-  product, a labelled example approval run, six current capability areas, model choice,
-  the four-step task loop, and a direct Godot quickstart. Engine tabs distinguish Godot
-  (available), Blender (planned next under D-16), and Unreal Engine (roadmap under D-19);
-  the latter two explain missing drivers rather than offering fake execution. The local
-  page retains the real task form, focused approval cards, status, results, and guidance.
-- **Field guide** begins with practical OpenXR Operator basics, then clearly labels the
-  Meta XR Operator architecture, tool explorer, and Unity setup as reference material.
-  It also includes an interactive loop, prompt builder, testing guidance, and limits/sources.
-- **Festival lab** is an independent Vancouver concept studio. It combines a seven-stage
-  participant journey, three formats, transparent capacity heuristics, spatial zoning,
-  roles, safety scenarios, and a locally persisted production checklist.
+- **Overview** leads with “Give wings to new worlds,” the community invitation, three
+  plain-English pillars, six current Godot capabilities, model choice, the four-step task
+  loop, the manifesto, source/security links, and honest limits. Its example approval is
+  interactive but cannot mutate a project.
+- **Stage Studio** is the real local Godot workspace, retaining the task form, focused
+  approval cards, status, results, and guidance. In the read-only public export it becomes
+  a clearly labelled interactive illustration with story seeds, look controls, prop and
+  hand simulations, Making-Of browser notes, and example receipts. It opens no socket and
+  makes no model or headset request.
+- **Field Guide** retains practical Magic Lantern basics, then clearly labels the Meta XR
+  Operator architecture, tool explorer, and Unity setup as reference material. Its loop,
+  prompt builder, testing guidance, limits, and sources remain intact.
+- **Festival Lab** retains the independent Vancouver concept studio, seven-stage journey,
+  three formats, capacity heuristics, spatial zoning, roles, safety scenarios, and locally
+  persisted production checklist.
+- **Wonderworks Starter Kit** is explicitly Magic Lantern's free offline companion pack. It
+  maps the real repository components and retains the Godot quickstart, launcher commands,
+  deployment boundary, and honest Blender/Unreal roadmap tabs.
 
-The guide deliberately distinguishes this repository's Godot operator from Meta XR
-Operator's Unity/OpenXR API-layer/MCP architecture. Each Meta reference section is labelled,
-and its eight-tool explorer explicitly says it is not an OpenXR Operator feature list.
-The primary product and workspace copy was rewritten in direct, conversational language;
-deployment-centric promotional claims were removed rather than rephrased.
+The guide deliberately distinguishes Magic Lantern's Godot operator from Meta XR Operator's
+Unity/OpenXR API-layer/MCP architecture. The primary product copy uses warm, direct language
+without turning proposed features into verified capabilities. Making-Of captures and audit
+records are not described as shipped video-reel exports or legal ownership certificates.
+See `docs/BRAND-REBRAND.md` for the identity, visual system, and feature-preservation map.
 
 ## Source handling
 
 Reviewed on 2026-11-30:
 
+- User-supplied **Magic Lantern master brand blueprint** and **Magic Lantern / Wonderworks
+  interactive prototype**. Applied the canonical naming, message hierarchy, palette,
+  five-view information architecture, and local emblem/artwork. Replaced CDN dependencies
+  with local CSS/SVG/JavaScript and labelled simulated controls rather than importing their
+  placeholder direct-connection behavior.
 - User-supplied **Meta XR Operator overview** (updated Sep 9, 2026), **Getting started**
   (Oct 27), **Standalone 207.0.1** (Oct 13), **Simulator overview** (Nov 2), Unity OpenXR
   settings (May 11), and Core SDK overview (Dec 12, 2025).
@@ -53,7 +66,8 @@ welcome, technical, and gallery staffing still require production planning.
 
 ## Interaction and accessibility model
 
-- Hash deep links and browser history; all content remains present without JavaScript.
+- Five-view hash deep links and browser history; `#stage`, `#guide`, and `#wonderworks`
+  aliases; all content remains present without JavaScript.
 - Native forms, buttons, labels, details/summary, and dialog; no inline handlers or remote
   assets. Existing token, Origin, loopback, CSP, and approval contracts are unchanged.
 - Arrow/Home/End keyboard support for engine, platform, and format tab sets.
@@ -69,9 +83,10 @@ welcome, technical, and gallery staffing still require production planning.
 
 ## Public Worker mode
 
-The same templates also render a token-free public site for Cloudflare Workers. Public
-Operate is a product overview with an example run and installation path, not a task form.
-Field guide and Festival Lab retain their interactive tools. The public Worker is read-only
+The same templates render a token-free public site for Cloudflare Workers. Public Overview
+is the brand home; public Stage Studio is a labelled local illustration with no backend;
+Wonderworks retains the installation path and engine availability tabs. Field Guide and
+Festival Lab retain their interactive tools. The public Worker is read-only
 and states plainly that it does not run Godot or accept project changes. It never polls
 `/status` or emits task/approval forms. See `docs/CLOUDFLARE.md` for the production boundary,
 repeatable export, deployment, and browser review.
@@ -84,14 +99,15 @@ Focused Flask/UI suite:
 uv run --project operator pytest -q operator/tests/test_ui.py operator/tests/test_ui_accessibility.py operator/tests/test_ui_reconnect.py
 ```
 
-Result after the product-first and copy update: **20 passed**. The full project suite and
-CI-equivalent Python coverage command also passed: **195 passed, 2 skipped; 90.41% total
+Result after the Magic Lantern rebrand: **21 passed**. The full project suite and
+CI-equivalent Python coverage command also passed: **207 passed, 2 skipped; 90.45% total
 coverage**, with `model.py`, `schema.py`, and `fsguard.py` at 100%. Ruff format/lint, strict
 mypy, Node syntax checking, and the vendor gate passed. Focused UI checks cover real
 task/approval HTTP behavior, token/Origin/CSP gates, decision fields, contextual control
-names, unique IDs, local assets, source boundaries, Godot-only local execution, all three
-public engine tabs, keyboard wiring, local selection persistence, both themes' semantic
-color pairs, focus indicators, target sizing, responsive navigation, and reduced motion.
+names, unique IDs in both modes, local assets, source boundaries, Godot-only local execution,
+all five views, the public demo's no-network boundary, all three public engine tabs, keyboard
+wiring, local selection persistence, both themes' semantic color pairs, focus indicators,
+target sizing, responsive five-item navigation, and reduced motion.
 
 Real Chrome review (Playwright driving the installed Chrome executable):
 
@@ -99,18 +115,22 @@ Real Chrome review (Playwright driving the installed Chrome executable):
 uv run --project operator --with playwright python tools\ux_browser_review.py
 ```
 
-Result: **19/19 checks passed; zero browser JavaScript errors.** The review exercises tour/deep links, architecture details, scenarios, capability filters,
-Quest setup, prompt generation, festival journey/format/planner math, safety feedback,
-dark mode, mobile overflow, reduced motion, and a task → approval → result round-trip.
+Result: **23/23 checks passed; zero browser JavaScript errors.** The review exercises the
+local Overview controls, privacy dialog, Starter Kit, Stage alias, tour/deep links,
+architecture details, scenarios, capability filters, Quest setup, prompt generation,
+festival journey/format/planner math, safety feedback, dark mode, mobile overflow, reduced
+motion, and a task → approval → result round-trip.
 Screenshots and machine-readable results are under the ignored `runs/ux-review/` directory.
 Playwright is transient verification tooling, not a project dependency.
 
-The public Worker export passed a separate **25/25-check real-Chrome/HTTP review** against
-`cf dev`: health and security headers, read-only mutations, 404 behavior, no task/status
-traffic, the product-first home and labelled example run, all six current capability cards,
-the concise runtime boundary, all three engine choices, keyboard switching and selection
-persistence without execution, navigation, planner math and persistence, desktop/mobile
-layouts including both roadmap panels, reduced motion, and zero JavaScript/CSP errors.
+The public Worker export passed a separate **32/32-check real-Chrome/HTTP review** against
+`cf dev` on the current Vite port: health and security headers, read-only mutations, 404
+behavior, no task/status traffic, the brand-first Overview, interactive hero approval,
+Stage Studio presets, simulated hands, prop controls, Making-Of notes, and example approval,
+the Wonderworks setup boundary, all six current capability cards, all three engine choices,
+keyboard switching and selection persistence without execution, navigation, planner math and
+persistence, all five mobile layouts including both roadmap panels, reduced motion, and zero
+JavaScript/CSP errors.
 `npm run check --prefix cloud` covers stale export detection, generated Worker types,
 TypeScript, and the production build.
 

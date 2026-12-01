@@ -94,6 +94,35 @@ try:
             and not page.locator("#learn").is_visible(),
         )
         page.screenshot(path=str(OUT / "desktop-operate.png"), full_page=False)
+        page.locator('.primary-nav a[data-view-link="overview"]').click()
+        page.locator("#overview").wait_for(state="visible")
+        check(
+            "local Overview retains the brand tour and example controls",
+            page.locator("#overview").is_visible()
+            and page.locator(".invitation-grid article").count() == 3
+            and page.locator(".product-feature-grid article").count() == 6,
+        )
+        page.locator("[data-hero-next]").click()
+        page.locator("[data-hero-approve]").click()
+        page.screenshot(path=str(OUT / "desktop-overview.png"), full_page=False)
+        page.locator("[data-open-seal]").click()
+        check(
+            "privacy details open on demand", page.locator("#seal-dialog").is_visible()
+        )
+        page.locator("[data-close-seal]").last.click()
+        page.locator('.primary-nav a[data-view-link="kit"]').click()
+        page.locator("#kit").wait_for(state="visible")
+        check(
+            "local Starter Kit preserves the installed workspace path",
+            page.locator("#kit").is_visible()
+            and "running on this machine" in page.locator("#kit").inner_text()
+            and page.locator("[data-engine]").count() == 0,
+        )
+        page.goto(f"{BASE}/?token={TOKEN}#stage")
+        check(
+            "Stage Studio alias retains the live workspace",
+            page.locator("#operate").is_visible(),
+        )
         page.get_by_role("button", name="Take the tour").click()
         check("tour opens", page.locator("#tour-dialog").is_visible())
         page.get_by_role("button", name="Next").click()

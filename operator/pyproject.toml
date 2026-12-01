@@ -1,7 +1,7 @@
 [project]
 name = "openxr-operator"
 version = "1.0.0"
-description = "Local-first AI agent that observes and drives Godot XR applications"
+description = "Magic Lantern: local-first creative agent for Godot 3D and XR storytelling"
 requires-python = ">=3.11"
 license = { text = "AGPL-3.0-or-later" }
 dependencies = [

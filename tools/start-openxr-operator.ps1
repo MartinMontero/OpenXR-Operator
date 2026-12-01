@@ -41,7 +41,7 @@ function Get-StatusCode([string]$Url) {
 }
 function Show-Url([string]$Url) {
     Write-Host ""
-    Write-Host "OpenXR Operator is ready. Open this private URL:"
+    Write-Host "Magic Lantern Stage Studio is ready. Open this private URL:"
     Write-Host $Url
     Write-Host "Describe a change, click Start task, then read and Approve or Reject each card."
     if (-not $NoBrowser) {

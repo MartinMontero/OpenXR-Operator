@@ -245,6 +245,53 @@ def test_markup_has_no_inline_handlers_positive_tab_order_or_remote_assets() -> 
     )
 
 
+def test_public_stage_preview_keeps_csp_and_demo_boundaries() -> None:
+    source = _render_public()
+    page = _parse(source)
+    ids = [attrs["id"] for _, attrs in page if attrs.get("id") is not None]
+    assert len(ids) == len(set(ids))
+    assert {
+        attrs["data-view"]
+        for attrs in _elements(page, "section")
+        if attrs.get("data-view")
+    } == {"overview", "operate", "learn", "festival", "kit"}
+    for tag, attrs in page:
+        assert not any(name.lower().startswith("on") for name in attrs)
+        if tag in {"link", "script", "img", "iframe"}:
+            address = attrs.get("href") if tag == "link" else attrs.get("src")
+            if address is not None and not (
+                tag == "link" and attrs.get("rel") == "icon"
+            ):
+                assert address.startswith("/") and not address.startswith("//")
+    scripts = [attrs.get("src", "") for attrs in _elements(page, "script")]
+    assert scripts == ["/static/workspace.js", "/static/stage.js"]
+    for marker in (
+        "ws://",
+        "wss://",
+        "WebSocket(",
+        "fetch(",
+        'action="/task"',
+        'action="/approve"',
+    ):
+        assert marker not in source
+    for marker in (
+        'id="lantern-cue-input"',
+        'data-stage-preset="alebrije"',
+        'data-stage-preset="smokeship"',
+        'data-stage-preset="hearth"',
+        'data-stage-preset="orb"',
+        'data-stage-tab="props"',
+        'data-stage-tab="bts"',
+        'data-stage-tab="prov"',
+        "data-stage-capture",
+        "data-stage-stamp",
+    ):
+        assert marker in source
+    stage_script = (UI_ROOT / "static" / "stage.js").read_text(encoding="utf-8")
+    assert "addEventListener" in stage_script
+    assert "new WebSocket" not in stage_script and "fetch(" not in stage_script
+
+
 def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> None:
     source = _render()
     for text in (
@@ -253,7 +300,7 @@ def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> No
         "Two tools, similar ideas.",
         "No device commands are sent",
         "Explore Meta’s eight XR tool groups.",
-        "They are not a feature list for OpenXR Operator’s Godot runtime.",
+        "They are not a feature list for Magic Lantern’s Godot runtime (formerly OpenXR Operator).",
         "Unity 6000.0.x+",
         "v207+",
         "1.17.0+",
@@ -266,9 +313,11 @@ def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> No
         assert text in source, text
     assert source.count("<svg") >= 10
     assert (
-        'data-view="operate"' in source
+        'data-view="overview"' in source
+        and 'data-view="operate"' in source
         and 'data-view="learn"' in source
         and 'data-view="festival"' in source
+        and 'data-view="kit"' in source
     )
     assert 'role="tablist"' in source and 'aria-selected="true"' in source
 
@@ -309,16 +358,23 @@ def test_public_engine_tabs_show_real_availability_without_task_controls() -> No
     assert "data-engine=" not in local
 
 
-def test_public_home_is_product_first_and_drops_hosting_claims() -> None:
+def test_public_overview_is_brand_first_and_drops_hosting_claims() -> None:
     source = _render_public()
     page = _parse(source)
     for text in (
-        "Build XR with an AI partner.",
-        "A real operator for your Godot project.",
+        "Give wings to",
+        "new worlds.",
+        "Gather round. Light the spark.",
+        "Craft",
+        "courageous realities.",
+        "A real creative partner for your Godot project.",
         "Example run · not a live session",
         "Use the model setup that works for you.",
+        "The Wonderworks",
         "This public site does not run Godot or accept project changes.",
         "The field guide has practical task tips",
+        "Interactive example · not a live Godot session",
+        "not a legal ownership certificate",
     ):
         assert text in source
     assert (
@@ -390,7 +446,8 @@ def test_focus_motion_targets_and_responsive_navigation_are_explicit() -> None:
     )
     assert (
         "@media(max-width:600px)" in CSS
-        and ".primary-nav{grid-template-columns:repeat(3,1fr)" in CSS
+        and ".primary-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}"
+        in (UI_ROOT / "static" / "brand.css").read_text(encoding="utf-8")
     )
     assert "@media(prefers-color-scheme:dark)" in CSS
     assert "outline:none" not in CSS.replace("main:focus{outline:none}", "")
