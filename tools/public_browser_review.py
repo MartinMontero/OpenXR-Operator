@@ -64,8 +64,10 @@ def main() -> None:
             "security headers protect the workspace",
             home.ok
             and "default-src 'self'" in home.headers.get("content-security-policy", "")
-            and "connect-src 'self' blob:" in home.headers.get("content-security-policy", "")
-            and "script-src 'self' 'wasm-unsafe-eval'" in home.headers.get("content-security-policy", "")
+            and "connect-src 'self' blob:"
+            in home.headers.get("content-security-policy", "")
+            and "script-src 'self' 'wasm-unsafe-eval'"
+            in home.headers.get("content-security-policy", "")
             and home.headers.get("x-frame-options") == "DENY"
             and home.headers.get("x-content-type-options") == "nosniff",
             f"HTTP {home.status}",
@@ -199,7 +201,9 @@ def main() -> None:
         check(
             "studio reset restores the original material and guardian view",
             page.locator("#stage-tint-name").inner_text() == "Original"
-            and page.locator('[data-stage-color="#ffffff"]').get_attribute("aria-pressed")
+            and page.locator('[data-stage-color="#ffffff"]').get_attribute(
+                "aria-pressed"
+            )
             == "true"
             and page.locator("#stage-viewer").get_attribute("auto-rotate") is None
             and page.locator("#stage-caption-kicker").inner_text()
@@ -315,7 +319,9 @@ def main() -> None:
                 page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),
             )
             if view == "operate":
-                page.locator('#stage-viewer[data-ready="true"]').wait_for(timeout=120000)
+                page.locator('#stage-viewer[data-ready="true"]').wait_for(
+                    timeout=120000
+                )
             if view == "kit":
                 for engine in ("blender", "unreal"):
                     page.locator(f"#tab-engine-{engine}").click()

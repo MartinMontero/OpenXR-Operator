@@ -1,4 +1,4 @@
-## Authenticated loopback WebSocket command server — wire protocol v3.
+## Authenticated loopback WebSocket command server — wire protocol v4.
 ##
 ## Contract: docs/contracts/wire-protocol.md (FROZEN — orchestrator-owned).
 ## Constants: addon/openxr_operator/protocol.gd (same freeze). This file may
@@ -8,7 +8,7 @@
 ##
 ## S-16 auth nits, as specified — no more, no less:
 ##   - The first frame on every connection MUST be
-##     {"cmd":"auth","token":"<64 hex>","protocol":3}. Exactly one attempt.
+##     {"cmd":"auth","token":"<64 hex>","protocol":4}. Exactly one attempt.
 ##   - 2-second deadline from connect; close 1008 on expiry or failure.
 ##   - Token compare is constant-time (_constant_time_equal).
 ##   - Nothing dispatches pre-auth, including error messages that would
@@ -34,6 +34,8 @@ extends Node
 const Protocol = preload("res://addons/openxr_operator/protocol.gd")
 const Capture = preload("res://addons/openxr_operator/capture.gd")
 const Inject = preload("res://addons/openxr_operator/inject.gd")
+const Spatial = preload("res://addons/openxr_operator/spatial.gd")
+const UIInspector = preload("res://addons/openxr_operator/ui_inspector.gd")
 const EditorBridge = preload("res://addons/openxr_operator/editor_bridge.gd")
 
 const CLOSE_POLICY_VIOLATION := 1008
@@ -42,6 +44,17 @@ const CLOSE_IDLE := 1001
 const _RATE_WINDOW_MS := 1000
 const _MAX_TREE_CHILDREN := 256
 const _TOKEN_HEX_LEN := 64
+const _PACKED_JSON_ARRAY_TYPES := [
+	TYPE_PACKED_BYTE_ARRAY,
+	TYPE_PACKED_INT32_ARRAY,
+	TYPE_PACKED_INT64_ARRAY,
+	TYPE_PACKED_FLOAT32_ARRAY,
+	TYPE_PACKED_FLOAT64_ARRAY,
+	TYPE_PACKED_STRING_ARRAY,
+	TYPE_PACKED_VECTOR2_ARRAY,
+	TYPE_PACKED_VECTOR3_ARRAY,
+	TYPE_PACKED_COLOR_ARRAY,
+]
 
 var max_frame_bytes: int = Protocol.MAX_FRAME_BYTES
 var max_peers: int = Protocol.MAX_PEERS
@@ -83,7 +96,9 @@ func _ready() -> void:
 		)
 		return
 	print("openxr_operator: command server listening on %s:%d" % [Protocol.BIND, Protocol.PORT])
-	for module in [Capture.new(), Inject.new(), EditorBridge.new()]:
+	for module in [
+		Capture.new(), Inject.new(), Spatial.new(), UIInspector.new(), EditorBridge.new()
+	]:
 		add_child(module)
 		module.register_on(self)
 
@@ -278,6 +293,12 @@ func _execute(peer: _Peer, msg: Dictionary) -> void:
 			_reply(peer, msg, {"ok": true})
 		"scene_tree":
 			_cmd_scene_tree(peer, msg)
+		"xr_state":
+			_cmd_xr_state(peer, msg)
+		"list_custom_tools":
+			_reply(peer, msg, _list_custom_tools())
+		"call_custom_tool":
+			_reply(peer, msg, _call_custom_tool(msg))
 		"get_property":
 			_cmd_get_property(peer, msg)
 		"set_property":
@@ -327,6 +348,99 @@ func _reply(peer: _Peer, msg: Dictionary, body: Dictionary) -> void:
 	_send(peer, body)
 
 
+func _cmd_xr_state(peer: _Peer, msg: Dictionary) -> void:
+	var xr := XRServer.primary_interface
+	var initialized := xr != null and xr.is_initialized()
+	var blend_value := int(xr.get_environment_blend_mode()) if initialized else 0
+	var play_area_value := int(xr.get_play_area_mode()) if initialized else 0
+	var refresh_rate := 0.0
+	if xr != null and _has_property(xr, "display_refresh_rate"):
+		refresh_rate = float(xr.get("display_refresh_rate"))
+	var head_pose := {}
+	var camera := get_tree().root.get_viewport().get_camera_3d()
+	if camera == null:
+		for candidate in get_tree().root.find_children("*", "XRCamera3D", true, false):
+			camera = candidate as XRCamera3D
+			break
+	if camera != null:
+		head_pose = {
+			"position": _vector3_array(camera.global_position),
+			"quaternion":
+			_quaternion_array(camera.global_transform.basis.get_rotation_quaternion()),
+			"node_path": str(camera.get_path()),
+		}
+	var trackers := {}
+	for tracker_name in XRServer.get_trackers(XRServer.TRACKER_ANY):
+		var tracker: XRTracker = XRServer.get_tracker(tracker_name)
+		if tracker != null:
+			trackers[str(tracker_name)] = {
+				"name": str(tracker.name),
+				"type": tracker.type,
+				"description": tracker.description,
+			}
+	_reply(
+		peer,
+		msg,
+		{
+			"ok": true,
+			"state":
+			{
+				"xr_initialized": initialized,
+				"interface_name": xr.get_name() if xr != null else "none",
+				"use_xr": get_tree().root.use_xr,
+				"environment_blend_mode": _blend_label(blend_value),
+				"environment_blend_mode_value": blend_value,
+				"play_area_mode": _play_area_label(play_area_value),
+				"play_area_mode_value": play_area_value,
+				"refresh_rate": refresh_rate,
+				"fps": float(Engine.get_frames_per_second()),
+				"frame_count": Engine.get_process_frames(),
+				"process_time_ms": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+				"physics_time_ms":
+				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+				"head_pose": head_pose,
+				"trackers": trackers,
+			},
+		}
+	)
+
+
+func _blend_label(value: int) -> String:
+	match value:
+		1:
+			return "ADDITIVE"
+		2:
+			return "ALPHA_BLEND"
+		_:
+			return "OPAQUE"
+
+
+func _play_area_label(value: int) -> String:
+	match value:
+		1:
+			return "3DOF"
+		2:
+			return "SITTING"
+		3:
+			return "ROOMSCALE"
+		4:
+			return "STAGE"
+		_:
+			return "UNKNOWN"
+
+
+func _vector3_array(value: Vector3) -> Array:
+	return [value.x, value.y, value.z]
+
+
+func _quaternion_array(value: Quaternion) -> Array:
+	return [value.x, value.y, value.z, value.w]
+
+
+func _aabb_dict(value: AABB) -> Dictionary:
+	return {"position": _vector3_array(value.position), "size": _vector3_array(value.size)}
+
+
 func _cmd_scene_tree(peer: _Peer, msg: Dictionary) -> void:
 	var root_path := str(msg.get("root", "/root"))
 	var depth := int(msg.get("depth", 6))
@@ -349,6 +463,22 @@ func _serialize_node(node: Node, depth: int) -> Dictionary:
 	}
 	if _has_property(node, "text"):
 		out["text"] = node.get("text")
+	if node is Node3D:
+		out["position"] = _vector3_array(node.position)
+		out["global_position"] = _vector3_array(node.global_position)
+		out["quaternion"] = _quaternion_array(node.global_transform.basis.get_rotation_quaternion())
+		if node is VisualInstance3D:
+			out["aabb"] = _aabb_dict(node.global_transform * node.get_aabb())
+	if node is CollisionObject3D:
+		out["collision_layer"] = node.collision_layer
+		out["collision_mask"] = node.collision_mask
+	if node is BaseButton:
+		out["disabled"] = node.disabled
+		out["button_pressed"] = node.button_pressed
+	if node is Range:
+		out["value"] = node.value
+		out["min_value"] = node.min_value
+		out["max_value"] = node.max_value
 	if depth > 0:
 		var children: Array = out["children"]
 		var count := node.get_child_count()
@@ -427,6 +557,233 @@ func _cmd_restart_scene(peer: _Peer, msg: Dictionary) -> void:
 		_reply(peer, msg, {"ok": false, "error": "reload failed (err %d)" % err})
 		return
 	_reply(peer, msg, {"ok": true})
+
+
+func _list_custom_tools() -> Dictionary:
+	var tools: Array = []
+	var errors: Array = []
+	var names := {}
+	for owner in get_tree().get_nodes_in_group("magic_lantern_tools"):
+		if (
+			not owner.has_method("get_magic_lantern_tools")
+			or not owner.has_method("call_magic_lantern_tool")
+		):
+			errors.append("%s does not implement both custom-tool methods" % owner.get_path())
+			continue
+		var descriptors: Variant = owner.call("get_magic_lantern_tools")
+		if not descriptors is Array:
+			errors.append("%s returned a non-array tool list" % owner.get_path())
+			continue
+		for descriptor in descriptors:
+			var validation := _validate_tool_descriptor(descriptor)
+			if not validation.is_empty():
+				errors.append("%s: %s" % [owner.get_path(), validation])
+				continue
+			var name := str(descriptor["name"])
+			if names.has(name):
+				errors.append("duplicate custom tool '%s'" % name)
+				continue
+			names[name] = true
+			(
+				tools
+				. append(
+					{
+						"name": name,
+						"description": str(descriptor["description"]),
+						"mutating": descriptor.get("mutating", true),
+						"parameters": descriptor["parameters"],
+						"node_path": str(owner.get_path()),
+					}
+				)
+			)
+	return {"ok": true, "tools": tools, "errors": errors}
+
+
+# Each early return is a distinct descriptor validation failure.
+# gdlint: disable=max-returns
+func _validate_tool_descriptor(descriptor: Variant) -> String:
+	if not descriptor is Dictionary:
+		return "tool descriptor must be a dictionary"
+	var name: Variant = descriptor.get("name")
+	if not name is String or name.is_empty() or name.length() > 64:
+		return "tool name must be a non-empty string of at most 64 characters"
+	for character in name:
+		if not (character.is_valid_identifier() or character in ["-", ".", "_"]):
+			return "tool name '%s' contains unsupported characters" % name
+	if not descriptor.get("description") is String:
+		return "tool '%s' description must be a string" % name
+	if descriptor.has("mutating") and not descriptor.get("mutating") is bool:
+		return "tool '%s' mutating flag must be boolean" % name
+	var parameters: Variant = descriptor.get("parameters")
+	if not parameters is Dictionary or parameters.get("type") != "object":
+		return "tool '%s' parameters must be an object JSON Schema" % name
+	return ""
+
+
+func _call_custom_tool(msg: Dictionary) -> Dictionary:
+	var name := str(msg.get("tool_name", msg.get("name", "")))
+	var args: Variant = msg.get("arguments", msg.get("args", {}))
+	if name.is_empty() or not args is Dictionary:
+		return {"ok": false, "error": "call_custom_tool requires tool_name and object arguments"}
+	var listing := _list_custom_tools()
+	for descriptor in listing["tools"]:
+		if descriptor["name"] != name:
+			continue
+		var argument_error := _validate_tool_arguments(descriptor["parameters"], args)
+		if not argument_error.is_empty():
+			return {"ok": false, "error": argument_error}
+		var owner := get_node_or_null(NodePath(descriptor["node_path"]))
+		if owner == null:
+			return {"ok": false, "error": "custom tool owner disappeared"}
+		var result: Variant = owner.call("call_magic_lantern_tool", name, args)
+		return {
+			"ok": true,
+			"tool_name": name,
+			"node_path": descriptor["node_path"],
+			"mutating": descriptor["mutating"],
+			"result": _json_safe(result),
+		}
+	return {"ok": false, "error": "unknown or invalid custom tool '%s'" % name}
+
+
+func _validate_tool_arguments(
+	schema: Dictionary, args: Dictionary, path: String = "arguments"
+) -> String:
+	var properties: Variant = schema.get("properties", {})
+	if not properties is Dictionary:
+		return "%s schema properties must be an object" % path
+	for required in schema.get("required", []):
+		if not args.has(str(required)):
+			return "%s is missing required field '%s'" % [path, required]
+	if schema.get("additionalProperties", true) == false:
+		for key in args:
+			if not properties.has(key):
+				return "%s contains unknown field '%s'" % [path, key]
+	for key in args:
+		if not properties.has(key):
+			continue
+		var error := _validate_schema_value(properties[key], args[key], "%s.%s" % [path, key])
+		if not error.is_empty():
+			return error
+	return ""
+
+
+# JSON Schema types fail independently before any custom callback executes.
+# gdlint: disable=max-returns
+func _validate_schema_value(schema: Variant, value: Variant, path: String) -> String:
+	if not schema is Dictionary:
+		return "%s has an invalid schema" % path
+	if schema.has("enum") and not schema["enum"].has(value):
+		return "%s is not an allowed value" % path
+	var expected := str(schema.get("type", ""))
+	match expected:
+		"object":
+			if not value is Dictionary:
+				return "%s must be an object" % path
+			return _validate_tool_arguments(schema, value, path)
+		"array":
+			if not value is Array:
+				return "%s must be an array" % path
+			if (
+				value.size() < int(schema.get("minItems", 0))
+				or value.size() > int(schema.get("maxItems", value.size()))
+			):
+				return "%s has an invalid array length" % path
+			if schema.has("items"):
+				for index in value.size():
+					var error := _validate_schema_value(
+						schema["items"], value[index], "%s[%d]" % [path, index]
+					)
+					if not error.is_empty():
+						return error
+		"string":
+			if not value is String:
+				return "%s must be a string" % path
+			if (
+				value.length() < int(schema.get("minLength", 0))
+				or value.length() > int(schema.get("maxLength", value.length()))
+			):
+				return "%s has an invalid string length" % path
+		"number":
+			if not (value is int or value is float):
+				return "%s must be a number" % path
+		"integer":
+			if not value is int and not (value is float and value == floorf(value)):
+				return "%s must be an integer" % path
+		"boolean":
+			if not value is bool:
+				return "%s must be a boolean" % path
+		"null":
+			if value != null:
+				return "%s must be null" % path
+	if expected in ["number", "integer"]:
+		if (
+			value < float(schema.get("minimum", value))
+			or value > float(schema.get("maximum", value))
+		):
+			return "%s is outside its allowed range" % path
+	return ""
+
+
+func _json_safe_array(value: Variant, depth: int) -> Array:
+	var out: Array = []
+	for item in value:
+		if out.size() >= 1024:
+			break
+		out.append(_json_safe(item, depth + 1))
+	return out
+
+
+# Recursive JSON-safe conversion has one branch for each supported Variant type.
+# gdlint: disable=max-returns
+func _json_safe(value: Variant, depth: int = 0) -> Variant:
+	if depth > 8:
+		return "<truncated>"
+	if typeof(value) in _PACKED_JSON_ARRAY_TYPES:
+		return _json_safe_array(value, depth)
+	match typeof(value):
+		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING:
+			return value
+		TYPE_STRING_NAME, TYPE_NODE_PATH:
+			return str(value)
+		TYPE_VECTOR2:
+			return [value.x, value.y]
+		TYPE_VECTOR2I:
+			return [value.x, value.y]
+		TYPE_VECTOR3, TYPE_VECTOR3I:
+			return [value.x, value.y, value.z]
+		TYPE_VECTOR4, TYPE_VECTOR4I, TYPE_QUATERNION:
+			return [value.x, value.y, value.z, value.w]
+		TYPE_TRANSFORM3D:
+			return {
+				"position": _vector3_array(value.origin),
+				"quaternion": _quaternion_array(value.basis.get_rotation_quaternion()),
+			}
+		TYPE_AABB:
+			return _aabb_dict(value)
+		TYPE_DICTIONARY:
+			var out := {}
+			var count := 0
+			for key in value:
+				if count >= 256:
+					out["truncated"] = true
+					break
+				out[str(key)] = _json_safe(value[key], depth + 1)
+				count += 1
+			return out
+		TYPE_ARRAY:
+			var out: Array = []
+			for item in value:
+				if out.size() >= 1024:
+					break
+				out.append(_json_safe(item, depth + 1))
+			return out
+		TYPE_OBJECT:
+			if value is Node:
+				return {"node_path": str(value.get_path()), "class": value.get_class()}
+			return str(value)
+		_:
+			return str(value)
 
 
 # -- token (S-02) ---------------------------------------------------------------

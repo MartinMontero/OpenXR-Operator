@@ -317,9 +317,7 @@ def test_guardian_asset_is_embedded_web_ready_and_double_sided() -> None:
     assert chunk_type == b"JSON"
     document = json.loads(data[20 : 20 + json_length])
     primitives = [
-        primitive
-        for mesh in document["meshes"]
-        for primitive in mesh["primitives"]
+        primitive for mesh in document["meshes"] for primitive in mesh["primitives"]
     ]
     triangles = sum(
         document["accessors"][primitive["indices"]]["count"] // 3
@@ -327,9 +325,13 @@ def test_guardian_asset_is_embedded_web_ready_and_double_sided() -> None:
     )
     assert triangles == 117_707
     assert document["images"]
-    assert all("bufferView" in image and "uri" not in image for image in document["images"])
+    assert all(
+        "bufferView" in image and "uri" not in image for image in document["images"]
+    )
     assert all("uri" not in buffer for buffer in document["buffers"])
-    assert all(material.get("doubleSided") is True for material in document["materials"])
+    assert all(
+        material.get("doubleSided") is True for material in document["materials"]
+    )
 
 
 def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> None:
@@ -337,18 +339,18 @@ def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> No
     for text in (
         "What would you like to change?",
         "A good run starts with a small, clear task.",
-        "Two tools, similar ideas.",
+        "Your Godot project stays in your hands.",
         "No device commands are sent",
-        "Explore Meta’s eight XR tool groups.",
-        "They are not a feature list for Magic Lantern’s Godot runtime (formerly OpenXR Operator).",
-        "Unity 6000.0.x+",
-        "v207+",
-        "1.17.0+",
-        "v205",
-        "no hand-tracked interaction",
+        "Explore eight live XR tool groups.",
+        "Magic Lantern’s native Godot 4 addon and Wire Protocol v4",
+        "Physical headset behavior, exact compositor output, and vendor-specific room extensions remain runtime acceptance checks",
+        "Set up your own Godot project.",
+        "Godot 4.7.1",
+        "Synthetic tracking APIs are implemented",
         "INDEPENDENT CONCEPT",
         "starting heuristic",
-        "Not an official Meta event",
+        "Community-designed · not a booked event",
+        "Automated coverage is not physical-device acceptance.",
     ):
         assert text in source, text
     assert source.count("<svg") >= 10
@@ -360,6 +362,29 @@ def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> No
         and 'data-view="kit"' in source
     )
     assert 'role="tablist"' in source and 'aria-selected="true"' in source
+
+
+def test_public_learning_content_excludes_banned_vendor_onboarding() -> None:
+    prohibited = (
+        "Meta XR",
+        "Meta’s",
+        "META REFERENCE",
+        "developers.meta.com",
+        "metavr",
+        "Quest Link",
+        "XR Simulator",
+        "Not an official Meta event",
+        "Set up Meta",
+        "Unity setup",
+        "Core SDK",
+    )
+    for source in (_render(), _render_public()):
+        for marker in prohibited:
+            assert marker not in source, marker
+        assert 'id="setup"' in source
+        assert "MAGIC LANTERN · GODOT QUICKSTART" in source
+        assert "openxr-operator-mcp" in source
+        assert source.count('class="capability-card"') == 8
 
 
 def test_public_engine_tabs_show_real_availability_without_task_controls() -> None:
@@ -412,7 +437,7 @@ def test_public_overview_is_brand_first_and_drops_hosting_claims() -> None:
         "Use the model setup that works for you.",
         "The Wonderworks",
         "This public site does not run Godot or accept project changes.",
-        "The field guide has practical task tips",
+        "The field guide explains Magic Lantern’s native Godot architecture",
         "Interactive example · not a live Godot session",
         "not a legal ownership certificate",
     ):

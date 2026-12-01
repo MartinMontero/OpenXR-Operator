@@ -28,6 +28,8 @@ def tree_to_dict(node: TreeNode) -> dict[str, Any]:
         "groups": list(node.groups),
         "children": [tree_to_dict(c) for c in node.children],
     }
+    if node.metadata:
+        out.update(node.metadata)
     if node.text is not None:
         out["text"] = node.text
     if node.truncated_children:

@@ -75,6 +75,57 @@ def summarize(action: dict[str, Any]) -> PlainLanguageDiff:
     elif kind == "press":
         title = f'Press "{action.get("action_name")}" on the {action.get("hand")} controller'
         lines = (f"Strength: {action.get('float_value')}",)
+    elif kind == "set_pose":
+        title = f"Move the {action.get('target')} pose"
+        lines = (
+            f"New position: {action.get('target_position')}",
+            f"New rotation: {action.get('target_quaternion', 'keep current rotation')}",
+        )
+    elif kind == "move_smooth":
+        title = f"Smoothly move the {action.get('target')} pose"
+        lines = (
+            f"Destination: {action.get('target_position')}",
+            f"Rotation: {action.get('target_quaternion', 'keep current rotation')}",
+            f"Travel time: {action.get('duration_ms')} milliseconds",
+            "The app receives frame-by-frame motion and velocity.",
+        )
+    elif kind == "input_vector2":
+        title = (
+            f'Move "{action.get("action_name")}" on the {action.get("hand")} controller'
+        )
+        lines = (f"Horizontal: {action.get('x')}", f"Vertical: {action.get('y')}")
+    elif kind == "pulse_button":
+        title = f'Pulse "{action.get("action_name")}" on the {action.get("hand")} controller'
+        lines = (f"Hold for: {action.get('hold_ms')} milliseconds, then release",)
+    elif kind == "hand_gesture":
+        title = (
+            f"Make a {action.get('gesture')} gesture with the {action.get('hand')} hand"
+        )
+        lines = (f"Gesture strength: {action.get('strength', 1.0)}",)
+    elif kind == "set_hand_joints":
+        joints = action.get("joints", {})
+        title = f"Set individual joints on the {action.get('hand')} hand"
+        lines = (
+            f"Joints: {', '.join(str(name) for name in joints)}",
+            "Each listed joint moves to the reviewed position or rotation.",
+        )
+    elif kind == "set_gaze":
+        title = "Aim synthetic eye gaze"
+        lines = (f"Look at world position: {action.get('target_world_pos')}",)
+    elif kind == "release_control":
+        title = "Return synthetic XR control"
+        lines = (
+            f"Release: {action.get('target', 'all')}",
+            "Restore the original hardware tracking where available.",
+        )
+    elif kind == "call_custom_tool":
+        title = f'Run the app tool "{action.get("tool_name")}"'
+        description = action.get("tool_description", "No tool description supplied.")
+        arguments = action.get("arguments", {})
+        argument_lines = tuple(
+            f"{name}: {_short(value)}" for name, value in arguments.items()
+        ) or ("Arguments: none",)
+        lines = (f"What the tool does: {description}", *argument_lines)
     elif kind == "restart_scene":
         title = "Restart the current scene"
         lines = ("Anything unsaved in the running scene is lost.",)
@@ -84,6 +135,11 @@ def summarize(action: dict[str, Any]) -> PlainLanguageDiff:
     return PlainLanguageDiff(
         title=title, lines=lines, rationale=rationale, action=action
     )
+
+
+def describe_action(action: dict[str, Any]) -> PlainLanguageDiff:
+    """Public v4 name for the same canonical plain-language summary."""
+    return summarize(action)
 
 
 def _short(value: Any, limit: int = 120) -> str:

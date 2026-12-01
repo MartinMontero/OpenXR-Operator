@@ -2,7 +2,7 @@
 
 **Give wings to new worlds.**
 
-Magic Lantern is a warm, local-first 3D and VR storytelling studio for Godot. Its **Stage Studio** watches your running application, understands what's in it, and acts on your direction — moving controllers, navigating menus, writing and fixing code — while you stay in charge. You describe what you want in plain language. It proposes every change in plain language. Nothing happens until you approve it (D-14).
+Magic Lantern is a warm, local-first 3D and VR storytelling studio for Godot. Its **Stage Studio** watches your running application, understands what's in it, and acts on your direction — moving controllers, navigating menus, writing and fixing code — while you stay in charge. You describe what you want in plain language. It proposes every change in plain language. Nothing happens until you approve it (D-14). Read-only observation and spatial math stay approval-free; every mutation requires a human decision.
 
 **The Wonderworks Starter Kit** is Magic Lantern's free offline companion pack: the Godot bridge, local agent, demo scene, and private vision-model setup. Wonderworks is part of Magic Lantern, not a separate sponsor or parent brand.
 
@@ -30,7 +30,7 @@ The system has two main pieces that talk to each other through a secure local-on
 
 **The Godot addon** (runs inside your project). A small plugin that instruments your running app — it can see the scene tree (the hierarchy of every object in your project), capture what's on screen, and carry out approved actions like moving objects, injecting scripts, or restarting scenes. It only accepts connections from your own machine (localhost / 127.0.0.1), and every connection requires a security token before anything else happens — not even an error message goes back without it.
 
-**The local agent** (runs alongside your project). A Python program on your computer that connects to the addon, observes what's happening in your app, and decides what to do based on your instructions. It sends the AI model a screenshot and the scene structure, gets back a proposed action, validates that action against a strict schema, and presents it to you in plain language for approval. Nothing executes without your yes.
+**The local agent** (runs alongside your project). A Python program on your computer that connects to the addon, observes what's happening in your app, and decides what to do based on your instructions. It sends the AI model a screenshot and the scene structure, gets back a proposed action, validates that action against a strict schema, and presents it to you in plain language for approval. Read-only queries execute and audit without a prompt; no mutation executes without your yes.
 
 The AI model runs locally by default using Ollama (D-12). It does not contact any cloud service unless you manually configure a hosted provider — and it will never silently fall back to a cloud service if the local model is slow or unavailable (D-13). Every model, local or hosted, connects through the same standardized interface called the ModelBackend contract (D-10), so you can swap models without changing anything else in the system.
 
@@ -53,11 +53,15 @@ deterministic flows, a pinned real-model property change, and the loopback brows
 The Python suite and coverage thresholds, Godot suites, browser keyboard checks, secrets
 scan, and vulnerability scans are listed with their exact commands in `SHIP.md`.
 
-Known boundaries still include T2/T3 screen capture only (no T1 headset capture), no
-executed headset test, slow local CPU inference, and a pending friend-run D-14 usability
-pass. The current working tree adds a production editor plugin and an editor-verified,
-approved `assign_script` path (opt in through `--capabilities`; saving the edited scene
-and restarting the running scene are disclosed separately). Real unattached Windows
+Known boundaries still include T2/T3 host capture only (no T1 exact headset-compositor capture), no
+executed physical-headset acceptance test, slow local CPU inference, and a pending friend-run D-14 usability
+pass. The current working tree upgrades the authenticated channel to Wire Protocol v4 and implements all
+eight Godot-native XR capability groups: session state, enriched scene/UI inspection, head/controller poses,
+tracker input, articulated hands and gaze, corrected non-XR mirror capture, deterministic spatial queries,
+and validated custom app tools. A loopback/stdio MCP bridge exposes the same capability, human-approval,
+and audit gates as Stage Studio. The optional ADB MR capture path is explicit and disabled by default.
+The production editor plugin and approved `assign_script` path remain available (opt in through
+`--capabilities`; saving the edited scene and restarting the running scene are disclosed separately). Real unattached Windows
 debug/release exports now pass named-unavailable, readback, and T3 capture checks. A
 `--remote-debug` export still fails its editor round trip with a bounded no-ack error.
 See `SHIP.md`, `VERIFICATION.md`, `SECURITY.md`, `docs/PERFORMANCE.md`, and the historical
@@ -148,6 +152,36 @@ Replace `<your-project>` with the path to your Godot project folder and `<path-t
 **Step 5 — Open the web interface.**
 The terminal prints a URL like `http://127.0.0.1:5000/?token=...` — open it in your browser. This is where you describe what you want and approve or reject each action card. The interface runs entirely locally; it never contacts any external server.
 
+### Wire Protocol v4 and MCP
+
+The Godot addon and Python driver use **Wire Protocol v4**. The local agent can inspect
+XR/session state, enriched 3D scenes and spatial UI, perform deterministic spatial math,
+read hands, discover app tools, and capture verified frames without approval prompts.
+Pose, input, gaze, property, code, restart, and mutating custom-tool actions require an
+explicit capability and a separate human approval for each action.
+
+An MCP-compatible client can use the same authenticated Godot connection over stdio:
+
+```
+uv run --project operator openxr-operator-mcp \
+  --token-file <path-to-engine-token> \
+  --capabilities set_pose,move_smooth,press,input_vector2,pulse_button,hand_gesture,set_hand_joints,set_gaze,custom_tools
+```
+
+The MCP engine socket remains loopback-only and token-first. Omit capabilities that the
+client must not use. A mutating call also requires a human approval through MCP
+elicitation; clients without elicitation support fail closed and no mutation is sent.
+Read-only calls execute and audit without elicitation. Every MCP tool call, approval,
+result, and error is appended to `runs/mcp-audit.jsonl` (override with `--audit-log`).
+Add `--allow-adb` only when the alpha-blend MR capture fallback is intended; the client
+must separately request it on `xr_capture_view`.
+
+A Godot node joins `magic_lantern_tools` and implements
+`get_magic_lantern_tools()` plus `call_magic_lantern_tool(name, args)` to expose app-specific
+MCP tools. Descriptors carry a name, description, object JSON Schema, and `mutating` flag.
+A missing flag is treated as mutating. The demo's `get_stage_summary` is read-only;
+`reset_demo_stage` requires `custom_tools` and approval.
+
 ### Running a scripted flow (no AI model contacted)
 
 ```
@@ -163,7 +197,7 @@ This runs a scripted test flow against your project without involving any AI mod
 | `addon/` | MIT | The in-engine Godot plugin (GDScript). Runs inside your project and gives the agent eyes and hands — scene access, screen capture, and action execution. |
 | `layer/` | MIT | An optional OpenXR API layer (C++17/CMake). Only activates when explicitly enabled for a specific application — never system-wide, never automatically. Currently deferred to v2 (D-04). |
 | `operator/` | AGPL-3.0-or-later | The Python agent, flow runner, and web UI. The brain that observes, plans, proposes, and — with your approval — acts. |
-| `docs/contracts/` | — | Five frozen contracts defining how the pieces talk to each other: wire protocol, Driver interface, action schema, flow schema, and ModelBackend. "Frozen" means they don't change once set, which keeps the system stable and predictable. |
+| `docs/contracts/` | — | Versioned contracts defining how the pieces talk to each other: wire protocol, Driver interface, action schema, flow schema, and ModelBackend. Protocol upgrades land on both ends with compatibility and security tests. |
 | `flows/` | — | Declarative test flows — scripted sequences of actions saved as YAML files. These are saved artifacts; hand-writing them is never required. |
 | `tools/` | — | Automated enforcement scripts: vendor scanning, documentation-vs-code drift checking, and action-pinning verification. The machinery behind the gates described below. |
 | `swarm/` | — | Build coordination: task cards, requests, decisions, and status tracking for the AI agents that built this project. The swarm builds the product; it is not part of the shipped product. |
@@ -182,7 +216,7 @@ Every change to the codebase must pass all of the automated checks listed below 
 | **SBOM + vulnerability scan** | Generates a complete inventory of every dependency (a Software Bill of Materials) and checks each one against databases of known security vulnerabilities (using osv-scanner). |
 | **Format / lint / types** | Enforces consistent code style (ruff), catches common programming errors, and verifies type correctness across the Python codebase (mypy --strict). |
 | **GDScript parse** | Validates that all the Godot addon code is syntactically correct and passes lint (gdformat + gdlint). |
-| **pytest** | Runs the full Python test suite — 123 tests covering security boundaries, driver behaviour, approval logic, audit logging, file-system guards, and more. |
+| **pytest** | Runs the full Python test suite covering security boundaries, legacy and v4 driver behaviour, approvals, MCP, audit logging, filesystem guards, UI, and more. |
 | **gdUnit4** | Runs the Godot-side test suites covering the server, rendering pipeline, script injection, and editor bridge. |
 | **Flow smoke test** | Runs a test flow end to end with the AI model disabled, proving the entire pipeline — YAML parsing, driver communication, action execution, result bundling — works independently of any AI model. |
 

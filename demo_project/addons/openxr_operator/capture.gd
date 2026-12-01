@@ -4,12 +4,12 @@
 ## Contract: docs/contracts/wire-protocol.md — frames go to disk; the channel
 ## carries {path, tier, sha256, ...}, never base64.
 ##
-## F-010 disclosure (D-04 consequence, stated plainly): v1 capture is T2
+## F-010 disclosure (D-04 consequence, stated plainly): v4 capture remains T2
 ## (mirror viewport readback when an XR interface is active) and T3 (desktop
 ## harness readback) ONLY. What T2/T3 prove: the pixels the main viewport
 ## composited on this machine. What they do NOT prove: the pixels the
 ## headset actually received. Exact composited-frame capture (F-010) is
-## never resolved in v1 — that needs the API layer (W6, gated on D-04).
+## never resolved by the addon — exact T1 remains API-layer work (W6, D-04).
 ##
 ## Tier honesty (D-04): the reply carries the tier ACTUALLY used, derived
 ## from engine state (XRServer), never echoed from the request. A flow that
@@ -25,6 +25,7 @@ extends Node
 
 const _CAPTURE_DIR := "user://openxr_operator_captures"
 const _LABEL_PATTERN := "^[A-Za-z0-9_-]+$"
+const _MIRROR_SIZE := Vector2i(1280, 720)
 
 # How long handle_capture waits for a presented frame before failing
 # loudly. 5 s is right for a real game window; slow/remote test hosts can
@@ -34,6 +35,8 @@ var frame_timeout_ms := 5000
 
 var _frame_id := 0
 var _label_re := RegEx.new()
+var _mirror_vp: SubViewport
+var _mirror_cam: Camera3D
 
 
 func _ready() -> void:
@@ -63,6 +66,9 @@ func handle_capture(msg: Dictionary) -> Dictionary:
 			"error": "bad capture label %s (allowed: A-Z a-z 0-9 _ -)" % label,
 		}
 	var tier := actual_tier()
+	# An XR root viewport cannot be read back reliably (Godot #100004). Build
+	# and synchronize the non-XR mirror before the frame on which we read it.
+	_prepare_capture_view()
 	# Never read back mid-frame (card): wait for the compositor. Bounded —
 	# on a host where the window is not presenting (locked session,
 	# minimized), frame_post_draw never fires; that is a loud named error,
@@ -121,12 +127,52 @@ func _await_frame_post_draw(timeout_ms: int) -> bool:
 	return fired[0]
 
 
+func _prepare_capture_view() -> void:
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return
+	var root_vp := tree.root.get_viewport()
+	if root_vp == null or not root_vp.use_xr:
+		return
+	if _mirror_vp == null:
+		_mirror_vp = SubViewport.new()
+		_mirror_vp.name = "_MagicLanternMirrorViewport"
+		_mirror_vp.use_xr = false
+		_mirror_vp.size = _MIRROR_SIZE
+		_mirror_vp.world_3d = root_vp.world_3d
+		_mirror_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		add_child(_mirror_vp)
+		_mirror_cam = Camera3D.new()
+		_mirror_cam.name = "_MagicLanternMirrorCamera"
+		_mirror_cam.fov = 90.0
+		_mirror_cam.near = 0.01
+		_mirror_vp.add_child(_mirror_cam)
+		_mirror_cam.current = true
+	_mirror_vp.world_3d = root_vp.world_3d
+	var active_camera := root_vp.get_camera_3d()
+	if active_camera == null:
+		for candidate in tree.root.find_children("*", "XRCamera3D", true, false):
+			active_camera = candidate as XRCamera3D
+			if active_camera != null:
+				break
+	if active_camera != null:
+		_mirror_cam.global_transform = active_camera.global_transform
+	# UPDATE_ONCE is consumed by a render; re-arm it for every capture.
+	_mirror_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
 func _readback() -> Image:
 	var tree := get_tree()
 	if tree == null or tree.root == null:
 		return null
 	var vp := tree.root.get_viewport()
-	if vp == null or vp.get_texture() == null:
+	if vp == null:
+		return null
+	if vp.use_xr:
+		if _mirror_vp == null or _mirror_vp.get_texture() == null:
+			return null
+		return _mirror_vp.get_texture().get_image()
+	if vp.get_texture() == null:
 		return null
 	return vp.get_texture().get_image()
 

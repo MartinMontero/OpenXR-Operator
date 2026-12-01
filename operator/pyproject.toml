@@ -27,6 +27,7 @@ dev = [
 
 [project.scripts]
 openxr-operator = "openxr_operator.cli:main"
+openxr-operator-mcp = "openxr_operator.mcp_server:main"
 
 [build-system]
 requires = ["hatchling"]

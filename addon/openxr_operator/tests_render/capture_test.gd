@@ -25,6 +25,9 @@ func before() -> void:
 	# Windowed runs on this host can open occluded/minimized; an
 	# unpresented window never emits frame_post_draw. Ask for foreground.
 	DisplayServer.window_move_to_foreground()
+	# Windowed runs on this host can open occluded/minimized; an
+	# unpresented window never emits frame_post_draw. Ask for foreground.
+	DisplayServer.window_move_to_foreground()
 	# GdUnitCmdTool._initialize() MINIMIZES the window; a minimized window is
 	# never presented and RenderingServer.frame_post_draw never fires
 	# (executed finding, 2026-10-30). This suite exists to exercise real
@@ -92,7 +95,7 @@ func _connect_authed() -> WebSocketPeer:
 	var f := FileAccess.open(Protocol.TOKEN_PATH, FileAccess.READ)
 	var token := f.get_as_text().strip_edges()
 	f.close()
-	c.send_text(JSON.stringify({"cmd": "auth", "id": 1, "token": token, "protocol": 3}))
+	c.send_text(JSON.stringify({"cmd": "auth", "id": 1, "token": token, "protocol": 4}))
 	c.poll()
 	var reply := await _recv_dict(c)
 	assert_bool(reply.get("ok", false)).is_true()
@@ -189,6 +192,35 @@ func test_tier_report_is_actual_not_echoed() -> void:
 	var reply := await _recv_dict(c)
 	var frame: Dictionary = reply.get("frame", {})
 	assert_str(str(frame.get("tier", ""))).is_equal("t3")
+
+
+func test_root_xr_flag_reads_real_non_xr_mirror() -> void:
+	var old_use_xr := get_tree().root.use_xr
+	var main: Node = MainScene.instantiate()
+	get_tree().root.add_child(main)
+	auto_free(main)
+	var box := auto_free(MeshInstance3D.new())
+	box.mesh = BoxMesh.new()
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color.RED
+	box.material_override = material
+	box.position = Vector3(0, 0, -3)
+	get_tree().root.add_child(box)
+	get_tree().root.use_xr = true
+	await _render_frames(3)
+	var c := await _connect_authed()
+	c.send_text(JSON.stringify({"cmd": "capture", "id": 2, "label": "mirror-shot"}))
+	c.poll()
+	var reply := await _recv_dict(c)
+	get_tree().root.use_xr = old_use_xr
+	assert_bool(reply.get("ok", false)).is_true()
+	assert_object(_capture._mirror_vp).is_not_null()
+	assert_bool(_capture._mirror_vp.use_xr).is_false()
+	var frame: Dictionary = reply.get("frame", {})
+	assert_bool(frame.get("black", false)).is_false()
+	assert_int(int(frame.get("width", 0))).is_equal(1280)
+	assert_int(int(frame.get("height", 0))).is_equal(720)
 
 
 func test_bad_capture_label_rejected() -> void:

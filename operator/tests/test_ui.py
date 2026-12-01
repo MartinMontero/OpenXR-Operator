@@ -29,7 +29,9 @@ ORIGIN = {"Origin": "http://127.0.0.1:5000"}
 @pytest.fixture
 def engine(tmp_path: Path):
     png = tmp_path / "frame.png"
-    Image.new("RGB", (64, 36), (10, 20, 30)).save(png)
+    image = Image.new("RGB", (64, 36), (10, 20, 30))
+    image.putpixel((0, 0), (11, 21, 31))
+    image.save(png)
     e = FakeEngine(capture=_capture_reply(png))
     yield e
     e.stop()

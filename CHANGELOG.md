@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — Wire Protocol v4
+
+### Added
+- Native Godot XR session, enriched scene/SubViewport UI, spatial math, and dynamic
+  custom-tool observation across the authenticated v4 channel.
+- XRServer synthetic head/controller trackers, velocity-aware smooth motion,
+  boolean/float/Vector2 input, timed pulses, articulated hands, gaze, and control release.
+- Lazy non-XR T2 mirror capture, Python PNG variance verification, and an explicitly
+  opt-in ADB alpha-blend MR capture fallback.
+- Descriptor-aware custom app tools in the demo, with fail-closed `custom_tools`
+  capability checks and plain-language approval for mutations.
+- Stdio MCP JSON-RPC bridge with typed built-in and dynamic tools, human elicitation,
+  and hash-chained audit records for every invocation.
+
+### Changed
+- Replaced the public competitor architecture, simulator, download, and setup guide with
+  Magic Lantern-only Godot architecture, quickstart, security, and verification guidance.
+- Added regression coverage rejecting banned-vendor onboarding in local and public UI renders.
+
+### Preserved limits
+- `layer/` and T1 exact headset-compositor capture remain separate D-04/W6 scope.
+- Physical OpenXR headset and vendor-specific room-entity behavior still require
+  runtime acceptance; passing desktop/headless tests are not represented as that proof.
+
 ## v1.0.0 — 2026-11-29
 
 ### Added

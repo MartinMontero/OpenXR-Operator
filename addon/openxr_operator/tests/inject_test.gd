@@ -62,7 +62,7 @@ func _connect_authed() -> WebSocketPeer:
 	var f := FileAccess.open(Protocol.TOKEN_PATH, FileAccess.READ)
 	var token := f.get_as_text().strip_edges()
 	f.close()
-	c.send_text(JSON.stringify({"cmd": "auth", "id": 1, "token": token, "protocol": 3}))
+	c.send_text(JSON.stringify({"cmd": "auth", "id": 1, "token": token, "protocol": 4}))
 	c.poll()
 	var reply := await _recv_dict(c)
 	assert_bool(reply.get("ok", false)).is_true()

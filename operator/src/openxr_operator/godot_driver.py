@@ -1,4 +1,4 @@
-"""Operator-side client of wire protocol v3, behind the frozen Driver contract.
+"""Operator-side client of wire protocol v4, behind the versioned Driver contract.
 
 Card: swarm/tasks/W2-02-operator-driver.md (F-004, F-017 companion, F-012
 propagation; audit TC-SEC-004; S-06). docs/contracts/wire-protocol.md is the
@@ -31,8 +31,10 @@ qwen2.5 tokenizer; see S06_MEASUREMENT below for the executed numbers.
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import logging
+import re
 import subprocess
 import time
 import uuid
@@ -43,13 +45,20 @@ from websockets.exceptions import ConnectionClosed
 from websockets.sync.client import ClientConnection, connect
 
 from .driver import CaptureTier, Driver, Frame, InjectTier, TreeNode
-from .schema import ActionRejected, validate_action
+from .schema import (
+    ActionRejected,
+    CapabilitySet,
+    validate_action,
+    validate_custom_arguments,
+)
 
 logger = logging.getLogger("openxr_operator.driver")
 
-PROTOCOL_VERSION = 3
+PROTOCOL_VERSION = 4
 MAX_FRAME_BYTES = 1_048_576
 _CAPTURE_TIERS = ("t1", "t2", "t3")
+_MAX_CAPTURE_DIMENSION = 16384
+_MAX_CAPTURE_PIXELS = 64_000_000
 
 # Executed 2026-10-30 (Qwen/Qwen2.5-7B tokenizer.json via hf-mirror;
 # tokenizers 0.23.3) against the demo scene tree fixture, D-17 compact render:
@@ -106,6 +115,21 @@ def _tree_from_dict(data: dict[str, Any]) -> TreeNode:
         text=(str(data["text"]) if "text" in data else None),
         children=children,
         truncated_children=int(data.get("children_truncated", 0)),
+        metadata={
+            key: value
+            for key, value in data.items()
+            if key
+            not in {
+                "name",
+                "class",
+                "path",
+                "visible",
+                "groups",
+                "text",
+                "children",
+                "children_truncated",
+            }
+        },
     )
 
 
@@ -117,11 +141,13 @@ class GodotDriver(Driver):
         *,
         host: str = "127.0.0.1",
         port: int = 9099,
-        capabilities: frozenset[str] = frozenset(),
+        capabilities: frozenset[str] | CapabilitySet = frozenset(),
         capture_tier: CaptureTier | None = None,
         timeout_s: float = 10.0,
         godot_binary: str | None = None,
         project: str | None = None,
+        adb_binary: str = "adb",
+        adb_timeout_s: float = 5.0,
     ) -> None:
         if host not in ("127.0.0.1", "localhost", "::1"):
             raise DriverError(f"engine channel is loopback-only, got {host!r}")
@@ -131,6 +157,8 @@ class GodotDriver(Driver):
         self._timeout_s = timeout_s
         self._godot_binary = godot_binary
         self._project = project
+        self._adb_binary = adb_binary
+        self._adb_timeout_s = adb_timeout_s
         self._ws: ClientConnection | None = None
         self._proc: subprocess.Popen[bytes] | None = None
         self._seq = 0
@@ -248,6 +276,81 @@ class GodotDriver(Driver):
             raise ProtocolError("capture reply has no frame object")
         return self._verify_frame(frame)
 
+    def capture_composited(self, allow_adb: bool = False) -> Frame:
+        """Capture host VR/desktop, or explicitly enabled alpha-blend ADB MR."""
+        state = self.xr_state()
+        if state.get("environment_blend_mode") != "ALPHA_BLEND" or not allow_adb:
+            return self.capture()
+        try:
+            completed = subprocess.run(
+                [self._adb_binary, "exec-out", "screencap", "-p"],
+                capture_output=True,
+                timeout=self._adb_timeout_s,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise DriverError(f"ADB MR capture unavailable: {exc}") from exc
+        if completed.returncode != 0:
+            detail = completed.stderr.decode("utf-8", "replace")[:200]
+            raise DriverError(f"ADB MR capture failed: {detail}")
+        width, height = self._decode_verified_png(completed.stdout)
+        if self._capture_tier is not None and self._capture_tier != "t2":
+            raise CaptureVerificationError("ADB MR capture has tier t2")
+        self._frames += 1
+        return Frame(
+            image=completed.stdout,
+            tier="t2",
+            frame_id=self._frames,
+            sha256=hashlib.sha256(completed.stdout).hexdigest(),
+            width=width,
+            height=height,
+        )
+
+    @staticmethod
+    def _decode_verified_png(data: bytes) -> tuple[int, int]:
+        from PIL import Image, UnidentifiedImageError
+
+        try:
+            with Image.open(io.BytesIO(data)) as probe:
+                if probe.format != "PNG":
+                    raise CaptureVerificationError("capture is not a PNG")
+                width, height = probe.size
+                if (
+                    width <= 0
+                    or height <= 0
+                    or width > _MAX_CAPTURE_DIMENSION
+                    or height > _MAX_CAPTURE_DIMENSION
+                    or width * height > _MAX_CAPTURE_PIXELS
+                ):
+                    raise CaptureVerificationError("capture dimensions are unsafe")
+                probe.verify()
+            with Image.open(io.BytesIO(data)) as decoded:
+                decoded.load()
+                width, height = decoded.size
+                if (
+                    width <= 0
+                    or height <= 0
+                    or width > _MAX_CAPTURE_DIMENSION
+                    or height > _MAX_CAPTURE_DIMENSION
+                    or width * height > _MAX_CAPTURE_PIXELS
+                ):
+                    raise CaptureVerificationError("capture dimensions are unsafe")
+                colors = decoded.convert("RGBA").getcolors(maxcolors=2)
+                if colors is not None and len(colors) == 1:
+                    raise CaptureVerificationError(
+                        "single-color capture rejected (TC-SEC-005)"
+                    )
+                return width, height
+        except CaptureVerificationError:
+            raise
+        except (
+            UnidentifiedImageError,
+            Image.DecompressionBombError,
+            OSError,
+            ValueError,
+        ) as exc:
+            raise CaptureVerificationError("capture is not a valid PNG") from exc
+
     def _verify_frame(self, frame: dict[str, Any]) -> Frame:
         tier = str(frame.get("tier", ""))
         if tier not in _CAPTURE_TIERS:
@@ -272,14 +375,20 @@ class GodotDriver(Driver):
                 f"sha256 mismatch for {path}: engine {frame.get('sha256')!r}, "
                 f"on disk {digest!r}"
             )
+        width, height = self._decode_verified_png(image)
+        if (
+            int(frame.get("width", width)) != width
+            or int(frame.get("height", height)) != height
+        ):
+            raise CaptureVerificationError("capture dimensions do not match the PNG")
         self._frames += 1
         return Frame(
             image=image,
             tier=tier,  # type: ignore[arg-type]
             frame_id=int(frame.get("frame_id", self._frames)),
             sha256=digest,
-            width=int(frame.get("width", 0)),
-            height=int(frame.get("height", 0)),
+            width=width,
+            height=height,
         )
 
     def scene_tree(
@@ -358,7 +467,7 @@ class GodotDriver(Driver):
             "press", hand=hand, action_name=action, float_value=value, tier=tier
         )
 
-    def _inject(self, op: str, **params: Any) -> None:
+    def _inject(self, op: str, **params: Any) -> dict[str, Any]:
         reply = self._request("inject", op=op, **params)
         if not reply.get("ok", False):
             logger.warning("injection rejected by engine: %s", reply.get("error"))
@@ -366,6 +475,256 @@ class GodotDriver(Driver):
                 f"injection bound nothing or was rejected: {reply.get('error')} "
                 "(F-012: silent no-op injection is the worst outcome)"
             )
+
+        return reply
+
+    def xr_state(self) -> dict[str, Any]:
+        reply = self._request("xr_state")
+        state = reply.get("state")
+        if not reply.get("ok") or not isinstance(state, dict):
+            raise DriverError(f"xr_state failed: {reply.get('error', 'invalid reply')}")
+        return state
+
+    def ui_elements(self) -> list[dict[str, Any]]:
+        reply = self._request("ui_elements")
+        elements = reply.get("elements")
+        if not reply.get("ok") or not isinstance(elements, list):
+            raise DriverError(
+                f"ui_elements failed: {reply.get('error', 'invalid reply')}"
+            )
+        return [dict(element) for element in elements]
+
+    def set_pose(
+        self,
+        target: Literal["head", "left", "right"],
+        position: tuple[float, float, float],
+        quaternion: tuple[float, float, float, float] | None = None,
+    ) -> dict[str, Any]:
+        action: dict[str, Any] = {
+            "action": "set_pose",
+            "rationale": "driver set_pose",
+            "target": target,
+            "target_position": list(position),
+        }
+        params: dict[str, Any] = {"target": target, "target_position": list(position)}
+        if quaternion is not None:
+            action["target_quaternion"] = list(quaternion)
+            params["target_quaternion"] = list(quaternion)
+        self._gate(action)
+        return self._inject("set_pose", **params)
+
+    def move_smooth(
+        self,
+        target: Literal["head", "left", "right"],
+        position: tuple[float, float, float],
+        duration_ms: int,
+        quaternion: tuple[float, float, float, float] | None = None,
+    ) -> dict[str, Any]:
+        action: dict[str, Any] = {
+            "action": "move_smooth",
+            "rationale": "driver move_smooth",
+            "target": target,
+            "target_position": list(position),
+            "duration_ms": duration_ms,
+        }
+        params: dict[str, Any] = dict(action)
+        params.pop("action")
+        params.pop("rationale")
+        if quaternion is not None:
+            action["target_quaternion"] = list(quaternion)
+            params["target_quaternion"] = list(quaternion)
+        self._gate(action)
+        return self._inject("move_smooth", **params)
+
+    def input_vector2(
+        self, hand: Literal["left", "right"], action: str, x: float, y: float
+    ) -> dict[str, Any]:
+        self._gate(
+            {
+                "action": "input_vector2",
+                "rationale": "driver input_vector2",
+                "hand": hand,
+                "action_name": action,
+                "x": x,
+                "y": y,
+            }
+        )
+        return self._inject("input_vector2", hand=hand, action=action, x=x, y=y)
+
+    def pulse_button(
+        self, hand: Literal["left", "right"], action: str, hold_ms: int
+    ) -> dict[str, Any]:
+        self._gate(
+            {
+                "action": "pulse_button",
+                "rationale": "driver pulse_button",
+                "hand": hand,
+                "action_name": action,
+                "hold_ms": hold_ms,
+            }
+        )
+        return self._inject("pulse_button", hand=hand, action=action, hold_ms=hold_ms)
+
+    def hand_gesture(
+        self,
+        hand: Literal["left", "right"],
+        gesture: Literal["open", "fist", "pinch", "poke", "grab"],
+        strength: float = 1.0,
+    ) -> dict[str, Any]:
+        self._gate(
+            {
+                "action": "hand_gesture",
+                "rationale": "driver hand_gesture",
+                "hand": hand,
+                "gesture": gesture,
+                "strength": strength,
+            }
+        )
+        return self._inject(
+            "hand_gesture", hand=hand, gesture=gesture, strength=strength
+        )
+
+    def set_hand_joints(
+        self, hand: Literal["left", "right"], joints: dict[str, Any]
+    ) -> dict[str, Any]:
+        self._gate(
+            {
+                "action": "set_hand_joints",
+                "rationale": "driver set_hand_joints",
+                "hand": hand,
+                "joints": joints,
+            }
+        )
+        return self._inject("set_hand_joints", hand=hand, joints=joints)
+
+    def read_hands(
+        self, hand: Literal["all", "left", "right"] = "all"
+    ) -> dict[str, Any]:
+        reply = self._request("inject", op="read_hands", hand=hand)
+        if not reply.get("ok") or not isinstance(reply.get("hands"), dict):
+            raise DriverError(
+                f"read_hands failed: {reply.get('error', 'invalid reply')}"
+            )
+        hands: dict[str, Any] = reply["hands"]
+        return hands
+
+    def set_gaze(
+        self,
+        target_world_pos: tuple[float, float, float],
+        origin: tuple[float, float, float] | None = None,
+    ) -> dict[str, Any]:
+        action: dict[str, Any] = {
+            "action": "set_gaze",
+            "rationale": "driver set_gaze",
+            "target_world_pos": list(target_world_pos),
+        }
+        if origin is not None:
+            action["origin"] = list(origin)
+        self._gate(action)
+        params = {
+            key: value
+            for key, value in action.items()
+            if key not in {"action", "rationale"}
+        }
+        return self._inject("set_gaze", **params)
+
+    def release_control(self, target: str = "all") -> dict[str, Any]:
+        self._gate(
+            {
+                "action": "release_control",
+                "rationale": "driver release_control",
+                "target": target,
+            }
+        )
+        return self._inject("release_control", target=target)
+
+    def spatial_query(
+        self, op: str, parameters: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        values = parameters or {}
+        action = {
+            "action": "spatial_query",
+            "rationale": "driver spatial_query",
+            "op": op,
+            "parameters": values,
+        }
+        validate_action(action, self._capabilities)
+        reply = self._request("spatial_query", op=op, **values)
+        if not reply.get("ok") or not isinstance(reply.get("result"), dict):
+            raise DriverError(
+                f"spatial_query failed: {reply.get('error', 'invalid reply')}"
+            )
+        result: dict[str, Any] = reply["result"]
+        return result
+
+    def list_custom_tools(self) -> list[dict[str, Any]]:
+        reply = self._request("list_custom_tools")
+        tools = reply.get("tools")
+        if not reply.get("ok") or not isinstance(tools, list):
+            raise DriverError("list_custom_tools returned an invalid reply")
+        validated: list[dict[str, Any]] = []
+        names: set[str] = set()
+        for raw in tools:
+            if not isinstance(raw, dict):
+                raise ProtocolError("custom tool descriptor is not an object")
+            name = raw.get("name")
+            description = raw.get("description")
+            mutating = raw.get("mutating", True)
+            parameters = raw.get("parameters")
+            if (
+                not isinstance(name, str)
+                or not name
+                or re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", name) is None
+                or name in names
+                or not isinstance(description, str)
+                or not isinstance(mutating, bool)
+                or not isinstance(parameters, dict)
+                or parameters.get("type") != "object"
+            ):
+                raise ProtocolError("invalid or duplicate custom tool descriptor")
+            import jsonschema
+
+            try:
+                jsonschema.validators.validator_for(parameters).check_schema(parameters)
+            except jsonschema.SchemaError as exc:
+                raise ProtocolError("invalid custom tool JSON Schema") from exc
+            names.add(name)
+            validated.append({**raw, "mutating": mutating})
+        return validated
+
+    def custom_tool(self, tool_name: str) -> dict[str, Any]:
+        for tool in self.list_custom_tools():
+            if tool["name"] == tool_name:
+                return tool
+        raise DriverError(f"unknown custom tool {tool_name!r}")
+
+    def call_custom_tool(
+        self,
+        tool_name: str,
+        arguments: dict[str, Any],
+        *,
+        mutating: bool = True,
+        description: str = "",
+    ) -> Any:
+        tool = self.custom_tool(tool_name)
+        # The live descriptor, never a caller assertion, decides mutability.
+        actual_mutating = bool(tool.get("mutating", True))
+        action = {
+            "action": "call_custom_tool",
+            "rationale": description or tool["description"],
+            "tool_name": tool_name,
+            "arguments": arguments,
+        }
+        validate_action(action, self._capabilities, custom_mutating=actual_mutating)
+        validate_custom_arguments(tool, arguments)
+        reply = self._request(
+            "call_custom_tool", tool_name=tool_name, arguments=arguments
+        )
+        if not reply.get("ok"):
+            raise DriverError(
+                f"custom tool failed: {reply.get('error', 'unknown error')}"
+            )
+        return reply.get("result")
 
     def editor_rescan(self) -> None:
         reply = self._request("editor_rescan")

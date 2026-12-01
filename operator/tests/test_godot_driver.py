@@ -50,7 +50,7 @@ class FakeEngine:
         self,
         *,
         token: str = TOKEN,
-        reply_protocol: int = 3,
+        reply_protocol: int = 4,
         capture: dict[str, Any] | None = None,
         inject_ok: bool = True,
         wrong_id_once: bool = False,
@@ -77,7 +77,7 @@ class FakeEngine:
             if (
                 first.get("cmd") != "auth"
                 or first.get("token") != self.token
-                or first.get("protocol") != 3
+                or first.get("protocol") != 4
             ):
                 ws.close(code=1008, reason="bad auth")
                 return
@@ -99,6 +99,69 @@ class FakeEngine:
                     out = {"ok": True}
                 elif cmd == "scene_tree":
                     out = {"tree": TREE}
+                elif cmd == "xr_state":
+                    out = {
+                        "ok": True,
+                        "state": {
+                            "xr_initialized": False,
+                            "interface_name": "none",
+                            "environment_blend_mode": "OPAQUE",
+                            "trackers": {},
+                        },
+                    }
+                elif cmd == "ui_elements":
+                    out = {
+                        "ok": True,
+                        "elements": [
+                            {"node_path": "/root/Button", "control_class": "Button"}
+                        ],
+                    }
+                elif cmd == "spatial_query":
+                    out = {
+                        "ok": True,
+                        "result": {
+                            "op": msg.get("op"),
+                            "parameters": {
+                                k: v
+                                for k, v in msg.items()
+                                if k not in {"cmd", "id", "op"}
+                            },
+                        },
+                    }
+                elif cmd == "list_custom_tools":
+                    out = {
+                        "ok": True,
+                        "tools": [
+                            {
+                                "name": "get_stage_summary",
+                                "description": "Read stage state",
+                                "mutating": False,
+                                "parameters": {
+                                    "type": "object",
+                                    "additionalProperties": False,
+                                },
+                                "node_path": "/root/Main/DemoTools",
+                            },
+                            {
+                                "name": "reset_demo_stage",
+                                "description": "Reset stage state",
+                                "mutating": True,
+                                "parameters": {
+                                    "type": "object",
+                                    "additionalProperties": False,
+                                },
+                                "node_path": "/root/Main/DemoTools",
+                            },
+                        ],
+                    }
+                elif cmd == "call_custom_tool":
+                    out = {
+                        "ok": True,
+                        "result": {
+                            "tool": msg.get("tool_name"),
+                            "arguments": msg.get("arguments"),
+                        },
+                    }
                 elif cmd == "capture":
                     out = {"frame": self.capture}
                 elif cmd == "get_property":
@@ -109,6 +172,11 @@ class FakeEngine:
                     out = {"ok": self.assign_error is None}
                     if self.assign_error is not None:
                         out["error"] = self.assign_error
+                elif cmd == "inject" and msg.get("op") == "read_hands":
+                    out = {
+                        "ok": True,
+                        "hands": {"left": {"pinch_distance": 0.02, "joints": {}}},
+                    }
                 elif cmd == "inject":
                     out = (
                         {"ok": True, "tier": "a3"}
@@ -161,7 +229,7 @@ def test_auth_frame_carries_token_and_protocol(engine: FakeEngine) -> None:
     d = _driver(engine)
     assert engine.received[0]["cmd"] == "auth"
     assert engine.received[0]["token"] == TOKEN
-    assert engine.received[0]["protocol"] == 3
+    assert engine.received[0]["protocol"] == 4
     assert d.get_property("/root/Main/StatusLabel", "text") == "STATUS: IDLE"
     d.close()
 
@@ -176,7 +244,7 @@ def test_bad_token_raises_auth_error() -> None:
 
 
 def test_protocol_mismatch_raises_auth_error() -> None:
-    e = FakeEngine(reply_protocol=4)
+    e = FakeEngine(reply_protocol=3)
     try:
         with pytest.raises(AuthError, match="protocol mismatch"):
             GodotDriver(port=e.port, timeout_s=2.0).connect(token=TOKEN)
@@ -253,7 +321,9 @@ def test_capture_verified_tier_and_hash(engine: FakeEngine, tmp_path: Path) -> N
     from PIL import Image
 
     png = tmp_path / "frame.png"
-    Image.new("RGB", (64, 36), (10, 20, 30)).save(png)
+    image = Image.new("RGB", (64, 36), (10, 20, 30))
+    image.putpixel((0, 0), (11, 21, 31))
+    image.save(png)
     engine.capture = _capture_reply(png)
     d = _driver(engine, capture_tier="t3")
     frame = d.capture()

@@ -109,7 +109,7 @@ func _await_close(c: WebSocketPeer, max_ms := 5000) -> int:
 	return -1
 
 
-func _auth(c: WebSocketPeer, id := 1, protocol := 3, token := "") -> Dictionary:
+func _auth(c: WebSocketPeer, id := 1, protocol := 4, token := "") -> Dictionary:
 	_send(
 		c,
 		{
@@ -156,7 +156,7 @@ func test_auth_succeeds_and_echoes_id() -> void:
 
 func test_bad_token_closes_1008() -> void:
 	var c := await _connect_client()
-	var reply: Dictionary = await _auth(c, 1, 3, "f".repeat(64))
+	var reply: Dictionary = await _auth(c, 1, 4, "f".repeat(64))
 	assert_bool(reply.get("ok", true)).is_false()
 	assert_int(await _await_close(c)).is_equal(1008)
 
@@ -165,7 +165,7 @@ func test_second_auth_attempt_rejected() -> void:
 	var c := await _connect_client()
 	var reply: Dictionary = await _auth(c)
 	assert_bool(reply.get("ok", false)).is_true()
-	_send(c, {"cmd": "auth", "id": 2, "token": _token(), "protocol": 3})
+	_send(c, {"cmd": "auth", "id": 2, "token": _token(), "protocol": 4})
 	assert_int(await _await_close(c)).is_equal(1008)
 	assert_str(c.get_close_reason()).is_equal("one auth attempt")
 
@@ -338,3 +338,24 @@ func test_bad_node_path_is_an_error_reply_not_a_crash() -> void:
 	var reply := await _recv_dict(c)
 	assert_bool(reply.get("ok", true)).is_false()
 	assert_str(str(reply.get("error", ""))).contains("no node at")
+
+
+func test_v4_xr_state_reports_headless_truthfully() -> void:
+	var c := await _connect_client()
+	await _auth(c)
+	_send(c, {"cmd": "xr_state", "id": 40})
+	var reply := await _recv_dict(c)
+	assert_bool(reply.get("ok", false)).is_true()
+	var state: Dictionary = reply["state"]
+	assert_bool(state["xr_initialized"]).is_false()
+	assert_str(state["interface_name"]).is_equal("none")
+	assert_str(state["environment_blend_mode"]).is_equal("OPAQUE")
+	assert_bool(state.has("head_pose")).is_true()
+	assert_bool(state.has("trackers")).is_true()
+	assert_float(state["process_time_ms"]).is_greater_equal(0.0)
+
+
+func test_v4_read_only_modules_are_registered() -> void:
+	assert_bool(_server._handlers.has("spatial_query")).is_true()
+	assert_bool(_server._handlers.has("ui_elements")).is_true()
+	assert_int(Protocol.PROTOCOL_VERSION).is_equal(4)
