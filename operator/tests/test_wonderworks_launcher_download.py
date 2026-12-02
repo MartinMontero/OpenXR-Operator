@@ -16,7 +16,8 @@ def test_starter_kit_offers_a_direct_double_click_windows_download() -> None:
 
     assert DOWNLOAD_URL in kit
     assert "Download for Windows" in kit
-    assert "No terminal, PowerShell, Git, GitHub account" in kit
+    assert "Coding experience, developer tools, a GitHub account" in kit
+    assert "One download. No commands to type. No account to create." in kit
     assert "WonderworksSetup.exe" in kit
 
 
@@ -26,7 +27,7 @@ def test_primary_godot_setup_does_not_require_manual_commands() -> None:
         'id="panel-engine-blender"', 1
     )[0]
 
-    assert "One download. No terminal. No GitHub account." in panel
+    assert "One download. No commands to type. No account to create." in panel
     assert "Download for Windows" in panel
     assert "powershell -ExecutionPolicy" not in panel.lower()
     assert "git clone" not in panel.lower()

@@ -53,7 +53,7 @@ def build(destination: Path) -> None:
     required = (
         'class="public-deployment"',
         'id="product-preview"',
-        "This public site does not run Godot or accept project changes.",
+        "This website is a preview; it cannot open your 3D world or change your files.",
     )
     missing = [marker for marker in required if marker not in page]
     if missing:

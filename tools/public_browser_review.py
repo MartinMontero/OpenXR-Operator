@@ -219,8 +219,8 @@ def main() -> None:
         check(
             "Wonderworks contains the real setup and deployment boundary",
             page.locator("#kit").is_visible()
-            and "The Wonderworks" in page.locator("#kit-title").inner_text()
-            and "This public site does not run Godot or accept project changes."
+            and "Your first new world starts with" in page.locator("#kit-title").inner_text()
+            and "This website is a preview; it cannot open your 3D world or change your files."
             in page.locator("#get-started").inner_text(),
         )
         logos = page.locator('img[src*="magic-lantern-3d"]')
@@ -257,15 +257,15 @@ def main() -> None:
             page.locator("[data-engine]").count() == 4
             and page.locator("#tab-engine-godot").get_attribute("aria-selected")
             == "true"
-            and "Available now" in page.locator("#tab-engine-godot").inner_text()
+            and "Ready to try" in page.locator("#tab-engine-godot").inner_text()
             and "Planned next" in page.locator("#tab-engine-blender").inner_text()
-            and "On the roadmap" in page.locator("#tab-engine-unity").inner_text()
-            and "On the roadmap" in page.locator("#tab-engine-unreal").inner_text(),
+            and "Planned for later" in page.locator("#tab-engine-unity").inner_text()
+            and "Planned for later" in page.locator("#tab-engine-unreal").inner_text(),
         )
         page.locator("#tab-engine-blender").click()
         blender_visible = page.locator("#panel-engine-blender").is_visible()
         blender_honest = (
-            "Blender is on the roadmap, but you can’t use it yet."
+            "Blender support is being planned. It is not ready to use yet."
             in page.locator("#panel-engine-blender").inner_text()
         )
         page.locator("#tab-engine-blender").press("ArrowRight")
@@ -277,7 +277,7 @@ def main() -> None:
             and page.locator("#panel-engine-unity").is_visible()
             and page.locator("#tab-engine-unity").get_attribute("aria-selected")
             == "true"
-            and "Unity support is planned, not shipped."
+            and "Unity support is planned, but it is not ready to use yet."
             in page.locator("#panel-engine-unity").inner_text(),
         )
         page.locator("#tab-engine-unity").press("ArrowRight")
@@ -286,7 +286,7 @@ def main() -> None:
             page.locator("#panel-engine-unreal").is_visible()
             and page.locator("#tab-engine-unreal").get_attribute("aria-selected")
             == "true"
-            and "Unreal Engine support is planned, not shipped."
+            and "Unreal Engine support is planned, but it is not ready to use yet."
             in page.locator("#panel-engine-unreal").inner_text(),
         )
         page.reload(wait_until="networkidle")

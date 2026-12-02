@@ -426,11 +426,12 @@ def test_public_engine_tabs_show_real_availability_without_task_controls() -> No
         assert panel["aria-labelledby"] == tab["id"]
     for text in (
         "Godot",
-        "Available now",
-        "Blender is on the roadmap, but you can’t use it yet.",
-        "Unity support is planned, not shipped.",
-        "Unreal Engine support is planned, not shipped.",
-        "This is a roadmap preview.",
+        "Ready to try",
+        "Blender support is being planned. It is not ready to use yet.",
+        "Unity support is planned, but it is not ready to use yet.",
+        "Unreal Engine support is planned, but it is not ready to use yet.",
+        "Choosing this tab only shows the plan.",
+        "What still needs to happen",
         "D-16",
         "D-19",
     ):
@@ -442,6 +443,33 @@ def test_public_engine_tabs_show_real_availability_without_task_controls() -> No
     local = _render()
     assert "Godot is the only implemented local runtime." in local
     assert "data-engine=" not in local
+
+
+def test_wonderworks_copy_is_inviting_and_keeps_the_magic_lantern_story() -> None:
+    source = _render_public()
+    beginner_copy = (UI_ROOT / "templates" / "_kit.html").read_text(encoding="utf-8")
+    beginner_copy += (UI_ROOT / "templates" / "_product_setup.html").read_text(
+        encoding="utf-8"
+    )
+    for jargon in (
+        "checksum",
+        "loopback",
+        "deterministic",
+        "yaml",
+        "agpl",
+        "mit-licensed",
+        "system python",
+        "path changes",
+        "terminal",
+        "editor bridge",
+        "capability-gated",
+        "local inference",
+    ):
+        assert jargon not in beginner_copy.lower(), jargon
+    assert "ABOUT MAGIC LANTERN" in beginner_copy
+    assert "candlelit glass projectors" in beginner_copy
+    assert "filmmakers, artists, musicians, and dreamers" in beginner_copy
+    assert source.index('id="about"') < source.index('class="wonder-pillars"')
 
 
 def test_public_overview_is_brand_first_and_drops_hosting_claims() -> None:
@@ -456,8 +484,11 @@ def test_public_overview_is_brand_first_and_drops_hosting_claims() -> None:
         "A real creative partner for your Godot project.",
         "Example run · not a live session",
         "Use the model setup that works for you.",
-        "The Wonderworks",
-        "This public site does not run Godot or accept project changes.",
+        "Your first new world starts with",
+        "This website is a preview; it cannot open your 3D world or change your files.",
+        "ABOUT MAGIC LANTERN",
+        "free, open-source creative project",
+        "Wonderworks is the easiest way to begin.",
         "The field guide explains Magic Lantern’s native Godot architecture",
         "Interactive example · not a live Godot session",
         "not a legal ownership certificate",
