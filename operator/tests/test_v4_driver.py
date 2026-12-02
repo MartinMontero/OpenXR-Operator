@@ -10,13 +10,13 @@ from typing import Any
 import pytest
 from PIL import Image
 
-from openxr_operator.artifacts import tree_to_dict
-from openxr_operator.godot_driver import (
+from magic_lantern.artifacts import tree_to_dict
+from magic_lantern.godot_driver import (
     CaptureVerificationError,
     DriverError,
     ProtocolError,
 )
-from openxr_operator.schema import ActionRejected, CapabilitySet
+from magic_lantern.schema import ActionRejected, CapabilitySet
 from tests.test_godot_driver import FakeEngine, _capture_reply, _driver
 
 
@@ -185,7 +185,7 @@ def test_adb_mr_capture_is_opt_in_bounded_and_verified(
         calls.append({"args": args, "kwargs": kwargs})
         return SimpleNamespace(returncode=0, stdout=_png(), stderr=b"")
 
-    monkeypatch.setattr("openxr_operator.godot_driver.subprocess.run", run)
+    monkeypatch.setattr("magic_lantern.godot_driver.subprocess.run", run)
     frame = driver.capture_composited(allow_adb=True)
     assert frame.tier == "t2"
     assert frame.sha256 == hashlib.sha256(frame.image).hexdigest()
@@ -202,7 +202,7 @@ def test_adb_failure_is_named(
         driver, "xr_state", lambda: {"environment_blend_mode": "ALPHA_BLEND"}
     )
     monkeypatch.setattr(
-        "openxr_operator.godot_driver.subprocess.run",
+        "magic_lantern.godot_driver.subprocess.run",
         lambda *a, **k: SimpleNamespace(returncode=1, stdout=b"", stderr=b"no device"),
     )
     with pytest.raises(DriverError, match="no device"):

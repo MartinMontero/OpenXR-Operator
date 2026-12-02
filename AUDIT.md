@@ -3,7 +3,7 @@ sources: docs/BUILD_KIT_v3.pdf (v3.2, 10 Aug 2026); repo state as executed
 verified: 2026-08-11 (UTC) — W0 preflight executed on the build host
 ---
 
-# AUDIT.md — OpenXR Operator
+# AUDIT.md — Magic Lantern
 
 Orchestrator ledger. Epistemic labels per kit §0.2: CONFIRMED / INFERRED /
 BLOCKED / NOT ATTEMPTED / UNTESTED. Findings use W0-## IDs to avoid collision
@@ -82,7 +82,7 @@ Label: CONFIRMED (inventory measured); latency UNTESTED.
 | Secrets: gitleaks 8.30.1 tarball downloaded, `sha256sum -c tools/gitleaks.sha256` OK; `gitleaks git . --log-opts=--all --redact --exit-code 1` → 23 commits, no leaks, rc=0 | OK |
 | SBOM: `cyclonedx-py environment` | `.tools/sbom.json` generated (91,360 B) |
 | `pytest -q` | 10 passed |
-| GDScript parse: `timeout 60 godot --headless --check-only --script <f>` (in WSL) | `PARSE OK: addon/openxr_operator/protocol.gd` — timeout wrapper works |
+| GDScript parse: `timeout 60 godot --headless --check-only --script <f>` (in WSL) | `PARSE OK: addon/magic_lantern/protocol.gd` — timeout wrapper works |
 | gdUnit4 headless invocation + `--import` pass | NOT ATTEMPTED — no `demo_project/` in repo (lands W2); ci.yml has no gdUnit4 step yet |
 | osv-scanner | NOT ATTEMPTED — step ABSENT from ci.yml (W0-03) |
 

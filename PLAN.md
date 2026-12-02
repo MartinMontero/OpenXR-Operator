@@ -3,7 +3,7 @@ sources: docs/BUILD_KIT_v3.pdf (v3.2); AUDIT.md (W0 preflight); swarm/decisions/
 verified: 2026-08-11 (UTC)
 ---
 
-# PLAN.md — OpenXR Operator
+# PLAN.md — Magic Lantern
 
 RPI plan. Ordered work mapped to kit waves W0–W6, suspects S-01…S-16,
 findings F-001…F-030 (see §4 limitation), and the v3.2 amendments. Acceptance

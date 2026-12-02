@@ -1,6 +1,6 @@
-# Production Implementation & Hardening — OpenXR Operator (v2.0)
+# Production Implementation & Hardening — Magic Lantern (v2.0)
 
-**What this file is.** A hardened, domain-specialized successor to the generic *Production-ready code review and optimization* prompt, adapted to the OpenXR Operator project and wired to its companion audit (*Adversarial QA & Production-Readiness Audit — OpenXR Operator v3.0*). It supersedes both the generic prompt and the build kit's own §9.2 kickoff prompt. Section 1 documents what changed and why. Section 2 is the research baseline, verified 9 August 2026. Section 3 is the paste-ready implementation prompt.
+**What this file is.** A hardened, domain-specialized successor to the generic *Production-ready code review and optimization* prompt, adapted to the Magic Lantern project and wired to its companion audit (*Adversarial QA & Production-Readiness Audit — Magic Lantern v3.0*). It supersedes both the generic prompt and the build kit's own §9.2 kickoff prompt. Section 1 documents what changed and why. Section 2 is the research baseline, verified 9 August 2026. Section 3 is the paste-ready implementation prompt.
 
 **Relationship to the audit prompt.** The audit prompt (v3.0) finds everything that would fail; this prompt builds and hardens. They share the epistemic model, the gates, and the finding/amendment ledger format, so the outputs of one are machine-consumable inputs to the other. Run the audit first; this prompt consumes its amendments. If no audit has been run, Phase 0 below does a compressed one before any code is written.
 
@@ -54,7 +54,7 @@ Everything below the rule is the deliverable prompt. Paste into Claude Code (or 
 
 # Mission
 
-Take the OpenXR Operator from design-complete to production-ready, shippable state. Three inputs are canonical, in this order of authority:
+Take the Magic Lantern from design-complete to production-ready, shippable state. Three inputs are canonical, in this order of authority:
 
 1. **The build kit** (`docs/BUILD_KIT.pdf`, source in `docs/kit/`) — architecture, tier model, security design, licence split. Refine execution, do not redesign.
 2. **The v3.0 audit outputs** (`AUDIT.md` findings F-###/F-1##, amendments A-##, decisions D-##) — apply amendments first, in their stated dependency order. If the audit has not been run, run Phase 0's compressed audit before anything else.

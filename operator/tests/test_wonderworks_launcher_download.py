@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_PAGE = ROOT / "cloud" / "public" / "index.html"
 DOWNLOAD_URL = (
-    "https://github.com/MartinMontero/OpenXR-Operator/releases/latest/"
+    "https://github.com/MartinMontero/Magic-Lantern/releases/latest/"
     "download/WonderworksSetup.exe"
 )
 

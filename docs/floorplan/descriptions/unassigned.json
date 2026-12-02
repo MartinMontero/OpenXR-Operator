@@ -25,7 +25,7 @@
       "description": "Maps the build into ordered stages with acceptance checks, design decisions, known gaps, and required human approval stops."
     },
     "README.md": {
-      "name": "OpenXR Operator overview",
+      "name": "Magic Lantern overview",
       "description": "Introduces the local Godot XR assistant, its approval and privacy safeguards, setup and use, automated checks, and current limitations."
     },
     "SECURITY.md": {

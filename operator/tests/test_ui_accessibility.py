@@ -12,14 +12,14 @@ from typing import TypeVar, cast
 from flask import render_template
 from PIL import Image
 
-from openxr_operator.approval import PlainLanguageDiff
-from openxr_operator.ui.app import create_app
-from openxr_operator.ui.runtime import ApprovalRequest, UIRuntime
+from magic_lantern.approval import PlainLanguageDiff
+from magic_lantern.ui.app import create_app
+from magic_lantern.ui.runtime import ApprovalRequest, UIRuntime
 
 T = TypeVar("T")
 Attributes = dict[str, str | None]
 Element = tuple[str, Attributes]
-UI_ROOT = Path(__file__).parents[1] / "src" / "openxr_operator" / "ui"
+UI_ROOT = Path(__file__).parents[1] / "src" / "magic_lantern" / "ui"
 CSS = (UI_ROOT / "static" / "style.css").read_text(encoding="utf-8")
 BRAND_CSS = (UI_ROOT / "static" / "brand.css").read_text(encoding="utf-8")
 
@@ -394,7 +394,7 @@ def test_public_learning_content_excludes_banned_vendor_onboarding() -> None:
             assert marker not in source, marker
         assert 'id="setup"' in source
         assert "MAGIC LANTERN · DOWNLOAD &amp; SETUP" in source
-        assert "openxr-operator-mcp" in source
+        assert "magic-lantern-mcp" in source
         assert source.count("metavr") == 1
         assert "no <code>metavr</code> installation or configuration" in source
         assert 'id="simulator"' in source and 'id="engines"' in source
@@ -553,6 +553,8 @@ def test_about_us_is_a_complete_navigable_story_not_an_intro_paragraph() -> None
     for text in (
         "A light in the dark.",
         "a flame inside a light-tight body",
+        "roots in a tavern in Oaxaca",
+        "the lantern’s glowing wall and Oaxaca’s welcoming table",
         "A warm shared table, not a developer-tool maze.",
         "AI assists. You author.",
         "Consent before change.",
@@ -569,6 +571,9 @@ def test_about_us_is_a_complete_navigable_story_not_an_intro_paragraph() -> None
         "Start with Wonderworks",
     ):
         assert text in about, text
+    assert "names remain in folders" not in source
+    assert "original name" not in source
+    assert 'class="kit-path-note"' not in source
     script = (UI_ROOT / "static" / "workspace.js").read_text(encoding="utf-8")
     assert 'about: "About Us"' in script
     assert 'story: "about"' in script

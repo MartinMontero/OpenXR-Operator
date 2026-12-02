@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from openxr_operator.flow import FlowRejected, load_flow, parse_flow
+from magic_lantern.flow import FlowRejected, load_flow, parse_flow
 
 SMOKE = Path(__file__).parents[2] / "flows" / "smoke.yaml"
 

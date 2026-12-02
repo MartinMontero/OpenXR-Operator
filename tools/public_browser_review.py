@@ -165,6 +165,8 @@ def main() -> None:
             == "page"
             and page.locator("#about-page-title").is_visible()
             and len(about_text.split()) >= 700
+            and "roots in a tavern in Oaxaca" in about_text
+            and "names remain in folders" not in about_text
             and all(
                 page.locator(f"#{chapter}").count() == 1
                 for chapter in (
@@ -302,7 +304,7 @@ def main() -> None:
             page.locator("#kit")
             .get_by_role("link", name="Download for Windows")
             .first.get_attribute("href")
-            == "https://github.com/MartinMontero/OpenXR-Operator/releases/latest/download/WonderworksSetup.exe"
+            == "https://github.com/MartinMontero/Magic-Lantern/releases/latest/download/WonderworksSetup.exe"
             and page.get_by_role("link", name="Source", exact=True).is_visible(),
         )
         check(
@@ -420,7 +422,7 @@ def main() -> None:
 
         check(
             "guide contains real commands, demo walkthrough, and documentation",
-            "git clone https://github.com/MartinMontero/OpenXR-Operator.git"
+            "git clone https://github.com/MartinMontero/Magic-Lantern.git"
             in page.locator("#guide-clone").text_content()
             and "uv sync --frozen --project operator"
             in page.locator("#guide-sync").text_content()

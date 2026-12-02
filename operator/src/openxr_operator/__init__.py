@@ -1,1 +1,0 @@
-"""OpenXR Operator agent package."""

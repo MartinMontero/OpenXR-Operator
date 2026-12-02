@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17121c">
+  <meta name="description" content="Magic Lantern is a warm, private 3D and VR storytelling studio for Godot. Give wings to new worlds, one approved change at a time.">
+  <title>Magic Lantern — Give wings to new worlds.</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') if public else url_for('static', filename='style.css', token=token) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='product.css') if public else url_for('static', filename='product.css', token=token) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') if public else url_for('static', filename='brand.css', token=token) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='about.css') if public else url_for('static', filename='about.css', token=token) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='guide.css') if public else url_for('static', filename='guide.css', token=token) }}">
+  {% if public %}<link rel="stylesheet" href="{{ url_for('static', filename='stage.css') }}">{% endif %}
+</head>
+<body class="{{ 'public-deployment' if public else 'local-deployment' }}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  {% include "_icons.html" %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" data-view-link="overview" aria-label="Magic Lantern home">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#studio-mark"></use></svg></span>
+        <span><strong>Magic Lantern</strong><small>GIVE WINGS TO NEW WORLDS</small></span>
+      </a>
+      <nav class="primary-nav" aria-label="Magic Lantern studio">
+        <a href="#overview" data-view-link="overview" aria-label="Overview" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg><span>Overview<small>A warm welcome</small></span></a>
+        <a href="#about" data-view-link="about" aria-label="About Us"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg><span>About Us<small>The full Magic Lantern story</small></span></a>
+        <a href="#operate" data-view-link="operate" aria-label="Stage Studio"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span>Stage Studio<small>{{ 'Explore an interactive example' if public else 'Your live Godot workspace' }}</small></span></a>
+        <a href="#learn" data-view-link="learn" aria-label="Field Guide"><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Field Guide<small>Tips, tools, and examples</small></span></a>
+        <a href="#festival" data-view-link="festival" aria-label="Festival Lab"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><span>Festival Lab<small>Plan a shared experience</small></span></a>
+        <a href="#kit" data-view-link="kit" aria-label="Wonderworks Starter Kit"><svg class="icon" aria-hidden="true"><use href="#i-cube"></use></svg><span>Starter Kit<small>Meet Wonderworks</small></span></a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-welcome js-only"><span><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg>First time here?</span><p>Take a 60-second walkthrough of the studio.</p><button class="button quiet" type="button" data-open-tour>Start guided tour<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
+      <button class="trust-note" type="button" data-open-seal><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><span><strong>You make the final call</strong><span>Private by default. Every change needs your approval.</span></span></button>
+      <div class="sidebar-foot"><span class="live-dot"></span> {{ 'Magic Lantern' if public else 'On this machine' }} <span>v1.0.0</span></div>
+    </aside>
+    <div class="app-body">
+      <header class="topbar">
+        <a class="mobile-brand" href="#overview" data-view-link="overview" aria-label="Magic Lantern home"><svg class="icon" aria-hidden="true"><use href="#studio-mark"></use></svg><strong>Magic Lantern</strong></a>
+        <div class="topbar-context"><span class="live-dot"></span><span id="view-context">Overview</span><span class="topbar-divider"></span><span class="muted">{{ 'Free · Open source' if public else 'Private local workspace' }}</span></div>
+        <div class="topbar-actions">
+          <a class="button quiet" href="https://github.com/MartinMontero/Magic-Lantern" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg><span>Source</span></a>
+          <button class="button quiet js-only topbar-tour" type="button" data-open-tour><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Take the tour</span></button>
+          <button class="icon-button" type="button" data-theme-toggle aria-label="Use dark theme" aria-pressed="false"><svg class="icon theme-light" aria-hidden="true"><use href="#i-sun"></use></svg><svg class="icon theme-dark" aria-hidden="true"><use href="#i-moon"></use></svg></button>
+        </div>
+      </header>
+      <main id="main-content" tabindex="-1" {% if not public %}data-operator-status
+        data-state="{{ status.state }}" data-task="{{ status.task }}"
+        data-summary="{{ status.summary }}" data-error="{{ status.error }}"
+        data-pending='{{ status.pending | tojson }}'{% endif %}>
+        <noscript><p class="notice">{{ 'JavaScript is off. You can still read every section. Turn it on to use the interactive examples and save planner choices.' if public else 'JavaScript is off. You can still submit tasks and respond to approval requests; the tour and other enhancements will be unavailable.' }}</p></noscript>
+        {% include "_overview.html" %}
+        {% include "_about.html" %}
+        {% include "_operate.html" %}
+        {% include "_learn.html" %}
+        {% include "_festival.html" %}
+        {% include "_kit.html" %}
+      </main>
+      <footer class="site-footer"><a href="#overview" data-view-link="overview"><svg class="icon" aria-hidden="true"><use href="#studio-mark"></use></svg><strong>Magic Lantern</strong><span>Give wings to new worlds.</span></a><p>Gather round. Light the spark. Dream a wilder world into being.</p></footer>
+    </div>
+  </div>
+  <dialog id="tour-dialog" class="tour-dialog" aria-labelledby="tour-title">
+    <div class="dialog-top"><span class="eyebrow">60-second orientation</span><button class="icon-button" type="button" data-close-tour aria-label="Close tour"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+    <div class="tour-visual" aria-hidden="true"><svg class="icon"><use href="#studio-mark"></use></svg><span></span><svg class="icon"><use href="#i-shield"></use></svg><span></span><svg class="icon"><use href="#i-check"></use></svg></div>
+    {% if public %}
+    <div data-tour-slide="0"><p class="step-kicker">01 / 03 → MEET MAGIC LANTERN</p><h2 id="tour-title">Give wings to new worlds.</h2><p>Magic Lantern is a creative home for Godot storytelling. Stage Studio shows the approval loop; Field Guide and Festival Lab help you learn and gather.</p></div>
+    <div data-tour-slide="1" hidden><p class="step-kicker">02 / 03 → TRY THE STAGE</p><h2>Explore the example, then start small.</h2><p>The public Stage Studio is an interactive illustration, not a live headset session. Follow the Wonderworks quickstart to connect the installed app to your own project.</p></div>
+    <div data-tour-slide="2" hidden><p class="step-kicker">03 / 03 → MAKE IT YOURS</p><h2>Direct, review, and keep the evidence.</h2><p>Approve only the changes you want, verify the result in your scene, and keep the run record. Your creative judgment stays in the loop.</p></div>
+    {% else %}
+    <div data-tour-slide="0"><p class="step-kicker">01 / 03 → DESCRIBE</p><h2 id="tour-title">Start with one clear outcome.</h2><p>Name what you want to change and how you’ll know it worked. Stage Studio handles one task at a time.</p></div>
+    <div data-tour-slide="1" hidden><p class="step-kicker">02 / 03 → REVIEW</p><h2>You decide what happens.</h2><p>Read the request in plain language, then approve or reject that exact change. The agent’s explanation can be helpful, but it isn’t proof.</p></div>
+    <div data-tour-slide="2" hidden><p class="step-kicker">03 / 03 → VERIFY</p><h2>Check the result for yourself.</h2><p>Inspect the scene and review the run record. When you want more detail, Field Guide and Festival Lab are here to help.</p></div>
+    {% endif %}
+    <div class="dialog-actions"><button class="button secondary" type="button" data-tour-back disabled>Back</button><div class="tour-dots" aria-label="Tour progress"><span class="active"></span><span></span><span></span></div><button class="button primary" type="button" data-tour-next>Next</button></div>
+  </dialog>
+  <dialog id="seal-dialog" class="seal-dialog" aria-labelledby="seal-title">
+    <div class="dialog-top"><span class="eyebrow">PRIVATE BY DEFAULT</span><button class="icon-button" type="button" data-close-seal aria-label="Close privacy details"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+    <svg class="seal-mark" aria-hidden="true"><use href="#i-shield"></use></svg>
+    <h2 id="seal-title">Your stage. Your choices. Your records.</h2>
+    <p>Magic Lantern uses local inference by default and has no workspace tracking. Once your tools and model are installed, the local studio can run offline.</p>
+    <p>If you explicitly configure a supported hosted model, the selected provider receives the scene data needed for that request. Magic Lantern never silently switches to a hosted provider.</p>
+    <button class="button primary" type="button" data-close-seal>Back to the studio</button>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="{{ url_for('static', filename='workspace.js') if public else url_for('static', filename='workspace.js', token=token) }}" defer></script>
+  {% if public %}<script type="module" src="{{ url_for('static', filename='vendor/model-viewer.min.js') }}"></script><script src="{{ url_for('static', filename='stage.js') }}" defer></script><script src="{{ url_for('static', filename='stage3d.js') }}" defer></script>{% endif %}
+  {% if not public %}<script src="{{ url_for('static', filename='status.js', token=token) }}" defer></script>{% endif %}
+</body>
+</html>

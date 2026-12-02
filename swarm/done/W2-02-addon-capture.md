@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Wave | W2 |
-| Owner | oxr-w-addon |
-| Writes | `addon/openxr_operator/capture.gd`, `addon/openxr_operator/tests/` |
+| Owner | ml-w-addon |
+| Writes | `addon/magic_lantern/capture.gd`, `addon/magic_lantern/tests/` |
 | Depends on | W2-01-addon-server, W2-01-qa-demo-project |
 | Findings | F-010, S-02 (n/a), D-04 tier honesty; audit TC-SEC-005 |
 | Contracts | `docs/contracts/wire-protocol.md` (frames-to-disk channel) |
@@ -42,9 +42,9 @@ T3 desktop harness only; A3 is the injection floor):
 Tests executed green, evidence pasted, commit(s) reference
 `W2-02-addon-capture` and F-010, card moved to `swarm/done/`.
 
-## Executed evidence (oxr-w-qa on the addon plane per human direction 2026-10-30) — DONE
+## Executed evidence (ml-w-qa on the addon plane per human direction 2026-10-30) — DONE
 
-Delivered: addon/openxr_operator/capture.gd + addon/openxr_operator/tests_render/capture_test.gd;
+Delivered: addon/magic_lantern/capture.gd + addon/magic_lantern/tests_render/capture_test.gd;
 server.gd gained an async dispatch queue (capture awaits frame_post_draw; Godot 4.7
 parse-enforces await on coroutines, so dispatch drains via a dynamic Callable).
 
@@ -60,7 +60,7 @@ Executed 2026-10-30, Godot 4.7.1, gdUnit4 v6.2.2, windowed (real GPU readback) w
   bytes on disk matches; tier equals the declared t3. PASSED.
 - Tier honesty: requesting t2 on a desktop harness reports t3 (actual, from XRServer
   state) — never echoed. PASSED. Operator-side verifier rejects the mismatch (driver
-  tests, oxr-w-remote, already green).
+  tests, ml-w-remote, already green).
 - Label sanitization: ../escape rejected with a named error before any disk write. PASSED.
 - Independent re-verification over the real wire via a custom runner
   (runs/w2-02-addon-capture/render_check.gd, 17/17 checks PASS, log 12-render-check.log).

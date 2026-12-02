@@ -9,13 +9,13 @@ The renderer writes a transparent **1600 × 1600 PNG** and an optimized WebP bes
 Use the repository-pinned **Godot 4.7.1** release. Run with a real rendering display, not `--headless`, whose dummy renderer cannot return the captured frame:
 
 ```bat
-godot --path tools\godot_logo --script res://render_logo.gd -- --output "%CD%\operator\src\openxr_operator\ui\static\brand\magic-lantern-3d.png"
+godot --path tools\godot_logo --script res://render_logo.gd -- --output "%CD%\operator\src\magic_lantern\ui\static\brand\magic-lantern-3d.png"
 ```
 
 On macOS or Linux:
 
 ```sh
-godot --path tools/godot_logo --script res://render_logo.gd -- --output "$PWD/operator/src/openxr_operator/ui/static/brand/magic-lantern-3d.png"
+godot --path tools/godot_logo --script res://render_logo.gd -- --output "$PWD/operator/src/magic_lantern/ui/static/brand/magic-lantern-3d.png"
 ```
 
 Rebuild the public site afterward so the generated export receives both images:

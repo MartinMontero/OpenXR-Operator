@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | Wave | W2 (planes behind contracts; M1–M3) |
-| Owner | oxr-w-addon |
-| Writes | `addon/openxr_operator/server.gd`, `addon/openxr_operator/tests/` (new) |
+| Owner | ml-w-addon |
+| Writes | `addon/magic_lantern/server.gd`, `addon/magic_lantern/tests/` (new) |
 | Depends on | W2-01-qa-demo-project (execution harness project) |
 | Findings | F-001, F-017, F-027, S-02, S-16; audit TC-SEC-001, TC-SEC-002 |
-| Contracts | `docs/contracts/wire-protocol.md`, `addon/openxr_operator/protocol.gd` (read-only) |
+| Contracts | `docs/contracts/wire-protocol.md`, `addon/magic_lantern/protocol.gd` (read-only) |
 
 ## Scope (RPI)
 
@@ -26,7 +26,7 @@ Implement the game-process WebSocket server per the frozen wire contract:
   every reply echoes it (F-017). Unknown command post-auth → explicit error
   reply, connection stays up.
 - Token file (S-02): generate 32 random bytes as 64 hex chars at
-  `user://openxr_operator.token` if absent; write with the most restrictive
+  `user://magic_lantern.token` if absent; write with the most restrictive
   permissions the platform allows; document honestly what each platform does
   and does not protect (P3-12: on Windows there is no chmod 0600 — say so).
   Never log the token; the token must not appear in any log or artifact.
@@ -41,19 +41,19 @@ Implement the game-process WebSocket server per the frozen wire contract:
   close 1008; 5th concurrent peer rejected; idle 120 s → close 1001 (test may
   use shortened timeouts via test-only constants, stated as such).
 
-Harness: headless self-test under `addon/openxr_operator/tests/` executed
+Harness: headless self-test under `addon/magic_lantern/tests/` executed
 against the demo project (lands with W2-01-qa-demo-project). Until then the
 card stays open; parse checks (`godot --headless --check-only`, timeout-wrapped)
 run from card start.
 
-## Executed evidence (oxr-w-qa acting on the addon plane per human direction 2026-10-30) — DONE
+## Executed evidence (ml-w-qa acting on the addon plane per human direction 2026-10-30) — DONE
 
-Delivered: `addon/openxr_operator/server.gd` + `addon/openxr_operator/tests/server_test.gd`
+Delivered: `addon/magic_lantern/server.gd` + `addon/magic_lantern/tests/server_test.gd`
 (16 tests), installed into the demo project per the S-05 mapping
-(`xcopy addon\openxr_operator demo_project\addons\openxr_operator`).
+(`xcopy addon\magic_lantern demo_project\addons\magic_lantern`).
 
 Executed 2026-10-30, Godot 4.7.1 headless, gdUnit4 v6.2.2
-(`-a addon/tests -a addons/openxr_operator/tests -c --ignoreHeadlessMode`),
+(`-a addon/tests -a addons/magic_lantern/tests -c --ignoreHeadlessMode`),
 two consecutive clean runs (logs `runs/w2-01-addon-server/05-full-suite.log`,
 `06-final.log`): **20/20 test cases, 0 errors, 0 failures, 0 orphans,
 gdUnit4 exit code 0** both times. Python regression: pytest 71 passed,
@@ -85,7 +85,7 @@ Design notes (executed findings, recorded for the wave):
   integral ids so the wire carries `"id":41`, not `41.0`.
 - gdUnit4 v6.2.2 CI runner is fail-fast by default (reproduced with a probe
   suite); full-suite runs need `-c`. Escalated for CI.
-- Token: generated at `user://openxr_operator.token` (32 random bytes via
+- Token: generated at `user://magic_lantern.token` (32 random bytes via
   `Crypto.generate_random_bytes`, 64 hex), never logged; 0600 request is a
   no-op on Windows — documented in the module docstring (P3-12), S-16 auth
   nits documented verbatim.

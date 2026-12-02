@@ -16,9 +16,9 @@ OLLAMA_PORT = 11435  # Private to Wonderworks; do not alter an existing Ollama.
 REQUIRED_KIT_FILES = (
     "operator/pyproject.toml",
     "operator/uv.lock",
-    "operator/src/openxr_operator/cli.py",
+    "operator/src/magic_lantern/cli.py",
     "demo_project/project.godot",
-    "addon/openxr_operator/plugin.cfg",
+    "addon/magic_lantern/plugin.cfg",
 )
 
 

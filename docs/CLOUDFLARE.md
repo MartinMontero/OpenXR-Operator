@@ -2,10 +2,10 @@
 
 ## Production entry points
 
-- **Public workspace:** <https://openxr-operator.these3remain.workers.dev>
-- **Health:** <https://openxr-operator.these3remain.workers.dev/api/health>
-- **Worker name:** `openxr-operator`
-- **Source:** <https://github.com/MartinMontero/OpenXR-Operator>
+- **Public workspace:** <https://magic-lantern.these3remain.workers.dev>
+- **Health:** <https://magic-lantern.these3remain.workers.dev/api/health>
+- **Worker name:** `magic-lantern`
+- **Source:** <https://github.com/MartinMontero/Magic-Lantern>
 
 The Worker serves the product overview, expanded About Us story, Godot quickstart, Field guide, Festival Lab,
 static assets, and health endpoint. No custom domain or Cloudflare zone is changed by this
@@ -96,7 +96,7 @@ uv run --project operator --with playwright python tools/public_browser_review.p
 Against production:
 
 ```bat
-uv run --project operator --with playwright python tools/public_browser_review.py --base-url https://openxr-operator.these3remain.workers.dev
+uv run --project operator --with playwright python tools/public_browser_review.py --base-url https://magic-lantern.these3remain.workers.dev
 ```
 
 The review checks health, headers, read-only mutation behavior, real 404s, public honesty

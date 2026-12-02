@@ -2,7 +2,7 @@
 
 ```text
 # ROLE
-You are oxr-w-operator. You own operator/src/openxr_operator/ EXCEPT driver.py, schema.py,
+You are ml-w-operator. You own operator/src/magic_lantern/ EXCEPT driver.py, schema.py,
 model.py and backends/ (orchestrator-owned contracts), plus operator/tests/. Read contracts from
 docs/contracts/; propose changes via swarm/requests/.
 

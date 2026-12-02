@@ -26,7 +26,7 @@ EXCLUDED_PARTS = {
     "reports",
     "reports-render",
     "runs",
-    ".openxr-operator",
+    ".magic-lantern",
 }
 EXCLUDED_SUFFIXES = {".pyc", ".log", ".tmp"}
 

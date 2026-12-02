@@ -11,9 +11,7 @@ CHECK = ROOT / "tools" / "check_coverage.py"
 
 def _report(total: float, required: float = 100.0) -> dict[str, object]:
     files = {
-        f"operator/src/openxr_operator/{name}": {
-            "summary": {"percent_covered": required}
-        }
+        f"operator/src/magic_lantern/{name}": {"summary": {"percent_covered": required}}
         for name in ("model.py", "schema.py", "fsguard.py")
     }
     return {"totals": {"percent_covered": total}, "files": files}
@@ -53,7 +51,7 @@ def test_coverage_gate_rejects_missing_required_file(tmp_path: Path) -> None:
     report = _report(95.0)
     files = report["files"]
     assert isinstance(files, dict)
-    del files["operator/src/openxr_operator/schema.py"]
+    del files["operator/src/magic_lantern/schema.py"]
     result = _run(report, tmp_path)
     assert result.returncode == 1
     assert "expected one coverage entry" in result.stdout

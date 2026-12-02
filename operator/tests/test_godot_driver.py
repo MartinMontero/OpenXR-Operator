@@ -20,7 +20,7 @@ import pytest
 from websockets.exceptions import ConnectionClosed
 from websockets.sync.server import ServerConnection, serve
 
-from openxr_operator.godot_driver import (
+from magic_lantern.godot_driver import (
     AuthError,
     CaptureVerificationError,
     DriverError,
@@ -29,7 +29,7 @@ from openxr_operator.godot_driver import (
     TrackerBindError,
     read_token,
 )
-from openxr_operator.schema import ActionRejected
+from magic_lantern.schema import ActionRejected
 
 TOKEN = "a" * 64
 TREE = json.loads(
@@ -263,7 +263,7 @@ def test_reply_id_mismatch_is_protocol_error() -> None:
 
 
 def test_token_file_validation(tmp_path: Path) -> None:
-    good = tmp_path / "openxr_operator.token"
+    good = tmp_path / "magic_lantern.token"
     good.write_text(TOKEN + "\n")
     assert read_token(good) == TOKEN
     bad = tmp_path / "bad.token"
@@ -284,7 +284,7 @@ def test_tc_sec_004_mutation_outside_capabilities_never_sent(
     engine: FakeEngine, caplog: pytest.LogCaptureFixture
 ) -> None:
     d = _driver(engine)  # capabilities defaults to empty
-    with caplog.at_level(logging.WARNING, logger="openxr_operator.driver"):
+    with caplog.at_level(logging.WARNING, logger="magic_lantern.driver"):
         with pytest.raises(ActionRejected):
             d.set_property("/root/Main/StatusLabel", "text", "PWNED")
         with pytest.raises(ActionRejected):
@@ -378,7 +378,7 @@ def test_bogus_injection_raises_named_error_and_logs(
     try:
         d = _driver(e, capabilities=frozenset({"move_controller"}))
         with (
-            caplog.at_level(logging.WARNING, logger="openxr_operator.driver"),
+            caplog.at_level(logging.WARNING, logger="magic_lantern.driver"),
             pytest.raises(TrackerBindError),
         ):
             d.move_controller("right", (0.0, 1.0, -0.4), (0.0, 0.0, 0.0, 1.0))

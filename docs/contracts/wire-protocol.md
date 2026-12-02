@@ -18,7 +18,7 @@ Game process <-> agent. Loopback WebSocket on `127.0.0.1:9099`.
 - Frames are written to disk. The channel carries `{path, tier, sha256, ...}`,
   never base64 image data.
 - Editor-side work uses the EngineDebugger capture channel
-  (`openxr_operator:*`), never `EditorInterface` from the game process.
+  (`magic_lantern:*`), never `EditorInterface` from the game process.
 
 ## Commands
 

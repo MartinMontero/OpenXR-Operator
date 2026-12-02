@@ -1,19 +1,19 @@
 # INSTALL.md — demo_project (executed, S-05 mapping part)
 
-Every step below was executed by oxr-w-qa on 2026-10-29 (Windows 11, cmd).
+Every step below was executed by ml-w-qa on 2026-10-29 (Windows 11, cmd).
 This file is the *mapping* proof for S-05; the end-user runbook is W5 scope.
 
 ## Mapping proven
 
 ```
-repo:  addon/openxr_operator/            (MIT, LICENSES/MIT.txt applies)
-  -->  demo_project/addons/openxr_operator/
+repo:  addon/magic_lantern/            (MIT, LICENSES/MIT.txt applies)
+  -->  demo_project/addons/magic_lantern/
 
 vendor: gdUnit4 v6.2.2 @ 0127a55f4543dfc24746f6e5c7ba6f94105d51f2 (MIT)
   -->  demo_project/addons/gdUnit4/
 ```
 
-The mapping the end-user runbook will automate: **copy `addon/openxr_operator/`
+The mapping the end-user runbook will automate: **copy `addon/magic_lantern/`
 into the target project's `addons/` directory, then enable the plugin in
 `project.godot` `[editor_plugins]`.** No installer, no registry writes, nothing
 outside the project tree — same shape as the kit's layer constraint (no
@@ -21,14 +21,14 @@ system-wide install), one directory weaker.
 
 ## Executed steps
 
-1. `xcopy /E /I /Q addon\openxr_operator demo_project\addons\openxr_operator`
+1. `xcopy /E /I /Q addon\magic_lantern demo_project\addons\magic_lantern`
    → 2 files copied (`plugin.cfg`, `protocol.gd`).
 2. Downloaded gdUnit4 source zip pinned to commit
    `0127a55f4543dfc24746f6e5c7ba6f94105d51f2` (tag v6.2.2); SHA-256 verified
    (`58a391b0…bf0e50`, see `VENDORED.md`); extracted; copied
    `addons/gdUnit4/` → `demo_project/addons/gdUnit4/` (272 files).
 3. Wrote `project.godot` with
-   `[editor_plugins] enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/openxr_operator/plugin.cfg")`.
+   `[editor_plugins] enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/magic_lantern/plugin.cfg")`.
 4. `godot --headless --path demo_project --import` → rc=0
    (evidence: `runs/w2-01/01-import.log`).
 5. `godot --headless --path demo_project res://scenes/main.tscn --quit-after 5`
@@ -36,14 +36,14 @@ system-wide install), one directory weaker.
 
 ## Known gap (CONFIRMED, escalated)
 
-`addons/openxr_operator/plugin.cfg` declares `script="plugin.gd"`, but
-`plugin.gd` does not exist in `addon/openxr_operator/` on main, and no W2
+`addons/magic_lantern/plugin.cfg` declares `script="plugin.gd"`, but
+`plugin.gd` does not exist in `addon/magic_lantern/` on main, and no W2
 card schedules it. The addon is therefore **installed and listed as enabled**,
 but the editor plugin cannot actually load; the import log shows:
 
 ```
-ERROR: Attempt to open script 'res://addons/openxr_operator/plugin.gd' resulted in error 'File not found'.
-ERROR: Failed loading resource: res://addons/openxr_operator/plugin.gd.
+ERROR: Attempt to open script 'res://addons/magic_lantern/plugin.gd' resulted in error 'File not found'.
+ERROR: Failed loading resource: res://addons/magic_lantern/plugin.gd.
 ```
 
 This is non-fatal (import and scene loads exit rc=0) and does not affect

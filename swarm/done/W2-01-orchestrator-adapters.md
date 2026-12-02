@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Wave | W2 |
-| Owner | **orchestrator** (P-2 excludes `backends/` and `model.py` from oxr-w-operator ownership; these fixes live in both) |
-| Writes | `operator/src/openxr_operator/backends/local_ollama.py`, `operator/src/openxr_operator/backends/local_llamacpp.py`, `operator/src/openxr_operator/model.py`, `operator/tests/` |
+| Owner | **orchestrator** (P-2 excludes `backends/` and `model.py` from ml-w-operator ownership; these fixes live in both) |
+| Writes | `operator/src/magic_lantern/backends/local_ollama.py`, `operator/src/magic_lantern/backends/local_llamacpp.py`, `operator/src/magic_lantern/model.py`, `operator/tests/` |
 | Depends on | — |
 | Findings | audit P2-07 (TC-QA-012), P2-08, P2-09, P3-10 |
 

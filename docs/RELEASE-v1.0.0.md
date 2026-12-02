@@ -1,10 +1,10 @@
-# OpenXR Operator v1.0.0 release notes
+# Magic Lantern v1.0.0 release notes
 
 **Build XR experiences by describing them. Local-first, vendor-clean, human-approved.**
 
 ## What it does
 
-OpenXR Operator observes a running Godot project, asks a configured model for a proposed
+Magic Lantern observes a running Godot project, asks a configured model for a proposed
 change, validates that proposal against a strict action schema and capability set, and
 shows a plain-language approval card. A property or code change is sent to Godot only
 after the user approves that specific card. Rejections and invalid model output do not

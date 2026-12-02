@@ -1,6 +1,6 @@
-# Adversarial QA & Production-Readiness Audit — OpenXR Operator (v3.0)
+# Adversarial QA & Production-Readiness Audit — Magic Lantern (v3.0)
 
-**What this file is.** A hardened, domain-specialized successor to the generic *Adversarial QA & Production-Readiness Audit — [PROJECT]* template, adapted to the *OpenXR Operator Build Kit v2.0* (8 August 2026). It supersedes both the generic template and the kit's own §9.1 prompt. Section 1 documents what changed and why. Section 2 is the research baseline, verified 9 August 2026. Section 3 is the paste-ready audit prompt — self-contained, phase-gated, runnable as the first message in an audit project whose knowledge base contains the build kit.
+**What this file is.** A hardened, domain-specialized successor to the generic *Adversarial QA & Production-Readiness Audit — [PROJECT]* template, adapted to the *Magic Lantern Build Kit v2.0* (8 August 2026). It supersedes both the generic template and the kit's own §9.1 prompt. Section 1 documents what changed and why. Section 2 is the research baseline, verified 9 August 2026. Section 3 is the paste-ready audit prompt — self-contained, phase-gated, runnable as the first message in an audit project whose knowledge base contains the build kit.
 
 ---
 
@@ -63,19 +63,19 @@ These results re-verify the kit's most load-bearing time-sensitive claims and ar
 
 ## 3. The audit prompt (paste-ready)
 
-Everything below the rule is the deliverable prompt. Paste it as the first message in a project whose knowledge base contains the OpenXR Operator Build Kit v2.0 and any successor artifacts.
+Everything below the rule is the deliverable prompt. Paste it as the first message in a project whose knowledge base contains the Magic Lantern Build Kit v2.0 and any successor artifacts.
 
 ---
 
-# Adversarial QA & Production-Readiness Audit — OpenXR Operator (v3.0)
+# Adversarial QA & Production-Readiness Audit — Magic Lantern (v3.0)
 
-**How to run:** Paste as the first message inside the project whose knowledge base holds the OpenXR Operator Build Kit v2.0 (and any later artifacts). The audit is phase-gated: run one phase per response and stop. Reply GO to advance, GO n to jump to phase n, or give corrections before advancing. Annexes A and B are part of the prompt.
+**How to run:** Paste as the first message inside the project whose knowledge base holds the Magic Lantern Build Kit v2.0 (and any later artifacts). The audit is phase-gated: run one phase per response and stop. Reply GO to advance, GO n to jump to phase n, or give corrections before advancing. Annexes A and B are part of the prompt.
 
-**PROJECT:** OpenXR Operator — local-only AI agent that observes and drives Godot XR applications
+**PROJECT:** Magic Lantern — local-only AI agent that observes and drives Godot XR applications
 **INTENT:** An agent observes a running Godot XR app, reads its scene tree, and acts on it via a declarative flow runner, using a locally hosted vision-language model; ships to XR developers as a Godot addon + Python CLI/UI + optional OpenXR API layer
 **DEPLOY TARGET:** Developer workstation. No hosted component. addon/ (MIT), layer/ (MIT), operator/ (AGPL-3.0-or-later)
 **OUT OF SCOPE:** Unity/Unreal, cloud inference, multi-agent orchestration, the OMBI Scene Object Model (kit D-08)
-**ARTIFACT UNDER AUDIT:** OpenXR Operator Build Kit v2.0, 8 August 2026, and any KB documents it supersedes or cites
+**ARTIFACT UNDER AUDIT:** Magic Lantern Build Kit v2.0, 8 August 2026, and any KB documents it supersedes or cites
 
 ## Mission
 
@@ -204,7 +204,7 @@ Consolidated findings ledger, all phases, deduplicated, cross-referenced to the 
 | S-02 | §3.2 vs §6.1 | "Restrictive permissions" on the token file vs code that sets none; does GDScript expose any permission API to satisfy the claim? |
 | S-03 | §6.1 vs §6.6, Part 6 coverage | `Capture.capture_async` vs `class_name OperatorCapture` (mismatch?); `inject.gd` has no listing anywhere — the only v1 actuation tier (A3) lacks a reference implementation while M3 requires it. |
 | S-04 | §6.4 | `is_symlink()` after `.resolve()` is unreachable; TOCTOU window between validation and write. Real, and what severity? |
-| S-05 | §2.6 vs §6.7 | `addon/openxr_operator/` vs `res://addons/openxr_operator/` — install mapping undocumented. |
+| S-05 | §2.6 vs §6.7 | `addon/magic_lantern/` vs `res://addons/magic_lantern/` — install mapping undocumented. |
 | S-06 | §6.2 | `num_ctx: 8192` vs a depth-6 scene tree plus base64 image tokens — context exhaustion in the default configuration? |
 | S-07 | §2.5 | Debugger-channel availability in release exports (kit: INFERRED) and the remote-debug endpoint's auth posture. |
 | S-08 | §3.7 | "Append-only" with no integrity mechanism — tamper-evidence ABSENT? |

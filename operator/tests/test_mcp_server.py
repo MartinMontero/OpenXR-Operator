@@ -9,9 +9,9 @@ from typing import Any
 import pytest
 from PIL import Image
 
-from openxr_operator.approval import ApprovalGate
-from openxr_operator.auditlog import AuditLog, verify
-from openxr_operator.mcp_server import McpServer, serve_stdio
+from magic_lantern.approval import ApprovalGate
+from magic_lantern.auditlog import AuditLog, verify
+from magic_lantern.mcp_server import McpServer, serve_stdio
 from tests.test_godot_driver import FakeEngine, _capture_reply, _driver
 
 

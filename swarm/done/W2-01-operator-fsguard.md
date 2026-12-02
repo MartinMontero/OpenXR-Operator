@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Wave | W2 |
-| Owner | oxr-w-operator |
-| Writes | `operator/src/openxr_operator/fsguard.py` (new), `operator/tests/test_fsguard.py` (new) |
+| Owner | ml-w-operator |
+| Writes | `operator/src/magic_lantern/fsguard.py` (new), `operator/tests/test_fsguard.py` (new) |
 | Depends on | — |
 | Findings | F-003, S-04; audit TC-SEC-003 |
 | Contracts | `docs/contracts/` (read-only); kit §6.4 |
@@ -57,7 +57,7 @@ tests/test_fsguard.py::test_tc_sec_003_oversize_content_rejected_and_logged PASS
   directory junction, the same resolve()-followed escape vector (CONFIRMED —
   junction resolves outside root, `is_relative_to` False). On POSIX CI the
   real `os.symlink` path executes.
-- Log assertions via `caplog` on logger `openxr_operator.fsguard`: every
+- Log assertions via `caplog` on logger `magic_lantern.fsguard`: every
   rejection logs `fsguard rejected path: reason=... attempted=...` at WARNING
   before raising `PathRejected` (log-then-raise in `_reject`).
 - Oversize case also asserts nothing was written; traversal case asserts the
@@ -73,7 +73,7 @@ pytest -q               → 52 passed in 3.65s
 ```
 
 Coverage (audit §4 target 100% for the security floor): stdlib `trace`
-line-coverage over `openxr_operator/fsguard.py` under the test module → zero
+line-coverage over `magic_lantern/fsguard.py` under the test module → zero
 `>>>>>` missed-line markers = 100% line coverage (no coverage package in dev
 deps; measured with the stdlib). 21 tests total incl. positive-path,
 suffix-allowlist, empty/padded, contained-symlink, and missing-root cases.

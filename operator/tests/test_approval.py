@@ -6,7 +6,7 @@ import logging
 
 import pytest
 
-from openxr_operator.approval import (
+from magic_lantern.approval import (
     ApprovalGate,
     PlainLanguageDiff,
     render_card,
@@ -45,7 +45,7 @@ def test_gate_approval_recorded() -> None:
 
 def test_gate_rejection_recorded_with_diff(caplog: pytest.LogCaptureFixture) -> None:
     gate = ApprovalGate()
-    with caplog.at_level(logging.INFO, logger="openxr_operator.approval"):
+    with caplog.at_level(logging.INFO, logger="magic_lantern.approval"):
         record = gate.request(_set_property(), decide=lambda d: False)
     assert record.approved is False
     assert record.diff.action["value"] == "STATUS: RED"  # rejected diff preserved

@@ -1,4 +1,4 @@
-# OpenXR Operator — External Code Review, QA & Security Audit
+# Magic Lantern — External Code Review, QA & Security Audit
 
 | Field | Value |
 |---|---|
@@ -44,7 +44,7 @@ Severity: **P0** exploitable now / gate broken · **P1** control gap or contract
 
 ### P1-03 — `gdformat`/`gdlint` fallbacks now mask real failures
 - **Location:** `.github/workflows/ci.yml:24` and `:28` — `|| echo "gdformat: no addon sources yet"`, `|| echo "gdlint: no addon sources yet"`
-- **Evidence:** the fallback was scaffolding for an empty `addon/`. `addon/openxr_operator/protocol.gd` now exists and is parsed in the test job, so the GDScript format/lint gate is live code with a permanently-open bypass: any gdformat/gdlint failure (including tool crash) exits 0.
+- **Evidence:** the fallback was scaffolding for an empty `addon/`. `addon/magic_lantern/protocol.gd` now exists and is parsed in the test job, so the GDScript format/lint gate is live code with a permanently-open bypass: any gdformat/gdlint failure (including tool crash) exits 0.
 - **Fix:** delete both `|| echo ...` fallbacks. If a "no sources yet" branch is still wanted for other dirs, make it conditional on `find addon -name '*.gd' | grep -q .` being false, not on tool exit code.
 
 ### P1-04 — Observation content is interpolated into the prompt with no injection delimiting (LLM01, at the contract layer)
@@ -160,7 +160,7 @@ Severity: **P0** exploitable now / gate broken · **P1** control gap or contract
 - **Fix:** keep the soft path during bootstrap if desired, but flip to hard fail before v1 ship (`echo "::error::..."; exit 1`). Track as a SHIP checklist item.
 
 ### P3-12 — Engine token at rest is plaintext (design-level, note for W-addon)
-- **Location:** contract: `protocol.gd:12` `TOKEN_PATH = "user://openxr_operator.token"`; kit §3.2
+- **Location:** contract: `protocol.gd:12` `TOKEN_PATH = "user://magic_lantern.token"`; kit §3.2
 - **Analysis:** the token file defends against browser pages, which cannot read it — that control is sound. But on Windows there is no `chmod 0600`; any local process running as the user can read it. That is outside the stated threat model (browser → engine), so this is defence-in-depth, not a vulnerability. When `server.gd` lands: document the limitation, write the file with restrictive ACLs where the platform allows, and never log the token (add to the W-addon test card: token must not appear in any log/artifact).
 
 ---
@@ -224,7 +224,7 @@ Hardware floor measured in W0: Ryzen 5 7530U, 15.4 GiB RAM, Vega iGPU, no dGPU.
 | TC-QA-012 | now | health(): model absent from `/api/tags` → False | P2-07 |
 
 **Process requirements:**
-- Add `pytest --cov=openxr_operator --cov-report=term-missing` to the test job now (one dev dep, one flag) so the ≥80% coverage quality gate is *measured* from the first wave, not retrofitted. Target ≥80% on `operator/src`, 100% on `model.py`/`schema.py`/`fsguard.py` (the security floor).
+- Add `pytest --cov=magic_lantern --cov-report=term-missing` to the test job now (one dev dep, one flag) so the ≥80% coverage quality gate is *measured* from the first wave, not retrofitted. Target ≥80% on `operator/src`, 100% on `model.py`/`schema.py`/`fsguard.py` (the security floor).
 - Every test above in AAA form, named per the finding it closes, executed evidence in the wave's done-card — same standard as W0.
 - Keep model-in-loop tests nightly/non-blocking exactly as the kit says; never gate merges on model output.
 - Adopt the ground-truth rule for QA docs: test *specifications* live in the repo (`operator/tests/`, wave cards); tracking CSVs/STATUS.md record execution only.

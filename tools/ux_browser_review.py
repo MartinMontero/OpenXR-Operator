@@ -4,9 +4,9 @@ import json
 import threading
 from pathlib import Path
 
-from openxr_operator.approval import PlainLanguageDiff
-from openxr_operator.ui.app import create_app
-from openxr_operator.ui.runtime import ApprovalRequest
+from magic_lantern.approval import PlainLanguageDiff
+from magic_lantern.ui.app import create_app
+from magic_lantern.ui.runtime import ApprovalRequest
 from playwright.sync_api import sync_playwright
 from werkzeug.serving import make_server
 

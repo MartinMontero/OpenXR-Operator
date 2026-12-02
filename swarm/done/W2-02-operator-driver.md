@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Wave | W2 |
-| Owner | oxr-w-remote (reassigned from oxr-w-operator by human, 2026-10-30) |
-| Writes | `operator/src/openxr_operator/godot_driver.py` (new), `operator/src/openxr_operator/settle.py` (new), `operator/tests/` |
+| Owner | ml-w-remote (reassigned from ml-w-operator by human, 2026-10-30) |
+| Writes | `operator/src/magic_lantern/godot_driver.py` (new), `operator/src/magic_lantern/settle.py` (new), `operator/tests/` |
 | Depends on | W2-01-addon-server, W2-02-addon-capture, W2-03-addon-inject, W2-01-qa-demo-project (integration); unit work against a fake server starts immediately |
 | Findings | F-004, F-012 (propagation), Maestro #2843 (settle); audit TC-SEC-004, TC-SEC-007; S-06 |
 | Contracts | `docs/contracts/wire-protocol.md`, `driver.py`, `schema.py` (both read-only, orchestrator-owned) |
@@ -26,7 +26,7 @@
   `on_timeout` validated (S-15).
 - S-06 measured (see below).
 
-## Executed evidence (oxr-w-remote sandbox, 2026-10-30)
+## Executed evidence (ml-w-remote sandbox, 2026-10-30)
 
 - `pytest -q` on the operator package: **50 passed, 1 skipped** (the skip is
   the marked real-addon integration test, per card; QA's contract-roundtrip

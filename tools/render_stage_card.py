@@ -27,7 +27,7 @@ DEFAULT_OUTPUT = (
     ROOT
     / "operator"
     / "src"
-    / "openxr_operator"
+    / "magic_lantern"
     / "ui"
     / "static"
     / "brand"

@@ -1,5 +1,5 @@
-OpenXR Operator
-Copyright (C) 2026 The OpenXR Operator contributors
+Magic Lantern
+Copyright (C) 2026 The Magic Lantern contributors
 
 Repository default licence: AGPL-3.0-or-later (LICENSE).
 addon/ and layer/ are MIT (see their LICENSE files) because they load
@@ -11,7 +11,7 @@ Third-party attributions are recorded here as dependencies are added.
 ## Local web viewer
 
 - `@google/model-viewer` 4.4.0 is vendored as
-  `operator/src/openxr_operator/ui/static/vendor/model-viewer.min.js`.
+  `operator/src/magic_lantern/ui/static/vendor/model-viewer.min.js`.
   Copyright 2023 Google LLC; MIT licence. The upstream licence is preserved
   beside the script as `model-viewer.LICENSE.txt`.
 - `alebrije-guardian.glb` is an original guardian generated for this project

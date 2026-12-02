@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Wave | W2 (last card chronologically) |
-| Owner | oxr-w-qa |
+| Owner | ml-w-qa |
 | Writes | `flows/`, `runs/`, `VERIFICATION.md` |
 | Depends on | W2-01-addon-server, W2-02-addon-capture, W2-03-addon-inject, W2-01-operator-fsguard, W2-02-operator-driver, W2-01-qa-demo-project |
 | Findings | W2 exit gate (PLAN §2); P-5 contract-test mandate |
@@ -52,7 +52,7 @@ was changed by this replay.
 Command (run twice, substituting `run1`/`run2`):
 
 ```bat
-uv run --project operator python runs\w2-02-qa-contract-roundtrip\roundtrip.py runs\w2-02-qa-contract-roundtrip\run1 C:\Users\User\dev\tools\godot\Godot_v4.7.1-stable_win64.exe "C:\Users\User\AppData\Roaming\Godot\app_userdata\OpenXR Operator Demo Project\openxr_operator.token"
+uv run --project operator python runs\w2-02-qa-contract-roundtrip\roundtrip.py runs\w2-02-qa-contract-roundtrip\run1 C:\Users\User\dev\tools\godot\Godot_v4.7.1-stable_win64.exe "C:\Users\User\AppData\Roaming\Godot\app_userdata\Magic Lantern Demo Project\magic_lantern.token"
 ```
 
 Run 1 output (17 checks; full verbatim stream in `run1/roundtrip.log`):
@@ -70,7 +70,7 @@ PASS settle SETTLED {"outcome": "settled", "elapsed_ms": 241, "samples": 3, "del
 PASS settle timeout_proceed {"outcome": "timeout_proceed", "elapsed_ms": 132, "samples": 2, "delta": 0.0}
 PASS settle timeout_fail {"outcome": "timeout_fail", "elapsed_ms": 115, "samples": 2, "delta": 0.0}
 PASS bogus tracker named wire error + Driver raise {"wire_error": "tracker rejected: must be one of left_hand/right_hand, got 'bogus'", "driver_error": "injection bound nothing or was rejected: tracker rejected: must be one of left_hand/right_hand, got 'bogus' (F-012: silent no-op injection is the worst outcome)"}
-PASS TC-SEC-003 traversal rejected + logged {"outcome": "aborted", "detail": "path containment: parent traversal: '../oxr-w2-escape-run1.gd'", "audit_verified": true, "outside_created": false}
+PASS TC-SEC-003 traversal rejected + logged {"outcome": "aborted", "detail": "path containment: parent traversal: '../ml-w2-escape-run1.gd'", "audit_verified": true, "outside_created": false}
 PASS unbypassable approval rejection {"outcome": "finished", "set_property_frames": 0, "readback": "STATUS: IDLE", "audit_verified": true}
 PASS bad Origin rejected {"http_status": 403, "runtime_state": "idle"}
 PASS Godot harness started {"scene": "black", "pid": 25220}
@@ -89,7 +89,7 @@ record. Operator logs in both runs contain:
 ```text
 driver capability rejection before dispatch: action=set_property path=/root/Main/StatusLabel
 injection rejected by engine: tracker rejected: must be one of left_hand/right_hand, got 'bogus'
-fsguard rejected path: reason=parent traversal attempted='../oxr-w2-escape-run<N>.gd' ...
+fsguard rejected path: reason=parent traversal attempted='../ml-w2-escape-run<N>.gd' ...
 approval decision: REJECTED action=set_property title='Change a property in your scene'
 ```
 

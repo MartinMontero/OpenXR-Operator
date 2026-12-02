@@ -3,7 +3,7 @@
 ## Product intent
 
 Magic Lantern now has six destinations rather than one undifferentiated form. The former
-OpenXR Operator identity is retained only where it explains technical compatibility or the
+Magic Lantern identity is retained only where it explains technical compatibility or the
 historical Meta reference boundary.
 
 - **Overview** leads with “Give wings to new worlds,” the community invitation, three

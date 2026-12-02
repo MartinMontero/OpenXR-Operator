@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Wave | W2 |
-| Owner | oxr-w-qa |
-| Writes | `demo_project/` (assigned to QA by human direction 2026-10-29 — supersedes the P-1 role-text line giving `demo_project/` to oxr-w-addon; reconcile the prompt text at next prompt edit), plus `flows/`, `runs/` as needed |
+| Owner | ml-w-qa |
+| Writes | `demo_project/` (assigned to QA by human direction 2026-10-29 — supersedes the P-1 role-text line giving `demo_project/` to ml-w-addon; reconcile the prompt text at next prompt edit), plus `flows/`, `runs/` as needed |
 | Depends on | — (first W2 card chronologically; unblocks all addon/operator integration tests) |
 | Findings | W0-06, S-05 (mapping part), S-12 (register entry), W0-07 (gdUnit4 version per kit) |
 
@@ -45,7 +45,7 @@ Demo project loads headless in CI-equivalent local execution, W0-06 evidence
 pasted, register/CI escalations filed, commit(s) reference
 `W2-01-qa-demo-project` and finding ids, card moved to `swarm/done/`.
 
-## Executed evidence (oxr-w-qa, 2026-10-29) — DONE
+## Executed evidence (ml-w-qa, 2026-10-29) — DONE
 
 Environment: Windows 11, Godot 4.7.1.stable.official.a13da4feb, gdUnit4
 v6.2.2 @ 0127a55f4543dfc24746f6e5c7ba6f94105d51f2 (MIT, zip SHA-256
@@ -53,7 +53,7 @@ v6.2.2 @ 0127a55f4543dfc24746f6e5c7ba6f94105d51f2 (MIT, zip SHA-256
 
 - Landed: demo_project/ (project.godot, scenes/main.tscn, scenes/black.tscn,
   addon/tests/demo_harness_test.gd, INSTALL.md, VENDORED.md);
-  addons/openxr_operator installed per mapping; addons/gdUnit4 vendored.
+  addons/magic_lantern installed per mapping; addons/gdUnit4 vendored.
   Scenes provide: StatusLabel text "STATUS: IDLE" (assert_visible,
   get_property), stable names World/XROrigin/Controller{Left,Right}
   (scene_tree), settable Label.text (set_property), black ColorRect fixture

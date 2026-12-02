@@ -5,10 +5,10 @@
       "request": "Let a non-developer start the demo and approval UI with one command.",
       "summary": "Added Windows and POSIX launchers with dependency checks, frozen setup, local state, process reuse, and tokenized browser URLs.",
       "items": [
-        { "ref": "tools/start-openxr-operator.ps1", "change": "new", "note": "Starts and reuses the local demo, model server, and approval UI on Windows." },
-        { "ref": "tools/start-openxr-operator.sh", "change": "new", "note": "Provides the equivalent POSIX entry point; its full runtime path remains untested." },
-        { "ref": "operator/src/openxr_operator/ui/runtime.py", "change": "changed", "note": "Reconnects before a task so an idle engine connection does not block a requested change." },
-        { "ref": "operator/src/openxr_operator/agent.py", "change": "changed", "note": "Reconnects only after approval and before execution, preserving the human gate and idle timeout." }
+        { "ref": "tools/start-magic-lantern.ps1", "change": "new", "note": "Starts and reuses the local demo, model server, and approval UI on Windows." },
+        { "ref": "tools/start-magic-lantern.sh", "change": "new", "note": "Provides the equivalent POSIX entry point; its full runtime path remains untested." },
+        { "ref": "operator/src/magic_lantern/ui/runtime.py", "change": "changed", "note": "Reconnects before a task so an idle engine connection does not block a requested change." },
+        { "ref": "operator/src/magic_lantern/agent.py", "change": "changed", "note": "Reconnects only after approval and before execution, preserving the human gate and idle timeout." }
       ]
     },
     {
@@ -19,7 +19,7 @@
         { "ref": "tools/check_coverage.py", "change": "new", "note": "Fails the release when total or required per-file coverage falls below its threshold." },
         { "ref": "operator/tests/test_coverage_model_schema.py", "change": "new", "note": "Exercises model and schema behavior to complete required security-module coverage." },
         { "ref": "operator/tests/test_ui_accessibility.py", "change": "new", "note": "Checks keyboard semantics, labels, focus styling, and color contrast." },
-        { "ref": "operator/src/openxr_operator/ui/static/status.js", "change": "new", "note": "Moves polling under the existing CSP and prevents repeated reloads from stealing keyboard focus." }
+        { "ref": "operator/src/magic_lantern/ui/static/status.js", "change": "new", "note": "Moves polling under the existing CSP and prevents repeated reloads from stealing keyboard focus." }
       ]
     },
     {

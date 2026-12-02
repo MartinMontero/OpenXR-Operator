@@ -4,7 +4,7 @@
 |---|---|
 | Submitted | 2026-10-29 |
 | Source | External audit 2026-08-11 (`swarm/requests/external-audit-2026-08-11.md`), finding P3-10; card `swarm/tasks/W2-01-orchestrator-adapters.md` |
-| Frozen artifact touched | `operator/src/openxr_operator/model.py` — `parse_model_response()` |
+| Frozen artifact touched | `operator/src/magic_lantern/model.py` — `parse_model_response()` |
 | Signature change | **None.** Same parameters, same return type. Failure behaviour changes: two previously-uncaught exception classes become named `ModelError`s. |
 | Ruling requested from | orchestrator (same pattern as D-17) |
 

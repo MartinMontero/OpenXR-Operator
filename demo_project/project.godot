@@ -10,18 +10,18 @@ config_version=5
 
 [application]
 
-config/name="OpenXR Operator Demo Project"
-config/description="Minimal executable harness for OpenXR Operator integration tests (W2-01-qa-demo-project). Deterministic scene content with stable node names."
+config/name="Magic Lantern Demo Project"
+config/description="Minimal executable harness for Magic Lantern integration tests (W2-01-qa-demo-project). Deterministic scene content with stable node names."
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7")
 
 [autoload]
 
-OpenXROperatorServer="*uid://cc3f5xcjv2klw"
+MagicLanternServer="*uid://cc3f5xcjv2klw"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/openxr_operator/plugin.cfg", "res://addons/oxr_debug_probe/plugin.cfg")
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/magic_lantern/plugin.cfg", "res://addons/magic_lantern_debug_probe/plugin.cfg")
 
 [rendering]
 

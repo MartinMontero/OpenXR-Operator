@@ -7,12 +7,12 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from openxr_operator.agent import AgentLoop
-from openxr_operator.approval import ApprovalGate
-from openxr_operator.artifacts import ArtifactWriter
-from openxr_operator.auditlog import AuditLog
-from openxr_operator.godot_driver import DriverError
-from openxr_operator.schema import ActionRejected
+from magic_lantern.agent import AgentLoop
+from magic_lantern.approval import ApprovalGate
+from magic_lantern.artifacts import ArtifactWriter
+from magic_lantern.auditlog import AuditLog
+from magic_lantern.godot_driver import DriverError
+from magic_lantern.schema import ActionRejected
 from tests.test_agent import FINISH, FakeBackend, _audit_records
 from tests.test_godot_driver import FakeEngine, _capture_reply, _driver
 

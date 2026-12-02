@@ -10,7 +10,7 @@ node_modules/
 runs/
 /dist/
 /cloud/dist/
-/.openxr-operator/
+/.magic-lantern/
 .coverage
 .coverage.*
 coverage.json
@@ -19,3 +19,5 @@ htmlcov/
 *.import
 .tools/
 /launcher/build/
+/demo_project/reports/
+/demo_project/reports-render/

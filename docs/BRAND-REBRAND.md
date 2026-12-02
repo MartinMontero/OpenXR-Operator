@@ -44,7 +44,7 @@ The Field Guide has three distinct, locally hosted **2400 x 1350 WebP** scenes, 
 
 The reproducible Godot 4.7.1 source is in `tools/learning_scenes/`: procedural PBR geometry, embedded interfaces, and evidence overlays. It uses no stock photography, downloaded models, external textures, or generated anatomy. The obsolete close-up photograph and its photo-only generator are removed. See `tools/learning_scenes/README.md` for the three render commands.
 
-Edit the shared templates and assets under `operator/src/openxr_operator/ui/`, then run
+Edit the shared templates and assets under `operator/src/magic_lantern/ui/`, then run
 `uv run --project operator python tools/build_public_site.py`. The script renders the public
 template and copies the current CSS and brand files into `cloud/public/`. Its `--check` mode
 fails when that generated export is stale; a separate Cloudflare deployment is still needed
@@ -57,7 +57,7 @@ to change the hosted site.
   limits, and Field Guide callout. Its brand hero, interactive example approval, three-beat
   invitation, three plain-English pillars, and short story introduction lead into About Us.
 - **About Us:** develops the full Magic Lantern story across six readable chapters: the historic
-  lantern and communal gatherings, the wish behind the project, its creative and privacy
+  lantern, the tavern in Oaxaca, and communal gatherings, the wish behind the project, its creative and privacy
   principles, the four parts of the experience, the value and limits of creative records, and
   an honest account of the current beta. Includes chapter deep links and a community invitation.
 - **Local Stage Studio:** retains the native task form and examples, running states,
@@ -78,16 +78,15 @@ to change the hosted site.
   retaining the Godot/Blender/Unreal tabs, verified launcher commands, quickstart, public
   deployment boundary, and roadmap details.
 
-No backend endpoint, token field, approval decision field, driver contract, planner
-formula, or local-storage compatibility key was removed.
+No backend task, approval, driver, or planner behavior was removed. Product identifiers,
+storage keys, and local access-header names now use Magic Lantern consistently.
 
-## Compatibility and honest boundaries
+## Complete Magic Lantern naming
 
-The repository URL, package/import names, `openxr-operator` command, launcher filenames,
-`.openxr-operator` state directory, and Godot demo user-data/token path intentionally remain
-unchanged. The Godot plugin's visible name and launcher/CLI banners use Magic Lantern.
-Changing persisted paths or deployment names would break existing installations without
-improving the brand experience.
+The repository, Python package and imports, `magic-lantern` commands, launcher filenames,
+`.magic-lantern` state directory, Godot add-on, token paths, debug helpers, and public
+deployment all use Magic Lantern naming. The public story does not ask visitors to understand
+or keep track of technical naming changes.
 
 The brand blueprint's Making-Of language is mapped to the captures and time-stamped,
 tamper-evident run history that exist today. The UI explicitly says that automatic video

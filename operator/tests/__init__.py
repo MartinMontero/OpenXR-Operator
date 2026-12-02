@@ -1,1 +1,1 @@
-"""OpenXR Operator test package."""
+"""Magic Lantern test package."""

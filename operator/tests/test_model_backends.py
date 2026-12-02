@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from openxr_operator.backends import ModelUnreachable, resolve
-from openxr_operator.model import (
+from magic_lantern.backends import ModelUnreachable, resolve
+from magic_lantern.model import (
     BackendRejected,
     assert_host_allowed,
     assert_model_allowed,

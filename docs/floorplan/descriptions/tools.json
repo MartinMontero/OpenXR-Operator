@@ -20,11 +20,11 @@
       "name": "Secret scanner checksum guide",
       "description": "Explains how to create the Gitleaks checksum file required for the secret scan to verify its download and run."
     },
-    "tools/start-openxr-operator.ps1": {
+    "tools/start-magic-lantern.ps1": {
       "name": "Windows launcher",
       "description": "Checks Godot 4.7.1, sets up locked dependencies in the project, starts or reuses Ollama and the demo, and opens the private control panel."
     },
-    "tools/start-openxr-operator.sh": {
+    "tools/start-magic-lantern.sh": {
       "name": "Linux and macOS launcher",
       "description": "Checks Godot 4.7.1, sets up locked dependencies in the project, starts or reuses Ollama and the demo, and opens the private control panel."
     },

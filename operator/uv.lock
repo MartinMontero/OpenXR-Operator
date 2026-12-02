@@ -1085,7 +1085,7 @@ wheels = [
 ]
 
 [[package]]
-name = "openxr-operator"
+name = "magic-lantern"
 version = "1.0.0"
 source = { editable = "." }
 dependencies = [

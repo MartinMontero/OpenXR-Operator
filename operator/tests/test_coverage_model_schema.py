@@ -7,14 +7,15 @@ from typing import Any
 
 import pytest
 
-from openxr_operator.model import ModelError, parse_model_response
-from openxr_operator.schema import (
+from magic_lantern.model import ModelError, parse_model_response
+from magic_lantern.schema import (
     ALL_ACTIONS,
     MUTATING_ACTIONS,
     READ_ONLY_ACTIONS,
     ActionRejected,
     is_mutating,
     validate_action,
+    validate_custom_arguments,
 )
 
 
@@ -185,3 +186,21 @@ def test_mutation_classification_covers_the_complete_action_vocabulary() -> None
     for action in ALL_ACTIONS:
         assert is_mutating(action) is (action in MUTATING_ACTIONS)
     assert is_mutating("not_an_action") is False
+
+
+@pytest.mark.parametrize("parameters", [None, [], {}, {"type": "array"}])
+def test_custom_tool_requires_an_object_json_schema(parameters: Any) -> None:
+    with pytest.raises(ActionRejected, match="must be an object JSON Schema"):
+        validate_custom_arguments({"parameters": parameters}, {})
+
+
+def test_custom_tool_rejects_an_invalid_json_schema() -> None:
+    tool = {
+        "parameters": {
+            "type": "object",
+            "properties": {"value": {"type": "not-a-real-type"}},
+        }
+    }
+
+    with pytest.raises(ActionRejected, match="invalid JSON Schema"):
+        validate_custom_arguments(tool, {})

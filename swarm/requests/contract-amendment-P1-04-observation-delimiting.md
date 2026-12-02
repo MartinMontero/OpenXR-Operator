@@ -4,7 +4,7 @@
 |---|---|
 | Submitted | 2026-10-28 |
 | Source | External audit 2026-08-11 (`swarm/requests/external-audit-2026-08-11.md`), finding P1-04 (LLM01) |
-| Frozen artifact touched | `operator/src/openxr_operator/model.py` — `render_user_text()` |
+| Frozen artifact touched | `operator/src/magic_lantern/model.py` — `render_user_text()` |
 | Signature change | **None.** Same parameters, same return type. Behavior of the rendered string changes. |
 | Ruling requested from | orchestrator (per coordination rules: contract changes via swarm/requests/, ruled on by the orchestrator, recorded in swarm/decisions/) |
 

@@ -22,9 +22,9 @@ dependencies, and the operating system updated.
 ### Tokens and local data
 
 - The Godot addon generates a 64-hex-character engine token and stores it at
-  `user://openxr_operator.token`. The operator reads that trusted local file. The token
+  `user://magic_lantern.token`. The operator reads that trusted local file. The token
   is plaintext at rest; on Windows its protection comes from the user-profile ACL.
-- The UI requires a separate token on every request. `OPENXROP_UI_TOKEN` can provide a
+- The UI requires a separate token on every request. `MAGIC_LANTERN_UI_TOKEN` can provide a
   stable operator-chosen value; otherwise the UI generates a random value. The tokenized
   URL is sensitive because anyone who can use it from the same machine can act as that
   UI user, including approving a pending card.
@@ -63,7 +63,7 @@ system-wide implicitly.
 
 Use GitHub's private vulnerability reporting form:
 
-<https://github.com/MartinMontero/OpenXR-Operator/security/advisories/new>
+<https://github.com/MartinMontero/Magic-Lantern/security/advisories/new>
 
 Do not open a public issue for an exploitable vulnerability, a live token, or private
 project data. Include the affected release or commit, the trust boundary and impact, a

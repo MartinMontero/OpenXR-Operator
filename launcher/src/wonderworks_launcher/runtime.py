@@ -103,8 +103,8 @@ class WonderworksRuntime:
             / "godot-appdata"
             / "Godot"
             / "app_userdata"
-            / "OpenXR Operator Demo Project"
-            / "openxr_operator.token"
+            / "Magic Lantern Demo Project"
+            / "magic_lantern.token"
         )
 
     def _valid_engine_token(self, candidate: Path) -> bool:
@@ -116,7 +116,7 @@ class WonderworksRuntime:
         uv = self.layout.tool(self.config, "uv")
         code = (
             "from pathlib import Path;import sys;"
-            "from openxr_operator.godot_driver import GodotDriver,read_token;"
+            "from magic_lantern.godot_driver import GodotDriver,read_token;"
             "d=GodotDriver();d.connect(token=read_token(Path(sys.argv[1])));d.close()"
         )
         process = spawn(
@@ -150,8 +150,8 @@ class WonderworksRuntime:
                     Path(os.environ["APPDATA"])
                     / "Godot"
                     / "app_userdata"
-                    / "OpenXR Operator Demo Project"
-                    / "openxr_operator.token"
+                    / "Magic Lantern Demo Project"
+                    / "magic_lantern.token"
                 )
             for candidate in candidates:
                 if self._valid_engine_token(candidate):
@@ -174,7 +174,7 @@ class WonderworksRuntime:
                 "Dummy",
                 "--log-file",
                 str(self.layout.logs / "godot-engine.log"),
-                "--oxr-harness",
+                "--magic-lantern-harness",
             ],
             cwd=self.layout.app,
             env=env,
@@ -199,7 +199,7 @@ class WonderworksRuntime:
         self.report("stage", "Opening your private Stage Studio…", None)
         uv = self.layout.tool(self.config, "uv")
         env = self._uv_env()
-        env["OPENXROP_UI_TOKEN"] = token
+        env["MAGIC_LANTERN_UI_TOKEN"] = token
         process = spawn(
             [
                 str(uv),
@@ -207,7 +207,7 @@ class WonderworksRuntime:
                 "--frozen",
                 "--project",
                 "operator",
-                "openxr-operator",
+                "magic-lantern",
                 "ui",
                 "--project",
                 "demo_project",

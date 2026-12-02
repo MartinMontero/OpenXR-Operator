@@ -6,11 +6,11 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const store = {
   get(key, fallback = null) {
-    try { const value = localStorage.getItem(`oxr.${key}`); return value === null ? fallback : JSON.parse(value); }
+    try { const value = localStorage.getItem(`magic-lantern.${key}`); return value === null ? fallback : JSON.parse(value); }
     catch (_error) { return fallback; }
   },
-  set(key, value) { try { localStorage.setItem(`oxr.${key}`, JSON.stringify(value)); } catch (_error) {} },
-  remove(key) { try { localStorage.removeItem(`oxr.${key}`); } catch (_error) {} },
+  set(key, value) { try { localStorage.setItem(`magic-lantern.${key}`, JSON.stringify(value)); } catch (_error) {} },
+  remove(key) { try { localStorage.removeItem(`magic-lantern.${key}`); } catch (_error) {} },
 };
 
 let toastTimer;
@@ -279,7 +279,7 @@ planner.format.addEventListener("change", () => { const button = $(`[data-format
 planner.access.addEventListener("change", () => updatePlanner()); updatePlanner(false);
 $("[data-copy-plan]")?.addEventListener("click", () => {
   const plan = updatePlanner(); const format = planner.format.options[planner.format.selectedIndex].text;
-  copyText(`Vancouver XR Operator festival — capacity sketch\n${format}\nParticipants: ${plan.participants}\nPairs / active pods: ${plan.pairs}\nFloating facilitators: ${plan.facilitators}\nDevices including 10% spares: ${plan.devices}\nHeadset-free equivalent: ${plan.access ? "Included" : "Not included"}\n\nJourney: Arrive → Brief → Pair → Make → Test → Share → Reflect.\nEach pair produces a consented recipe: prompt + approved action + capture + human reflection.\n\nPlanning heuristic only: two people per pod, one floating facilitator per four pods (minimum one), 10% spare devices. Add dedicated access/safety, welcome, technical, and gallery roles. Validate venue, safeguarding, accessibility, retention, and emergency procedures. Independent community concept; not a booked event.`, "Production brief copied");
+  copyText(`Vancouver Magic Lantern festival — capacity sketch\n${format}\nParticipants: ${plan.participants}\nPairs / active pods: ${plan.pairs}\nFloating facilitators: ${plan.facilitators}\nDevices including 10% spares: ${plan.devices}\nHeadset-free equivalent: ${plan.access ? "Included" : "Not included"}\n\nJourney: Arrive → Brief → Pair → Make → Test → Share → Reflect.\nEach pair produces a consented recipe: prompt + approved action + capture + human reflection.\n\nPlanning heuristic only: two people per pod, one floating facilitator per four pods (minimum one), 10% spare devices. Add dedicated access/safety, welcome, technical, and gallery roles. Validate venue, safeguarding, accessibility, retention, and emergency procedures. Independent community concept; not a booked event.`, "Production brief copied");
 });
 $("[data-reset-plan]")?.addEventListener("click", () => {
   store.remove("festivalPlan"); planner.participants.value = 24; planner.format.value = "90"; planner.access.checked = true;

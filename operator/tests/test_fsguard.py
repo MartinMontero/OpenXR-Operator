@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from openxr_operator.fsguard import (
+from magic_lantern.fsguard import (
     ALLOWED_SUFFIXES,
     MAX_BYTES,
     PathRejected,
@@ -23,7 +23,7 @@ from openxr_operator.fsguard import (
     safe_write,
 )
 
-GUARD_LOGGER = "openxr_operator.fsguard"
+GUARD_LOGGER = "magic_lantern.fsguard"
 
 
 def _project(tmp_path: Path) -> Path:

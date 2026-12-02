@@ -1,22 +1,22 @@
 {
   "files": {
-    "operator/src/openxr_operator/agent.py": {
+    "operator/src/magic_lantern/agent.py": {
       "name": "Approved action loop",
       "description": "Observes the Godot app, validates model replies, and runs changes only after human approval and any required engine reconnect."
     },
-    "operator/src/openxr_operator/approval.py": {
+    "operator/src/magic_lantern/approval.py": {
       "name": "Human approval gate",
       "description": "Turns proposed changes into plain-language review cards and records a person's approval or rejection before anything runs."
     },
-    "operator/src/openxr_operator/auditlog.py": {
+    "operator/src/magic_lantern/auditlog.py": {
       "name": "Tamper-evident audit trail",
       "description": "Links action and approval records with fingerprints, hides passwords and access keys, and detects edits and reordering in the log."
     },
-    "operator/src/openxr_operator/fsguard.py": {
+    "operator/src/magic_lantern/fsguard.py": {
       "name": "Project file guard",
       "description": "Keeps proposed file writes inside the project, blocks unsafe paths and unsupported file types, and enforces a size limit."
     },
-    "operator/src/openxr_operator/schema.py": {
+    "operator/src/magic_lantern/schema.py": {
       "name": "Action safety rules",
       "description": "Defines the allowed actions, checks each model reply's shape and required fields, and blocks changes the flow did not permit."
     }

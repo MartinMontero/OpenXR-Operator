@@ -13,9 +13,9 @@ These original Godot 4.7.1 scenes generate the three **2400 × 1350 WebP** image
 Run with a real rendering display, not `--headless`, whose dummy renderer cannot return captured frames. From the repository root, using the pinned Godot executable on PATH:
 
 ```bat
-godot --path tools\learning_scenes --script res://render_scenes.gd --quit-after 20 -- --kind menu --output "%CD%\operator\src\openxr_operator\ui\static\brand\scenario-menu.webp"
-godot --path tools\learning_scenes --script res://render_scenes.gd --quit-after 20 -- --kind place --output "%CD%\operator\src\openxr_operator\ui\static\brand\scenario-place.webp"
-godot --path tools\learning_scenes --script res://render_scenes.gd --quit-after 20 -- --kind room --output "%CD%\operator\src\openxr_operator\ui\static\brand\scenario-room.webp"
+godot --path tools\learning_scenes --script res://render_scenes.gd --quit-after 20 -- --kind menu --output "%CD%\operator\src\magic_lantern\ui\static\brand\scenario-menu.webp"
+godot --path tools\learning_scenes --script res://render_scenes.gd --quit-after 20 -- --kind place --output "%CD%\operator\src\magic_lantern\ui\static\brand\scenario-place.webp"
+godot --path tools\learning_scenes --script res://render_scenes.gd --quit-after 20 -- --kind room --output "%CD%\operator\src\magic_lantern\ui\static\brand\scenario-room.webp"
 ```
 
 On macOS or Linux, replace `godot` and the Windows paths with the platform equivalents. Then rebuild and check the public export:

@@ -6,8 +6,8 @@ import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from openxr_operator.artifacts import ArtifactWriter, step_record
-from openxr_operator.driver import Frame, TreeNode
+from magic_lantern.artifacts import ArtifactWriter, step_record
+from magic_lantern.driver import Frame, TreeNode
 
 
 def test_bundle_structure_and_junit(tmp_path: Path) -> None:

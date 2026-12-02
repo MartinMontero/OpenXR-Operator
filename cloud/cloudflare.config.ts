@@ -3,7 +3,7 @@ import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 
 export default defineConfig({
 	worker: {
-		name: "openxr-operator",
+		name: "magic-lantern",
 		compatibilityDate: "2026-11-30",
 		entrypoint,
 		assets: {
@@ -20,7 +20,7 @@ export default defineConfig({
 		env: {
 			ASSETS: bindings.assets(),
 			REPOSITORY_URL: bindings.text(
-				"https://github.com/MartinMontero/OpenXR-Operator",
+				"https://github.com/MartinMontero/Magic-Lantern",
 			),
 		},
 	},

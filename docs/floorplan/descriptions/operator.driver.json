@@ -1,14 +1,14 @@
 {
   "files": {
-    "operator/src/openxr_operator/driver.py": {
+    "operator/src/magic_lantern/driver.py": {
       "name": "Engine connection contract",
       "description": "Defines how the agent and test runner launch an engine, inspect scenes, capture frames, and control XR input."
     },
-    "operator/src/openxr_operator/godot_driver.py": {
+    "operator/src/magic_lantern/godot_driver.py": {
       "name": "Godot engine connection",
       "description": "Authenticates a local-only Godot link before any command, verifies captures and replies, and blocks changes without permission."
     },
-    "operator/src/openxr_operator/settle.py": {
+    "operator/src/magic_lantern/settle.py": {
       "name": "Scene stability checks",
       "description": "Compares small grayscale screenshots until the scene stops changing, reporting whether it settled or timed out within the chosen limit."
     }

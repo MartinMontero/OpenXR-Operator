@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Title | OpenXR Operator — Production Build Kit |
+| Title | Magic Lantern — Production Build Kit |
 | Version | 2.0 |
 | Date | 8 August 2026 |
-| Supersedes | "Self-contained OpenXR Operator Build Kit" v1.0 (undated) |
+| Supersedes | "Self-contained Magic Lantern Build Kit" v1.0 (undated) |
 | Status | Design complete; implementation not started |
 | Target engine | Godot 4.7.x |
 | Licence posture | Split: MIT in-engine addon / AGPL-3.0-or-later out-of-process (see Part 4) |
@@ -430,10 +430,10 @@ injection, scene restart, settle sampling.
 
 **Editor process — `EngineDebugger` capture channel.** This is the supported mechanism and
 it is how Godot's own remote scene tree and profilers work. The running game calls
-`EngineDebugger.send_message("openxr_operator:rescan", [])`; an `EditorDebuggerPlugin` in
+`EngineDebugger.send_message("magic_lantern:rescan", [])`; an `EditorDebuggerPlugin` in
 the editor implements `_has_capture` and `_capture` and performs the editor-side work.
-Message names are namespaced: registering capture `openxr_operator` routes every message
-prefixed `openxr_operator:`. Carries: filesystem rescan, script assignment, anything else
+Message names are namespaced: registering capture `magic_lantern` routes every message
+prefixed `magic_lantern:`. Carries: filesystem rescan, script assignment, anything else
 requiring `EditorInterface`. This is the fix for F-011. (CONFIRMED — `EngineDebugger` and
 `EditorDebuggerPlugin` class references; mechanism established by PR #39440.)
 
@@ -446,7 +446,7 @@ running game" plus the profiler design; payload behaviour NOT VERIFIED.)
 ## 2.6 Repository layout
 
 ```
-openxr-operator/
+magic-lantern/
   LICENSE                      AGPL-3.0-or-later (repository default)
   LICENSES/
     MIT.txt                    for addon/ and layer/
@@ -456,7 +456,7 @@ openxr-operator/
   CHANGELOG.md
 
   addon/                       MIT. Ships into user projects.
-    openxr_operator/
+    magic_lantern/
       plugin.cfg
       plugin.gd                EditorPlugin: autoload + debugger plugin
       debugger_plugin.gd       EditorDebuggerPlugin: editor-side handlers
@@ -471,14 +471,14 @@ openxr-operator/
     src/dispatch.cpp
     src/layer.cpp
     src/capture_vulkan.cpp
-    manifest/XR_APILAYER_OPENXROP_operator.json.in
+    manifest/XR_APILAYER_MAGIC_LANTERN_operator.json.in
     scripts/run-with-layer.sh
     LICENSE                    MIT
 
   operator/                    AGPL-3.0-or-later. Never ships into user projects.
     pyproject.toml
     uv.lock
-    src/openxr_operator/
+    src/magic_lantern/
       __init__.py
       driver.py                Driver protocol (the Maestro boundary)
       godot_driver.py          concrete driver over the loopback socket
@@ -593,7 +593,7 @@ headers are readable.
 1. **Bind loopback only.** `127.0.0.1`, never `0.0.0.0`.
 2. **Token-first authentication.** At startup the addon generates 32 bytes from
    `Crypto.generate_random_bytes()`, writes them hex-encoded to
-   `user://openxr_operator.token` with restrictive permissions, and requires the first
+   `user://magic_lantern.token` with restrictive permissions, and requires the first
    frame on every connection to be `{"cmd":"auth","token":"..."}`. This is the actual
    defence: a cross-origin page can open the socket, but it cannot read the token file, so
    it cannot authenticate. Compare in constant time. One attempt per connection, 2-second
@@ -883,7 +883,7 @@ a wrong endpoint. Adapter implementation is gated on that verification (§7.1).
 ### Selecting a backend
 
 ```toml
-# operator/openxr-operator.toml
+# operator/magic-lantern.toml
 [model]
 backend = "local_ollama"        # any adapter id from the register
 model   = "qwen2.5vl:7b"
@@ -1149,7 +1149,7 @@ Python 3.11+.
 Replaces v1.0 `server.gd`. Fixes F-001, F-006, F-009, F-027.
 
 ```gdscript
-# addon/openxr_operator/server.gd
+# addon/magic_lantern/server.gd
 extends Node
 
 const PROTOCOL_VERSION := 2
@@ -1159,7 +1159,7 @@ const MAX_PEERS := 4
 const MAX_MSGS_PER_SEC := 50
 const AUTH_DEADLINE_MS := 2000
 const IDLE_TIMEOUT_MS := 120000
-const TOKEN_PATH := "user://openxr_operator.token"
+const TOKEN_PATH := "user://magic_lantern.token"
 
 var _server := TCPServer.new()
 var _peers: Array = []               # Array[Dictionary]
@@ -1168,9 +1168,9 @@ var _token := ""
 func _ready() -> void:
     _token = _load_or_create_token()
     if _server.listen(PORT, "127.0.0.1") != OK:
-        push_error("openxr_operator: cannot listen on 127.0.0.1:%d" % PORT)
+        push_error("magic_lantern: cannot listen on 127.0.0.1:%d" % PORT)
         return
-    print("openxr_operator: listening on 127.0.0.1:%d (protocol %d)"
+    print("magic_lantern: listening on 127.0.0.1:%d (protocol %d)"
         % [PORT, PROTOCOL_VERSION])
 
 func _exit_tree() -> void:
@@ -1190,7 +1190,7 @@ func _load_or_create_token() -> String:
     var hex := raw.hex_encode()
     var wf := FileAccess.open(TOKEN_PATH, FileAccess.WRITE)
     if wf == null:
-        push_error("openxr_operator: cannot write token file")
+        push_error("magic_lantern: cannot write token file")
         return hex
     wf.store_string(hex)
     wf.close()
@@ -1341,7 +1341,7 @@ func _dispatch(peer: WebSocketPeer, cmd: String, msg: Dictionary, rid) -> void:
         "editor_rescan":
             # Cannot touch EditorInterface here (F-011). Ask the editor.
             if EngineDebugger.is_active():
-                EngineDebugger.send_message("openxr_operator:rescan", [])
+                EngineDebugger.send_message("magic_lantern:rescan", [])
                 _reply(peer, {"id": rid, "ok": true, "via": "debugger"})
             else:
                 _reply(peer, {"id": rid, "error": "no debugger attached"})
@@ -1386,7 +1386,7 @@ rather than the harness assuming.
 ### 6.2.1 The protocol
 
 ```python
-# operator/src/openxr_operator/model.py
+# operator/src/magic_lantern/model.py
 """ModelBackend protocol and registry. No vendor SDKs anywhere."""
 from __future__ import annotations
 
@@ -1490,7 +1490,7 @@ def assert_model_allowed(model_id: str) -> None:
 ### 6.2.2 Registry and resolution
 
 ```python
-# operator/src/openxr_operator/backends/__init__.py
+# operator/src/magic_lantern/backends/__init__.py
 """Adapter registry. Resolution fails closed."""
 from __future__ import annotations
 
@@ -1560,7 +1560,7 @@ class ModelUnreachable(RuntimeError):
 ### 6.2.3 Local adapter — Ollama
 
 ```python
-# operator/src/openxr_operator/backends/local_ollama.py
+# operator/src/magic_lantern/backends/local_ollama.py
 from __future__ import annotations
 
 import json
@@ -1656,7 +1656,7 @@ Different constraint mechanism, different image encoding. This is why the twelve
 bespoke rather than one generic client.
 
 ```python
-# operator/src/openxr_operator/backends/local_llamacpp.py
+# operator/src/magic_lantern/backends/local_llamacpp.py
 from __future__ import annotations
 
 import json
@@ -1743,7 +1743,7 @@ environment rather than accepting it in config, and it uses the provider's own
 structured-output mechanism.
 
 ```python
-# operator/src/openxr_operator/backends/hosted_google.py  (representative)
+# operator/src/magic_lantern/backends/hosted_google.py  (representative)
 from __future__ import annotations
 
 import os
@@ -1768,10 +1768,10 @@ class GoogleBackend:
 
     def __init__(self, cfg: dict) -> None:
         assert_host_allowed(HOST, cfg.get("egress", {}).get("allow", []))
-        self._key = os.environ.get("OPENXROP_GOOGLE_API_KEY")
+        self._key = os.environ.get("MAGIC_LANTERN_GOOGLE_API_KEY")
         if not self._key:
             raise BackendRejected(
-                "OPENXROP_GOOGLE_API_KEY not set; credentials are read from "
+                "MAGIC_LANTERN_GOOGLE_API_KEY not set; credentials are read from "
                 "the environment, never from the config file")
         self._model = str(cfg.get("model", ""))
         self._client = httpx.Client(timeout=float(cfg.get("timeout_s", 180)))
@@ -1806,7 +1806,7 @@ Fixes F-004. This schema is passed to the model as `format` *and* used to valida
 result. One definition, two uses — they cannot drift.
 
 ```python
-# operator/src/openxr_operator/schema.py
+# operator/src/magic_lantern/schema.py
 """Single source of truth for the action contract."""
 from __future__ import annotations
 
@@ -1895,7 +1895,7 @@ def is_mutating(action: str) -> bool:
 Fixes F-003.
 
 ```python
-# operator/src/openxr_operator/fsguard.py
+# operator/src/magic_lantern/fsguard.py
 """Contain model-supplied paths inside the project root."""
 from __future__ import annotations
 
@@ -1952,7 +1952,7 @@ def safe_write(project_root: str | Path, relative_path: str,
 Implements §5.2. Fixes F-014.
 
 ```python
-# operator/src/openxr_operator/settle.py
+# operator/src/magic_lantern/settle.py
 """Frame-stability settle detection. Replaces every sleep() in the loop."""
 from __future__ import annotations
 
@@ -2028,7 +2028,7 @@ Fixes the synchronisation half of F-010. The XR half is unfixable in-engine; thi
 tier T2.
 
 ```gdscript
-# addon/openxr_operator/capture.gd
+# addon/magic_lantern/capture.gd
 extends Node
 class_name OperatorCapture
 
@@ -2127,17 +2127,17 @@ func _looks_black(img: Image) -> bool:
 Fixes F-011. Two halves: game side (already shown in 6.1 `editor_rescan`) and editor side.
 
 ```gdscript
-# addon/openxr_operator/debugger_plugin.gd
+# addon/magic_lantern/debugger_plugin.gd
 @tool
 extends EditorDebuggerPlugin
 
-const CAPTURE := "openxr_operator"
+const CAPTURE := "magic_lantern"
 
 func _has_capture(capture: String) -> bool:
     return capture == CAPTURE
 
 func _capture(message: String, data: Array, session_id: int) -> bool:
-    # message arrives as "openxr_operator:rescan"
+    # message arrives as "magic_lantern:rescan"
     match message:
         CAPTURE + ":rescan":
             EditorInterface.get_resource_filesystem().scan()
@@ -2155,17 +2155,17 @@ func _assign(node_path: String, script_path: String) -> void:
     var res := ResourceLoader.load(script_path, "Script",
         ResourceLoader.CACHE_MODE_REPLACE)
     if res == null:
-        push_error("openxr_operator: cannot load %s" % script_path)
+        push_error("magic_lantern: cannot load %s" % script_path)
         return
     # Editor-side assignment happens against the edited scene, not the
     # running game; the running game reloads the scene afterwards.
     var root := EditorInterface.get_edited_scene_root()
     if root == null:
-        push_error("openxr_operator: no edited scene")
+        push_error("magic_lantern: no edited scene")
         return
     var node := root.get_node_or_null(NodePath(node_path))
     if node == null:
-        push_error("openxr_operator: node not found in edited scene: %s"
+        push_error("magic_lantern: node not found in edited scene: %s"
             % node_path)
         return
     node.set_script(res)
@@ -2173,18 +2173,18 @@ func _assign(node_path: String, script_path: String) -> void:
 ```
 
 ```gdscript
-# addon/openxr_operator/plugin.gd
+# addon/magic_lantern/plugin.gd
 @tool
 extends EditorPlugin
 
-const AUTOLOAD := "OpenXROperatorServer"
-const SERVER := "res://addons/openxr_operator/server.gd"
+const AUTOLOAD := "MagicLanternServer"
+const SERVER := "res://addons/magic_lantern/server.gd"
 
 var _dbg: EditorDebuggerPlugin
 
 func _enter_tree() -> void:
     add_autoload_singleton(AUTOLOAD, SERVER)
-    _dbg = preload("res://addons/openxr_operator/debugger_plugin.gd").new()
+    _dbg = preload("res://addons/magic_lantern/debugger_plugin.gd").new()
     add_debugger_plugin(_dbg)
 
 func _exit_tree() -> void:
@@ -2201,7 +2201,7 @@ swapchain copy is the part you must write; its shape is indicated and the workin
 references are named in §2.3.
 
 ```cpp
-// layer/src/layer.cpp  --  XR_APILAYER_OPENXROP_operator
+// layer/src/layer.cpp  --  XR_APILAYER_MAGIC_LANTERN_operator
 #include <openxr/openxr.h>
 #include <openxr/loader_interfaces.h>
 #include <cstring>
@@ -2334,11 +2334,11 @@ Manifest. Note the path: `explicit.d`, never `implicit.d` (§2.3 hard constraint
 {
   "file_format_version": "1.0.0",
   "api_layer": {
-    "name": "XR_APILAYER_OPENXROP_operator",
-    "library_path": "./libXR_APILAYER_OPENXROP_operator.so",
+    "name": "XR_APILAYER_MAGIC_LANTERN_operator",
+    "library_path": "./libXR_APILAYER_MAGIC_LANTERN_operator.so",
     "api_version": "1.0",
     "implementation_version": "1",
-    "description": "OpenXR Operator test instrumentation (explicit layer)"
+    "description": "Magic Lantern test instrumentation (explicit layer)"
   }
 }
 ```
@@ -2356,16 +2356,16 @@ GODOT_BIN="${GODOT_BIN:-godot}"
 PROJECT="${1:?usage: run-with-layer.sh <project-path> [godot args...]}"
 shift || true
 
-if [[ ! -f "$LAYER_DIR/XR_APILAYER_OPENXROP_operator.json" ]]; then
+if [[ ! -f "$LAYER_DIR/XR_APILAYER_MAGIC_LANTERN_operator.json" ]]; then
   echo "layer manifest not found in $LAYER_DIR" >&2
   exit 1
 fi
 
 export XR_API_LAYER_PATH="$LAYER_DIR"
-export XR_ENABLE_API_LAYERS="XR_APILAYER_OPENXROP_operator"
+export XR_ENABLE_API_LAYERS="XR_APILAYER_MAGIC_LANTERN_operator"
 export XR_LOADER_DEBUG="${XR_LOADER_DEBUG:-error}"
-export OPENXROP_CAPTURE_DIR="${OPENXROP_CAPTURE_DIR:-$PWD/runs/frames}"
-mkdir -p "$OPENXROP_CAPTURE_DIR"
+export MAGIC_LANTERN_CAPTURE_DIR="${MAGIC_LANTERN_CAPTURE_DIR:-$PWD/runs/frames}"
+mkdir -p "$MAGIC_LANTERN_CAPTURE_DIR"
 
 exec "$GODOT_BIN" --path "$PROJECT" "$@"
 ```
@@ -2373,11 +2373,11 @@ exec "$GODOT_BIN" --path "$PROJECT" "$@"
 ```cmake
 # layer/CMakeLists.txt
 cmake_minimum_required(VERSION 3.20)
-project(openxrop_layer LANGUAGES CXX)
+project(magic_lantern_layer LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(LAYER_NAME "XR_APILAYER_OPENXROP_operator")
+set(LAYER_NAME "XR_APILAYER_MAGIC_LANTERN_operator")
 
 find_package(Vulkan REQUIRED)
 
@@ -2502,7 +2502,7 @@ jobs:
           # The denylist constant in model.py is the one legitimate mention.
           if grep -rn --include='*.py' --include='*.gd' --include='*.toml' \
                -e "openai\.com" -e "oai\.azure\.com" -e "api\.x\.ai" \
-               operator/ addon/ | grep -v "src/openxr_operator/model.py"; then
+               operator/ addon/ | grep -v "src/magic_lantern/model.py"; then
             echo "::error::reference to a forbidden vendor host"
             exit 1
           fi
@@ -2514,7 +2514,7 @@ jobs:
       - name: No-fallback gate
         run: |
           if grep -rniE "fallback|try_next_backend|switch_backend" \
-               operator/src/openxr_operator/backends/ ; then
+               operator/src/magic_lantern/backends/ ; then
             echo "::error::automatic backend fallback is forbidden (4.4)"
             exit 1
           fi
@@ -2582,7 +2582,7 @@ jobs:
       - name: Run demo flow headless (T3 capture, no model)
         run: |
           xvfb-run -a uv run --project operator \
-            openxr-operator run flows/smoke.yaml \
+            magic-lantern run flows/smoke.yaml \
             --capture-tier t3 --no-model --junit reports/flows.xml
       - uses: actions/upload-artifact@v4
         if: always()
@@ -2634,8 +2634,8 @@ Every document in this kit that describes code carries:
 ```yaml
 ---
 sources:
-  - addon/openxr_operator/server.gd
-  - operator/src/openxr_operator/godot_driver.py
+  - addon/magic_lantern/server.gd
+  - operator/src/magic_lantern/godot_driver.py
 verified: a1b2c3d
 ---
 ```
@@ -2770,9 +2770,9 @@ Paste as the first message in a project whose knowledge base contains the artifa
 audit.
 
 ```text
-# Adversarial QA and Production-Readiness Audit — OpenXR Operator
+# Adversarial QA and Production-Readiness Audit — Magic Lantern
 
-PROJECT: OpenXR Operator — local, privacy-first AI agent for Godot XR development
+PROJECT: Magic Lantern — local, privacy-first AI agent for Godot XR development
 INTENT: An agent observes a running Godot XR app, reads its scene tree, and acts on it
         via a declarative flow runner, using a locally-hosted vision-language model
 DEPLOY TARGET: Developer workstation. Godot addon (MIT) + Python CLI/UI (AGPL-3.0+)
@@ -2899,7 +2899,7 @@ Paste into Claude Code at the repository root.
 ```text
 # Mission
 
-Build the OpenXR Operator to a production-ready, shippable state, following the build kit
+Build the Magic Lantern to a production-ready, shippable state, following the build kit
 in docs/BUILD_KIT.pdf and its source markdown in docs/kit/. The architecture, tier model,
 security design, and licence split in that kit are canonical — refine execution, do not
 redesign. Where intent is ambiguous, follow the dominant pattern already in the kit and

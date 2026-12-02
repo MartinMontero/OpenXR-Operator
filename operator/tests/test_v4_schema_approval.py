@@ -4,8 +4,8 @@ from typing import Any
 
 import pytest
 
-from openxr_operator.approval import describe_action
-from openxr_operator.schema import (
+from magic_lantern.approval import describe_action
+from magic_lantern.schema import (
     ACTION_SCHEMAS,
     ActionRejected,
     CapabilitySet,

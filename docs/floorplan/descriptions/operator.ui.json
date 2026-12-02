@@ -1,26 +1,26 @@
 {
   "files": {
-    "operator/src/openxr_operator/ui/__init__.py": {
+    "operator/src/magic_lantern/ui/__init__.py": {
       "name": "Control panel files",
       "description": "Marks these files as the local browser control panel and points to the app that creates and starts it."
     },
-    "operator/src/openxr_operator/ui/app.py": {
+    "operator/src/magic_lantern/ui/app.py": {
       "name": "Local control panel",
       "description": "Runs the local-only control panel, requiring a private token on every request, checking where forms come from, and blocking outside code and page framing."
     },
-    "operator/src/openxr_operator/ui/runtime.py": {
+    "operator/src/magic_lantern/ui/runtime.py": {
       "name": "Tasks and approvals",
       "description": "Runs tasks without blocking the page, tracks their status, and pauses proposed changes until a person decides, with no time limit or automatic approval."
     },
-    "operator/src/openxr_operator/ui/static/status.js": {
+    "operator/src/magic_lantern/ui/static/status.js": {
       "name": "Automatic status updates",
       "description": "Checks status every three seconds, reconnects by retrying after local-server failures, and reloads only for new approvals, completion, or errors, leaving the page and focus alone meanwhile."
     },
-    "operator/src/openxr_operator/ui/static/style.css": {
+    "operator/src/magic_lantern/ui/static/style.css": {
       "name": "Accessible screen styling",
       "description": "Gives the control panel readable contrast, visible keyboard focus, clear approval buttons, and no spinner animation when reduced motion is preferred."
     },
-    "operator/src/openxr_operator/ui/templates/index.html": {
+    "operator/src/magic_lantern/ui/templates/index.html": {
       "name": "Task and approval screen",
       "description": "Builds the task box, live status and error announcements, and labelled Approve/Reject cards, marking the agent’s rationale as unverified."
     }

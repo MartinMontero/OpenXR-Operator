@@ -16,7 +16,7 @@ def test_embedded_kit_contains_runtime_and_not_developer_environments(
         names = set(archive.namelist())
     for required in REQUIRED_KIT_FILES:
         assert required in names
-    assert "demo_project/oxr_harness.gd.uid" in names
+    assert "demo_project/magic_lantern_harness.gd.uid" in names
     assert "LICENSE" in names
     assert not any("/.venv/" in name or "__pycache__" in name for name in names)
     assert len(names) == len(set(names))

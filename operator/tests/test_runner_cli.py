@@ -13,9 +13,9 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from openxr_operator.artifacts import ArtifactWriter
-from openxr_operator.cli import main
-from openxr_operator.runner import FlowRunner
+from magic_lantern.artifacts import ArtifactWriter
+from magic_lantern.cli import main
+from magic_lantern.runner import FlowRunner
 from tests.test_godot_driver import TOKEN, FakeEngine, _capture_reply, _driver
 
 FLOW = """
@@ -64,7 +64,7 @@ def _write_flows(tmp_path: Path, text: str = FLOW) -> Path:
 
 
 def test_full_flow_passes_with_bundle(engine: FakeEngine, tmp_path: Path) -> None:
-    from openxr_operator.flow import load_flow
+    from magic_lantern.flow import load_flow
 
     flow = load_flow(_write_flows(tmp_path))
     driver = _driver(engine, capture_tier="t3")
@@ -87,7 +87,7 @@ def test_full_flow_passes_with_bundle(engine: FakeEngine, tmp_path: Path) -> Non
 def test_failing_step_stops_run_and_is_recorded(
     engine: FakeEngine, tmp_path: Path
 ) -> None:
-    from openxr_operator.flow import load_flow
+    from magic_lantern.flow import load_flow
 
     bad = "project: p\nscene: s\n---\n- assert_visible: { selector: { name: NoSuchNode } }\n- capture: {}\n"
     (tmp_path / "bad.yaml").write_text(bad)

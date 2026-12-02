@@ -8,13 +8,13 @@ All swarm prompts are present. One manual addition remains:
 ## Orchestration order
 
 1. Paste `P-0-orchestrator.md` into the orchestrator session
-   (`/title oxr-orchestrator`) at the repository root. It runs W0/W1 itself and
+   (`/title ml-orchestrator`) at the repository root. It runs W0/W1 itself and
    writes task cards to `swarm/tasks/`.
 2. As the orchestrator opens cards per wave, paste each worker prompt into its
-   own titled session: `P-1-worker-addon.md` (`/title oxr-w-addon`),
-   `P-2-worker-operator.md` (`/title oxr-w-operator`), `P-3-worker-ui.md`
-   (`/title oxr-w-ui`), `P-4-worker-layer.md` (`/title oxr-w-layer`, gated on
-   human decision D-04), `P-5-worker-qa.md` (`/title oxr-w-qa`).
+   own titled session: `P-1-worker-addon.md` (`/title ml-w-addon`),
+   `P-2-worker-operator.md` (`/title ml-w-operator`), `P-3-worker-ui.md`
+   (`/title ml-w-ui`), `P-4-worker-layer.md` (`/title ml-w-layer`, gated on
+   human decision D-04), `P-5-worker-qa.md` (`/title ml-w-qa`).
 3. `audit-prompt-v3.md` and `implementation-prompt-v2.md` are the two loop
    prompts: the audit was already executed (its findings and suspect
    dispositions are baked into the wave plan and the P-prompts);

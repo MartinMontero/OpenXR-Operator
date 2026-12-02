@@ -7,9 +7,9 @@ import httpx
 import pytest
 from PIL import Image
 
-from openxr_operator.backends.local_ollama import OllamaBackend
-from openxr_operator.model import ModelError
-from openxr_operator.observation import downscale_for_inference
+from magic_lantern.backends.local_ollama import OllamaBackend
+from magic_lantern.model import ModelError
+from magic_lantern.observation import downscale_for_inference
 
 
 def test_downscale_preserves_source_and_bounds_longest_side(tmp_path: Path) -> None:

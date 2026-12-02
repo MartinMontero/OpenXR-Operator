@@ -1,6 +1,6 @@
 # Request: dependency-register entry + CI gdUnit4 step + plugin.gd scheduling gap
 
-**From:** oxr-w-qa
+**From:** ml-w-qa
 **Date:** 2026-10-29
 **Card:** W2-01-qa-demo-project (escalation clause: `docs/` and `.github/workflows/` are orchestrator-owned)
 **Findings:** S-12, W0-06 (closed by execution, evidence below), W0-07
@@ -37,7 +37,7 @@ abnormal exit 103) and requires `--ignoreHeadlessMode`. Two more executed findin
 (`_executor.fail_fast(true)` in GdUnitTestCIRunner `_ready`; reproduced with
 a 4-test probe suite: a failing test aborts the rest of the suite), so add
 `-c` ("run the complete test set") or a red step hides later results; and
-the addon self-tests land in `addons/openxr_operator/tests/`
+the addon self-tests land in `addons/magic_lantern/tests/`
 (W2-01-addon-server), a second `-a`.
 
 Requested CI step (all flags executed locally):
@@ -47,7 +47,7 @@ Requested CI step (all flags executed locally):
         run: |
           godot --headless --path demo_project \
             -s addons/gdUnit4/bin/GdUnitCmdTool.gd \
-            -a addon/tests -a addons/openxr_operator/tests \
+            -a addon/tests -a addons/magic_lantern/tests \
             -c -rd reports --ignoreHeadlessMode
 ```
 
@@ -62,7 +62,7 @@ or parse `reports/report_*/results.xml`, rather than trusting `$?` alone.
 
 ## 2b. CI render suite (W2-02-addon-capture) — display + audio requirements
 
-`addon/openxr_operator/tests_render/` exercises real viewport readback
+`addon/magic_lantern/tests_render/` exercises real viewport readback
 (TC-SEC-005). Executed findings from bringing it up on Windows (2026-10-30):
 
 - It CANNOT run headless: the dummy RenderingServer produces no frames.
@@ -80,7 +80,7 @@ Windows host):
 ```yaml
       - name: gdUnit4 render suite (capture)
         run: |
-          xvfb-run -a godot --path demo_project --audio-driver Dummy             -s addons/gdUnit4/bin/GdUnitCmdTool.gd             -a addons/openxr_operator/tests_render -c -rd reports-render
+          xvfb-run -a godot --path demo_project --audio-driver Dummy             -s addons/gdUnit4/bin/GdUnitCmdTool.gd             -a addons/magic_lantern/tests_render -c -rd reports-render
 ```
 
 ## 2c. ci.yml parse step needs project context (root-caused on Linux Godot 4.7.1, 2026-10-30)
@@ -89,7 +89,7 @@ The static job's GDScript parse step runs `--check-only` from the repo root with
 no project context, so `res://addons/...` preloads don't resolve. Root-caused on
 real Linux Godot 4.7.1 by the orchestrator session; the fix below was verified
 there and re-verified on this Windows host (full addon sweep: every `.gd` under
-`addon/openxr_operator/` parses clean via `--path demo_project --check-only`,
+`addon/magic_lantern/` parses clean via `--path demo_project --check-only`,
 after `--import`; log `runs/w2-ci-parse/`). Requested replacement:
 
 ```yaml
@@ -124,13 +124,13 @@ mismatch; send the tag (or the working digest-ID form) on `/api/chat`. Until
 then the digest is verified out-of-band (see VERIFICATION.md loop 2026-10-30
 evening, check 5) — honest but manual.
 
-## 3. Scheduling gap: `addon/openxr_operator/plugin.gd` has no owner
+## 3. Scheduling gap: `addon/magic_lantern/plugin.gd` has no owner
 
 `plugin.cfg` declares `script="plugin.gd"`; `plugin.gd` does not exist on main
 and no W2 addon card (W2-01 server, W2-02 capture, W2-03 inject, W2-04
 debugger matrix) schedules it — `findstr plugin.gd swarm\tasks\W2-0*.md`
 returns nothing. Consequence (executed): enabling the addon per its own
-`plugin.cfg` logs `Failed loading resource: res://addons/openxr_operator/plugin.gd`
+`plugin.cfg` logs `Failed loading resource: res://addons/magic_lantern/plugin.gd`
 on every import (non-fatal, rc=0). Request: schedule `plugin.gd` (kit §2.6
 layout lists it as the EditorPlugin: autoload + debugger-plugin registration)
 on the addon plane, or rule that the plugin is intentionally not enabled until

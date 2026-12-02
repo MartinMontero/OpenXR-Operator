@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from openxr_operator.godot_driver import _tree_from_dict
-from openxr_operator.selectors import (
+from magic_lantern.godot_driver import _tree_from_dict
+from magic_lantern.selectors import (
     SelectorError,
     UnsupportedSelector,
     resolve_selector,
@@ -78,7 +78,7 @@ def test_screen_space_operators_raise_loudly() -> None:
 
 def test_resolution_logged_with_candidate_set(caplog: pytest.LogCaptureFixture) -> None:
     with (
-        caplog.at_level(logging.INFO, logger="openxr_operator.selectors"),
+        caplog.at_level(logging.INFO, logger="magic_lantern.selectors"),
         pytest.raises(SelectorError),
     ):
         resolve_selector(TREE, {"name": "/^Controller/"})

@@ -1533,13 +1533,13 @@
       "version": "2.5.2"
     },
     {
-      "bom-ref": "openxr-operator==1.0.0",
+      "bom-ref": "magic-lantern==1.0.0",
       "description": "Local-first AI agent that observes and drives Godot XR applications",
       "externalReferences": [
         {
           "comment": "PackageSource: Local",
           "type": "distribution",
-          "url": "file:///C:/Users/User/dev/OpenXR-Operator/operator"
+          "url": "file:///C:/Users/User/dev/Magic-Lantern/operator"
         }
       ],
       "licenses": [
@@ -1550,7 +1550,7 @@
           }
         }
       ],
-      "name": "openxr-operator",
+      "name": "magic-lantern",
       "type": "library",
       "version": "1.0.0"
     },
@@ -2861,7 +2861,7 @@
         "pydantic==2.13.4",
         "websockets==17.0.1"
       ],
-      "ref": "openxr-operator==1.0.0"
+      "ref": "magic-lantern==1.0.0"
     },
     {
       "dependsOn": [

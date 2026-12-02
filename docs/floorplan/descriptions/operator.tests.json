@@ -2,7 +2,7 @@
   "files": {
     "operator/tests/__init__.py": {
       "name": "Test package marker",
-      "description": "Marks the directory as the OpenXR Operator test package."
+      "description": "Marks the directory as the Magic Lantern test package."
     },
     "operator/tests/test_adapters.py": {
       "name": "Local model connection tests",

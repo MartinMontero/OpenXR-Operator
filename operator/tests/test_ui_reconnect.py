@@ -4,8 +4,8 @@ import time
 from pathlib import Path
 from typing import cast
 
-from openxr_operator.agent import AgentLoop, AgentReport
-from openxr_operator.ui.runtime import UIRuntime
+from magic_lantern.agent import AgentLoop, AgentReport
+from magic_lantern.ui.runtime import UIRuntime
 
 
 class _Loop:

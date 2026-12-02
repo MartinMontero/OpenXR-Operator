@@ -25,7 +25,7 @@ def main() -> int:
 
     files = {key.replace("\\", "/"): value for key, value in data["files"].items()}
     for filename in REQUIRED_COMPLETE:
-        suffix = f"operator/src/openxr_operator/{filename}"
+        suffix = f"operator/src/magic_lantern/{filename}"
         matches = [key for key in files if key.endswith(suffix)]
         if len(matches) != 1:
             failures.append(f"expected one coverage entry for {suffix}, got {matches}")

@@ -1,4 +1,4 @@
-# SHIP — Magic Lantern (formerly OpenXR Operator) v1.0.0 status (2026-11-29)
+# SHIP — Magic Lantern (formerly Magic Lantern) v1.0.0 status (2026-11-29)
 
 ## Stage Studio Make3D upgrade — 2026-12-01
 
@@ -50,7 +50,7 @@ not a retroactively changed release or a new published tag.
   debug and release executables. Both unattached binaries passed named editor-unavailable
   errors, property readback, and verified non-black T3 capture. A debug export attached
   with `--remote-debug tcp://127.0.0.1:6006` still **FAILS** its editor round trip after
-  the bounded 30 s no-ack timeout. See `addon/openxr_operator/DEBUGGER.md`.
+  the bounded 30 s no-ack timeout. See `addon/magic_lantern/DEBUGGER.md`.
 - **Executed inference benchmark:** cold full-image request 96.339 s (19.200 s load);
   first downscaled request 98.516 s; identical repeated downscaled request 12.203 s.
   All three returned valid property actions. Resize did not reduce Ollama's reported 1,394
@@ -89,12 +89,12 @@ clean.
 ## Phase 0 integration evidence (2026-11-29)
 
 - **CI Format repaired:** commit `d4e2dfe`; CI run
-  [46349832108](https://github.com/MartinMontero/OpenXR-Operator/actions/runs/46349832108)
+  [46349832108](https://github.com/MartinMontero/Magic-Lantern/actions/runs/46349832108)
   confirmed static green. Locked ruff 0.16.2 reproduced and fixed two UI test
   signatures; gdformat 4.5.0 left 9 files unchanged.
 - **Real Godot CI green:** commit `0ab64c8` landed item 2c and both gdUnit4
   suites in one workflow commit. CI run
-  [46350844116](https://github.com/MartinMontero/OpenXR-Operator/actions/runs/46350844116)
+  [46350844116](https://github.com/MartinMontero/Magic-Lantern/actions/runs/46350844116)
   passed static, pytest, project import, all-addon parse, gdUnit4 and Xvfb +
   Dummy-audio render. Local pre-push: 9/9 parses, 32/32 regular and 4/4 render.
 - **Contract roundtrip closed:** commit `fcadeae`; card
@@ -103,7 +103,7 @@ clean.
   capability rejection, verified T3 artifact, bogus tracker, traversal+logging,
   approval/Origin rejection, black-frame error, and all settle outcomes have
   raw evidence under `runs/w2-02-qa-contract-roundtrip/`. Card CI:
-  [46352870889](https://github.com/MartinMontero/OpenXR-Operator/actions/runs/46352870889),
+  [46352870889](https://github.com/MartinMontero/Magic-Lantern/actions/runs/46352870889),
   green.
 - **Pinned real model-in-loop:** the exact strong-pin command ran once with
   Ollama and a headful real demo. `/api/tags` matched the required digest;
@@ -121,7 +121,7 @@ clean.
 Executed from the repository root:
 
 ```bat
-uv run --project operator pytest -q --cov=openxr_operator --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=80
+uv run --project operator pytest -q --cov=magic_lantern --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=80
 uv run --project operator python tools/check_coverage.py coverage.json
 ```
 
@@ -166,7 +166,7 @@ were rerun. The SBOM command was:
 uv run --project operator cyclonedx-py environment -o sbom.cdx.json
 ```
 
-The committed CycloneDX 1.6 SBOM names openxr-operator 1.0.0 and has 73 components.
+The committed CycloneDX 1.6 SBOM names magic-lantern 1.0.0 and has 73 components.
 Final scans (JSON evidence under `runs/phase2/`):
 
 ```bat
@@ -207,8 +207,8 @@ The launcher was exercised with Godot 4.7.1, Ollama 0.40.16, a fixed test UI tok
 this explicit model pin (the test token itself is intentionally not committed):
 
 ```bat
-set OPENXROP_MODEL=qwen2.5vl:7b@sha256:5ced39dfa4bac325dc183dd1e4febaa1c46b3ea28bce48896c8e69c1e79611cc
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\start-openxr-operator.ps1 -GodotPath "C:\Users\User\dev\tools\godot\Godot_v4.7.1-stable_win64.exe" -NoBrowser
+set MAGIC_LANTERN_MODEL=qwen2.5vl:7b@sha256:5ced39dfa4bac325dc183dd1e4febaa1c46b3ea28bce48896c8e69c1e79611cc
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\start-magic-lantern.ps1 -GodotPath "C:\Users\User\dev\tools\godot\Godot_v4.7.1-stable_win64.exe" -NoBrowser
 ```
 
 Output included `Reusing the running Godot demo.` and the tokenized
@@ -235,7 +235,7 @@ limits were not weakened and uncertain commands are never replayed. Final eviden
 **HUMAN TEST: PENDING.** No friend participated. This was an automated simulation of the
 property/code checklist, not a non-developer usability pass and not a fresh-clone test.
 The default launcher model is `qwen2.5vl:7b` (a mutable tag); the digest-enforced form
-was verified only through explicit `OPENXROP_MODEL`. Exact CPU tokens/sec was not
+was verified only through explicit `MAGIC_LANTERN_MODEL`. Exact CPU tokens/sec was not
 remeasured in this phase.
 
 ## Release preparation evidence
@@ -264,7 +264,7 @@ layer and Ollama nodes, plain-language label suggestions, and optional kit group
 ## Remote CI evidence
 
 Commit `c84df5641c9e462a782d31f5cd182de610bf4c5f` passed GitHub CI run
-[46365142464](https://github.com/MartinMontero/OpenXR-Operator/actions/runs/46365142464).
+[46365142464](https://github.com/MartinMontero/Magic-Lantern/actions/runs/46365142464).
 The static job passed format, lint, strict types, vendor/digest/bind/layer gates,
 full-history gitleaks, SBOM generation, and both OSV scans. The test job passed import,
 9-file GDScript parse, both gdUnit4 suites, and Xvfb + Dummy-audio render. Its coverage

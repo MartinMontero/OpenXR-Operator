@@ -12,7 +12,7 @@ from collections.abc import Iterator
 import pytest
 from PIL import Image
 
-from openxr_operator.settle import SettleOutcome, wait_for_settle
+from magic_lantern.settle import SettleOutcome, wait_for_settle
 
 
 def _png(value: int) -> bytes:

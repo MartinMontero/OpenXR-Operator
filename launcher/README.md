@@ -4,7 +4,7 @@ A double-click launcher for people who do not use a terminal, PowerShell, Git, o
 
 ## For creators
 
-1. Download `WonderworksSetup.exe` from the link on the [Wonderworks Starter Kit](https://openxr-operator.these3remain.workers.dev/#kit).
+1. Download `WonderworksSetup.exe` from the link on the [Wonderworks Starter Kit](https://magic-lantern.these3remain.workers.dev/#kit).
 2. Double-click it. Choose an install folder, or keep the suggested one.
 3. Keep **Full setup** selected to install the private AI assistant. Choose **Install Wonderworks**.
 4. When setup finishes, choose **Open Wonderworks**. The Godot demo and a private Stage Studio page in your browser will open.
@@ -30,7 +30,7 @@ There is no repository ZIP to extract and no account to create. The setup execut
 - **No Desktop shortcut:** open `Wonderworks.exe` in the chosen install folder. Shortcut failure does not undo an otherwise successful installation.
 - **Windows warning:** this open-source build is not currently code-signed, so SmartScreen may show an unknown-publisher warning. Download only from the official Magic Lantern release linked above. Release checksums are provided for verification.
 
-Do not share `state/ui-token` or Godot's `openxr_operator.token`; they are private local passwords. Closing the launcher does not close Godot or the local services. Close the Godot window when finished; local services exit when you shut down or restart Windows, or can be ended in Task Manager.
+Do not share `state/ui-token` or Godot's `magic_lantern.token`; they are private local passwords. Closing the launcher does not close Godot or the local services. Close the Godot window when finished; local services exit when you shut down or restart Windows, or can be ended in Task Manager.
 
 ## Build and test (developers)
 

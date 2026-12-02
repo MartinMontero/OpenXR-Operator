@@ -32,21 +32,21 @@
       "name": "Test suite details",
       "description": "Shows one gdUnit4 test suite's cases, outcomes and failure details; part of the demo's vendored test infrastructure."
     },
-    "demo_project/addons/openxr_operator/DEBUGGER.md": {
+    "demo_project/addons/magic_lantern/DEBUGGER.md": {
       "name": "Editor rescan test results",
       "description": "Records which Godot launch modes support editor-triggered project rescans, with evidence, connection limits and untested export modes."
     },
-    "demo_project/addons/openxr_operator/plugin.cfg": {
-      "name": "OpenXR Operator add-in",
+    "demo_project/addons/magic_lantern/plugin.cfg": {
+      "name": "Magic Lantern add-in",
       "description": "Declares the demo's testing add-in for secured local commands, captures, controller input and editor rescans; its startup script is missing."
     },
-    "demo_project/addons/oxr_debug_probe/plugin.cfg": {
+    "demo_project/addons/magic_lantern_debug_probe/plugin.cfg": {
       "name": "Editor debug probe",
       "description": "Declares the demo-only editor probe used to prove that project rescan messages reach the editor and return an acknowledgement."
     },
     "demo_project/INSTALL.md": {
       "name": "Demo installation record",
-      "description": "Documents how the demo and bundled test tools were installed and rerun, and records the missing OpenXR Operator startup script."
+      "description": "Documents how the demo and bundled test tools were installed and rerun, and records the missing Magic Lantern startup script."
     },
     "demo_project/VENDORED.md": {
       "name": "Bundled gdUnit4 record",

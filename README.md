@@ -6,7 +6,7 @@ Magic Lantern is a warm, local-first 3D and VR storytelling studio for Godot. It
 
 **The Wonderworks Starter Kit** is Magic Lantern's free offline companion pack: the Godot bridge, local agent, demo scene, and private vision-model setup. Wonderworks is part of Magic Lantern, not a separate sponsor or parent brand.
 
-Magic Lantern is the new product identity for **OpenXR Operator**. Repository paths, Python imports, CLI commands, and other technical identifiers retain `openxr_operator` / `openxr-operator` for backwards compatibility.
+Magic Lantern is the new product identity for **Magic Lantern**. Repository paths, Python imports, CLI commands, and other technical identifiers retain `magic_lantern` / `magic-lantern` for backwards compatibility.
 
 This is an open-source, vendor-clean alternative to Facebook's XR Operator, built for the Godot engine. No coding required to use it. No cloud service required to run it. No data leaves your machine unless you explicitly configure it to.
 
@@ -71,7 +71,7 @@ headset or usability guarantee. See `docs/UX-REDESIGN.md` for the workspace jour
 
 ## Public Magic Lantern studio
 
-Visit **<https://openxr-operator.these3remain.workers.dev>** (legacy deployment address) for the branded Overview, expanded About Us story, interactive Stage Studio example, current capabilities, Field Guide, Festival Lab, and Wonderworks Starter Kit. The public site is read-only: it does **not** run Godot, host Ollama, or accept project mutations. Stage Studio's public controls orbit, light, and tint a pre-generated Kimi 3D Make guardian GLB hosted with the site; they do not generate geometry or open a socket, headset, AI-model, or ledger connection.
+Visit **<https://magic-lantern.these3remain.workers.dev>** for the branded Overview, expanded About Us story, interactive Stage Studio example, current capabilities, Field Guide, Festival Lab, and Wonderworks Starter Kit. The public site is read-only: it does **not** run Godot, host Ollama, or accept project mutations. Stage Studio's public controls orbit, light, and tint a pre-generated Kimi 3D Make guardian GLB hosted with the site; they do not generate geometry or open a socket, headset, AI-model, or ledger connection.
 
 The Starter Kit contains the real Godot quickstart and Engine tabs, which distinguish the available Godot installer from the Blender, Unity, and Unreal Engine roadmaps; selecting a roadmap engine does not enable a driver. To control a real project, install Magic Lantern on the machine running your Godot project. That private Stage Studio retains the loopback, token, Origin, and human-approval security contracts. Festival planner state and demo notes stay in the visitor's browser. See `docs/CLOUDFLARE.md` for the architecture, deployment, health endpoint, and verification commands.
 
@@ -80,7 +80,7 @@ The Starter Kit contains the real Godot quickstart and Engine tabs, which distin
 
 **No terminal, PowerShell, Git, GitHub account, system Python, or administrator access required.**
 
-1. Download **[WonderworksSetup.exe](https://github.com/MartinMontero/OpenXR-Operator/releases/latest/download/WonderworksSetup.exe)** on a 64-bit Windows 10/11 computer.
+1. Download **[WonderworksSetup.exe](https://github.com/MartinMontero/Magic-Lantern/releases/latest/download/WonderworksSetup.exe)** on a 64-bit Windows 10/11 computer.
 2. Double-click the download, choose an install folder, and keep **Full setup** selected for the private AI assistant.
 3. Choose **Open Wonderworks**. The wizard starts the included Godot demo and opens Stage Studio in your browser.
 
@@ -106,19 +106,19 @@ project folder, run one command.
 
 **Windows:**
 ```bat
-powershell -ExecutionPolicy Bypass -File tools\start-openxr-operator.ps1
+powershell -ExecutionPolicy Bypass -File tools\start-magic-lantern.ps1
 ```
 If Godot is not on PATH, add `-GodotPath "C:\path\to\Godot.exe"`.
 
 **macOS / Linux:**
 ```sh
-sh tools/start-openxr-operator.sh
+sh tools/start-magic-lantern.sh
 ```
-Set `OPENXROP_GODOT` to the Godot executable if it is not on PATH. The launcher checks the
+Set `MAGIC_LANTERN_GODOT` to the Godot executable if it is not on PATH. The launcher checks the
 exact versions, installs only the locked project dependencies, starts missing local
 services, and prints and opens a private browser URL. Its files stay under the project;
 the first model download can be several gigabytes. To keep the same browser token across
-restarts, set `OPENXROP_UI_TOKEN` to your own private value (at least 16 characters).
+restarts, set `MAGIC_LANTERN_UI_TOKEN` to your own private value (at least 16 characters).
 
 1. Leave the small Godot demo window running. In the browser, type **Set the status label
    text to STATUS: RED** and click **Start task**.
@@ -131,13 +131,13 @@ restarts, set `OPENXROP_UI_TOKEN` to your own private value (at least 16 charact
    retry, the UI reports the failure instead of executing something else.
 
 The launcher is idempotent: running it again reuses the healthy UI and prints the same
-URL when `OPENXROP_UI_TOKEN` is unchanged. Read `SECURITY.md` before using a real project
+URL when `MAGIC_LANTERN_UI_TOKEN` is unchanged. Read `SECURITY.md` before using a real project
 or a hosted model.
 
 ### Step by step (manual setup)
 
 **Step 1 — Install the addon into your Godot project.**
-Copy the folder `addon/openxr_operator/` into your project's `addons/` directory (so the path looks like `<your-project>/addons/openxr_operator/`). Open your project in Godot, go to Project → Project Settings → Plugins, and enable "Magic Lantern." Run your project once — the addon writes a security token file to your Godot user data directory at `user://openxr_operator.token`. You'll need the path to this file in step 4.
+Copy the folder `addon/magic_lantern/` into your project's `addons/` directory (so the path looks like `<your-project>/addons/magic_lantern/`). Open your project in Godot, go to Project → Project Settings → Plugins, and enable "Magic Lantern." Run your project once — the addon writes a security token file to your Godot user data directory at `user://magic_lantern.token`. You'll need the path to this file in step 4.
 
 **Step 2 — Install the agent's dependencies.**
 In a terminal, from the repo root:
@@ -154,7 +154,7 @@ ollama pull qwen2.5vl:7b
 
 **Step 4 — Launch the agent.**
 ```
-uv run --project operator openxr-operator ui \
+uv run --project operator magic-lantern ui \
   --project <your-project> \
   --token-file <path-to-engine-token> \
   [--godot <godot-binary>]
@@ -175,7 +175,7 @@ explicit capability and a separate human approval for each action.
 An MCP-compatible client can use the same authenticated Godot connection over stdio:
 
 ```
-uv run --project operator openxr-operator-mcp \
+uv run --project operator magic-lantern-mcp \
   --token-file <path-to-engine-token> \
   --capabilities set_pose,move_smooth,press,input_vector2,pulse_button,hand_gesture,set_hand_joints,set_gaze,custom_tools
 ```
@@ -197,7 +197,7 @@ A missing flag is treated as mutating. The demo's `get_stage_summary` is read-on
 ### Running a scripted flow (no AI model contacted)
 
 ```
-uv run --project operator openxr-operator run flows/smoke.yaml \
+uv run --project operator magic-lantern run flows/smoke.yaml \
   --token-file <path-to-engine-token>
 ```
 This runs a scripted test flow against your project without involving any AI model — useful for repeatable, deterministic testing.

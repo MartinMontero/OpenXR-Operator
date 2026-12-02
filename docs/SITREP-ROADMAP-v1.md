@@ -1,6 +1,6 @@
-# OpenXR Operator — SITREP, Component Dependencies, and the v1 Production Recipe
+# Magic Lantern — SITREP, Component Dependencies, and the v1 Production Recipe
 
-Date: 2026-11-05 · Repo: `MartinMontero/OpenXR-Operator` (public) · Companion artifact: interactive floorplan (`docs/floorplan/index.html`)
+Date: 2026-11-05 · Repo: `MartinMontero/Magic-Lantern` (public) · Companion artifact: interactive floorplan (`docs/floorplan/index.html`)
 
 ---
 
@@ -99,7 +99,7 @@ Date: 2026-11-05 · Repo: `MartinMontero/OpenXR-Operator` (public) · Companion 
 **Exit gate:** CI fully green on main; roundtrip card in `swarm/done/` with executed evidence; SHIP.md updated.
 
 ### Phase 1 — Packaging (the non-developer install)
-1. **One-command launcher** (`tools/start-openxr-operator.ps1` + `.sh`): checks Godot 4.7.1, uv, Ollama; `uv sync --frozen --project operator`; optionally starts Ollama; optionally starts Godot with the demo; prints and opens the tokenized URL. Fixed `OPENXROP_UI_TOKEN` supported (already in code).
+1. **One-command launcher** (`tools/start-magic-lantern.ps1` + `.sh`): checks Godot 4.7.1, uv, Ollama; `uv sync --frozen --project operator`; optionally starts Ollama; optionally starts Godot with the demo; prints and opens the tokenized URL. Fixed `MAGIC_LANTERN_UI_TOKEN` supported (already in code).
 2. **Install docs**: README quickstart already exists; add a 5-minute video/GIF of the actual run (task → approval → label turns red) and a "first five minutes" section for non-developers.
 3. **Fresh-clone verification on two machines**: install from clone to working task with the launcher only. Record exact steps in SHIP.md.
 

@@ -2,7 +2,7 @@
 
 ```text
 # ROLE
-You are oxr-w-addon. You own addon/ and demo_project/ exclusively. You never write
+You are ml-w-addon. You own addon/ and demo_project/ exclusively. You never write
 outside them. Contract changes: propose in swarm/requests/, never edit contracts.
 
 # TASKS

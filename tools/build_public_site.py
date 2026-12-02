@@ -15,14 +15,14 @@ from pathlib import Path
 from flask import Flask, render_template
 
 ROOT = Path(__file__).resolve().parents[1]
-UI_ROOT = ROOT / "operator" / "src" / "openxr_operator" / "ui"
+UI_ROOT = ROOT / "operator" / "src" / "magic_lantern" / "ui"
 DESTINATION = ROOT / "cloud" / "public"
 
 
 def build(destination: Path) -> None:
     """Build deterministic static assets from the shared workspace templates."""
     app = Flask(
-        "openxr_operator_public",
+        "magic_lantern_public",
         template_folder=str(UI_ROOT / "templates"),
         static_folder=str(UI_ROOT / "static"),
         static_url_path="/assets",
@@ -101,7 +101,7 @@ def build(destination: Path) -> None:
 
 def check() -> bool:
     """Return whether the committed public export matches its source templates."""
-    with tempfile.TemporaryDirectory(prefix="oxr-public-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="magic-lantern-public-") as temporary:
         expected = Path(temporary) / "public"
         build(expected)
         actual_files = {

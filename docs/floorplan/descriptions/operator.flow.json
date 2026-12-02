@@ -1,18 +1,18 @@
 {
   "files": {
-    "operator/src/openxr_operator/artifacts.py": {
+    "operator/src/magic_lantern/artifacts.py": {
       "name": "Run evidence bundles",
       "description": "Saves screenshots, scene trees, step results, run summaries, and test reports, including evidence from failed runs."
     },
-    "operator/src/openxr_operator/flow.py": {
+    "operator/src/magic_lantern/flow.py": {
       "name": "Test flow validation",
       "description": "Reads and checks a test flow before any step runs, rejecting unknown commands, missing permissions, and invalid timeout choices."
     },
-    "operator/src/openxr_operator/runner.py": {
+    "operator/src/magic_lantern/runner.py": {
       "name": "Model-free test runner",
       "description": "Runs validated flows without an AI model, stops at the first failed step, and records timings, outcomes, and test reports."
     },
-    "operator/src/openxr_operator/selectors.py": {
+    "operator/src/magic_lantern/selectors.py": {
       "name": "Scene element lookup",
       "description": "Finds scene elements by attributes or relationships, rejecting ambiguous matches and unsupported screen-position rules."
     }

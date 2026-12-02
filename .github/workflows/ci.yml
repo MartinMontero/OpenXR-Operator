@@ -104,7 +104,7 @@ jobs:
       - name: Python tests + coverage gates
         run: |
           uv run --project operator pytest -q \
-            --cov=openxr_operator --cov-report=term-missing \
+            --cov=magic_lantern --cov-report=term-missing \
             --cov-report=json:coverage.json --cov-fail-under=80
           uv run --project operator python tools/check_coverage.py coverage.json
       - name: Fetch Godot
@@ -126,7 +126,7 @@ jobs:
           set -o pipefail
           godot --headless --path demo_project \
             -s addons/gdUnit4/bin/GdUnitCmdTool.gd \
-            -a addon/tests -a addons/openxr_operator/tests \
+            -a addon/tests -a addons/magic_lantern/tests \
             -c -rd reports --ignoreHeadlessMode 2>&1 | tee demo_project/gdunit4.log
           sed -r 's/\x1B\[[0-9;]*m//g' demo_project/gdunit4.log > demo_project/gdunit4-clean.log
           grep -Eq 'Overall Summary:.*\| 0 errors \| 0 failures \|' demo_project/gdunit4-clean.log
@@ -136,7 +136,7 @@ jobs:
           set -o pipefail
           xvfb-run -a godot --path demo_project --audio-driver Dummy \
             -s addons/gdUnit4/bin/GdUnitCmdTool.gd \
-            -a addons/openxr_operator/tests_render -c -rd reports-render \
+            -a addons/magic_lantern/tests_render -c -rd reports-render \
             2>&1 | tee demo_project/gdunit4-render.log
           sed -r 's/\x1B\[[0-9;]*m//g' demo_project/gdunit4-render.log > demo_project/gdunit4-render-clean.log
           grep -Eq 'Overall Summary:.*\| 0 errors \| 0 failures \|' demo_project/gdunit4-render-clean.log

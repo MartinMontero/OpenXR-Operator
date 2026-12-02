@@ -13,7 +13,7 @@ pinned by commit and enumerated by hand. osv-scanner does not cover GDScript.
 | Source zip SHA-256 | `58a391b0c85cbbcf7aeb09b718c8173793d45ab511950cd65eec0183aabf0e50` |
 | Licence | MIT (shipped in `addons/gdUnit4/LICENSE`; matches kit §4.2 register row "gdUnit4 v6.x MIT Pass") |
 | Vendored path | `demo_project/addons/gdUnit4/` |
-| Vendored by | oxr-w-qa, 2026-10-29, W2-01-qa-demo-project |
+| Vendored by | ml-w-qa, 2026-10-29, W2-01-qa-demo-project |
 
 Retrieval executed:
 `curl -sSfL -o gdunit4-v6.2.2.zip https://github.com/godot-gdunit-labs/gdUnit4/archive/0127a55f4543dfc24746f6e5c7ba6f94105d51f2.zip`

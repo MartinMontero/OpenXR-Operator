@@ -1,11 +1,11 @@
 {
   "$schema": "floorplan/architecture@1",
   "project": {
-    "name": "OpenXR Operator",
+    "name": "Magic Lantern",
     "summary": "Build XR experiences by describing them. A local AI agent watches a running Godot app, proposes changes in plain language, and only acts after a human approves each one. No coding required to use it, no hosted service required to run it.",
     "entrypoints": [
-      "operator/src/openxr_operator/cli.py",
-      "operator/src/openxr_operator/ui/app.py"
+      "operator/src/magic_lantern/cli.py",
+      "operator/src/magic_lantern/ui/app.py"
     ]
   },
   "audience": "everyone",
@@ -30,7 +30,7 @@
       "label": "Python agent",
       "kind": "service",
       "summary": "The local brain: observes the app, asks the model for the next action, and executes only approved changes.",
-      "paths": ["operator/src/openxr_operator/**"]
+      "paths": ["operator/src/magic_lantern/**"]
     },
     {
       "id": "operator.driver",
@@ -39,9 +39,9 @@
       "parent": "operator",
       "summary": "Talks to the addon over a token-first, loopback-only WebSocket, and verifies every captured frame before trusting it.",
       "paths": [
-        "operator/src/openxr_operator/driver.py",
-        "operator/src/openxr_operator/godot_driver.py",
-        "operator/src/openxr_operator/settle.py"
+        "operator/src/magic_lantern/driver.py",
+        "operator/src/magic_lantern/godot_driver.py",
+        "operator/src/magic_lantern/settle.py"
       ]
     },
     {
@@ -51,10 +51,10 @@
       "parent": "operator",
       "summary": "Runs repeatable, model-free test flows and writes a full evidence bundle with JUnit output.",
       "paths": [
-        "operator/src/openxr_operator/flow.py",
-        "operator/src/openxr_operator/selectors.py",
-        "operator/src/openxr_operator/runner.py",
-        "operator/src/openxr_operator/artifacts.py"
+        "operator/src/magic_lantern/flow.py",
+        "operator/src/magic_lantern/selectors.py",
+        "operator/src/magic_lantern/runner.py",
+        "operator/src/magic_lantern/artifacts.py"
       ]
     },
     {
@@ -64,8 +64,8 @@
       "parent": "operator",
       "summary": "Picks and calls AI backends — local Ollama by default, hosted only if a human opts in — with hard blocks on excluded vendors and no automatic fallback.",
       "paths": [
-        "operator/src/openxr_operator/model.py",
-        "operator/src/openxr_operator/backends/**"
+        "operator/src/magic_lantern/model.py",
+        "operator/src/magic_lantern/backends/**"
       ]
     },
     {
@@ -75,11 +75,11 @@
       "parent": "operator",
       "summary": "The safety core: model output is validated, contained, summarized in plain language for approval, then executed and hash-chained into the audit log.",
       "paths": [
-        "operator/src/openxr_operator/agent.py",
-        "operator/src/openxr_operator/approval.py",
-        "operator/src/openxr_operator/auditlog.py",
-        "operator/src/openxr_operator/fsguard.py",
-        "operator/src/openxr_operator/schema.py"
+        "operator/src/magic_lantern/agent.py",
+        "operator/src/magic_lantern/approval.py",
+        "operator/src/magic_lantern/auditlog.py",
+        "operator/src/magic_lantern/fsguard.py",
+        "operator/src/magic_lantern/schema.py"
       ]
     },
     {
@@ -88,7 +88,7 @@
       "kind": "ui",
       "parent": "operator",
       "summary": "The part a non-developer actually uses: a task box and plain-language Approve/Reject cards, token-gated on loopback only.",
-      "paths": ["operator/src/openxr_operator/ui/**"]
+      "paths": ["operator/src/magic_lantern/ui/**"]
     },
     {
       "id": "operator.tests",

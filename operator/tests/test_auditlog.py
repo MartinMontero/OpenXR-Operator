@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from openxr_operator.auditlog import GENESIS, AuditLog, head_hash, verify
+from magic_lantern.auditlog import GENESIS, AuditLog, head_hash, verify
 
 
 def _log(tmp_path: Path, records: int = 3) -> Path:

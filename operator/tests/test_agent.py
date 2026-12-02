@@ -15,11 +15,11 @@ from typing import Any
 import pytest
 from PIL import Image
 
-from openxr_operator.agent import AgentLoop
-from openxr_operator.approval import ApprovalGate, PlainLanguageDiff
-from openxr_operator.artifacts import ArtifactWriter
-from openxr_operator.auditlog import AuditLog, verify
-from openxr_operator.model import Capabilities, ModelResponse
+from magic_lantern.agent import AgentLoop
+from magic_lantern.approval import ApprovalGate, PlainLanguageDiff
+from magic_lantern.artifacts import ArtifactWriter
+from magic_lantern.auditlog import AuditLog, verify
+from magic_lantern.model import Capabilities, ModelResponse
 from tests.test_godot_driver import FakeEngine, _capture_reply, _driver
 
 SET_RED = {

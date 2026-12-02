@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Wave | W2 |
-| Owner | oxr-w-addon |
-| Writes | `addon/openxr_operator/inject.gd`, class-name fixes across `addon/` |
+| Owner | ml-w-addon |
+| Writes | `addon/magic_lantern/inject.gd`, class-name fixes across `addon/` |
 | Depends on | W2-01-addon-server, W2-01-qa-demo-project |
 | Findings | F-012, S-03; audit TC-SEC-006 |
 
@@ -36,13 +36,13 @@ synthesis; no OpenXR runtime involvement — D-04):
 Tests executed green, evidence pasted, commit(s) reference
 `W2-03-addon-inject`, S-03 and F-012, card moved to `swarm/done/`.
 
-## Executed evidence (oxr-w-qa on the addon plane per human direction 2026-10-30) — DONE
+## Executed evidence (ml-w-qa on the addon plane per human direction 2026-10-30) — DONE
 
-Delivered: addon/openxr_operator/inject.gd + addon/openxr_operator/tests/inject_test.gd
+Delivered: addon/magic_lantern/inject.gd + addon/magic_lantern/tests/inject_test.gd
 (9 tests), installed per the S-05 mapping.
 
 Executed 2026-10-30, Godot 4.7.1 headless, gdUnit4 v6.2.2
-(`-a addon/tests -a addons/openxr_operator/tests -c --ignoreHeadlessMode
+(`-a addon/tests -a addons/magic_lantern/tests -c --ignoreHeadlessMode
 --audio-driver Dummy`), TWO consecutive clean runs
 (runs/w2-03-addon-inject/02-final.log, 03-final-run2.log): **29/29 test cases,
 0 errors, 0 failures, 0 orphans, exit code 0** (4 harness + 16 server + 9 inject).
