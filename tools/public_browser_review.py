@@ -246,9 +246,10 @@ def main() -> None:
         )
         check(
             "installation and source links are available",
-            page.get_by_role("link", name="Open the quickstart")
-            .get_attribute("href")
-            .startswith("https://github.com/MartinMontero/OpenXR-Operator")
+            page.locator("#kit")
+            .get_by_role("link", name="Download for Windows")
+            .first.get_attribute("href")
+            == "https://github.com/MartinMontero/OpenXR-Operator/releases/latest/download/WonderworksSetup.exe"
             and page.get_by_role("link", name="Source", exact=True).is_visible(),
         )
         check(
