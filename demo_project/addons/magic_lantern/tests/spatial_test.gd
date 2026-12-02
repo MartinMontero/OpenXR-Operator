@@ -33,7 +33,7 @@ func test_look_at_rejects_coincident_points() -> void:
 
 
 func test_transform_point_world_and_node_space() -> void:
-	var node := auto_free(Node3D.new())
+	var node: Node3D = auto_free(Node3D.new())
 	get_tree().root.add_child(node)
 	node.global_position = Vector3(1, 2, 3)
 	var reply: Dictionary = (
@@ -53,7 +53,7 @@ func test_transform_point_world_and_node_space() -> void:
 
 
 func test_raycast_hits_real_physics_collider() -> void:
-	var body := auto_free(StaticBody3D.new())
+	var body: StaticBody3D = auto_free(StaticBody3D.new())
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
 	body.add_child(shape)
@@ -70,8 +70,8 @@ func test_raycast_hits_real_physics_collider() -> void:
 
 
 func test_distance_and_world_bounds_clearance() -> void:
-	var a := auto_free(MeshInstance3D.new())
-	var b := auto_free(MeshInstance3D.new())
+	var a: MeshInstance3D = auto_free(MeshInstance3D.new())
+	var b: MeshInstance3D = auto_free(MeshInstance3D.new())
 	a.mesh = BoxMesh.new()
 	b.mesh = BoxMesh.new()
 	get_tree().root.add_child(a)
@@ -87,7 +87,7 @@ func test_distance_and_world_bounds_clearance() -> void:
 
 
 func test_room_entities_returns_play_area_and_existing_anchors() -> void:
-	var anchor := auto_free(XRAnchor3D.new())
+	var anchor: XRAnchor3D = auto_free(XRAnchor3D.new())
 	get_tree().root.add_child(anchor)
 	var reply: Dictionary = _spatial.handle_spatial_query({"op": "room_entities"})
 	assert_bool(reply["ok"]).is_true()

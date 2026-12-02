@@ -18,7 +18,7 @@ func after() -> void:
 
 
 func test_xr_root_uses_lazy_non_xr_mirror_with_synchronized_camera() -> void:
-	var camera := auto_free(XRCamera3D.new())
+	var camera: XRCamera3D = auto_free(XRCamera3D.new())
 	get_tree().root.add_child(camera)
 	camera.global_position = Vector3(1, 2, 3)
 	get_tree().root.use_xr = true

@@ -67,7 +67,7 @@ func test_mutating_demo_tool_executes_only_after_validation() -> void:
 
 
 func test_scene_serialization_includes_3d_bounds_and_control_state() -> void:
-	var mesh := auto_free(MeshInstance3D.new())
+	var mesh: MeshInstance3D = auto_free(MeshInstance3D.new())
 	mesh.mesh = BoxMesh.new()
 	get_tree().root.add_child(mesh)
 	mesh.position = Vector3(1, 2, 3)

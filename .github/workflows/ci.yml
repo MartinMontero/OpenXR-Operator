@@ -126,7 +126,7 @@ jobs:
           set -o pipefail
           godot --headless --path demo_project \
             -s addons/gdUnit4/bin/GdUnitCmdTool.gd \
-            -a addon/tests -a addons/magic_lantern/tests \
+            -a addons/magic_lantern/tests \
             -c -rd reports --ignoreHeadlessMode 2>&1 | tee demo_project/gdunit4.log
           sed -r 's/\x1B\[[0-9;]*m//g' demo_project/gdunit4.log > demo_project/gdunit4-clean.log
           grep -Eq 'Overall Summary:.*\| 0 errors \| 0 failures \|' demo_project/gdunit4-clean.log

@@ -31,7 +31,7 @@ func test_set_pose_fabricates_controller_tracker_without_scene_node() -> void:
 
 
 func test_head_pose_and_gaze_use_active_xr_camera() -> void:
-	var origin := auto_free(XROrigin3D.new())
+	var origin: XROrigin3D = auto_free(XROrigin3D.new())
 	var camera := XRCamera3D.new()
 	origin.add_child(camera)
 	get_tree().root.add_child(origin)
@@ -48,7 +48,7 @@ func test_head_pose_and_gaze_use_active_xr_camera() -> void:
 
 
 func test_move_smooth_interpolates_and_supplies_velocity() -> void:
-	var controller := auto_free(XRController3D.new())
+	var controller: XRController3D = auto_free(XRController3D.new())
 	controller.tracker = &"left_hand"
 	get_tree().root.add_child(controller)
 	var reply: Dictionary = _inject.handle_inject(
@@ -110,7 +110,7 @@ func test_hand_gestures_joints_and_readback() -> void:
 
 
 func test_rebound_agent_controller_name_remains_discoverable() -> void:
-	var controller := auto_free(XRController3D.new())
+	var controller: XRController3D = auto_free(XRController3D.new())
 	controller.tracker = &"agent/left_hand"
 	get_tree().root.add_child(controller)
 	assert_object(_inject._find_controller(&"left_hand")).is_equal(controller)

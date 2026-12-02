@@ -196,7 +196,7 @@ func test_root_xr_flag_reads_real_non_xr_mirror() -> void:
 	var main: Node = MainScene.instantiate()
 	get_tree().root.add_child(main)
 	auto_free(main)
-	var box := auto_free(MeshInstance3D.new())
+	var box: MeshInstance3D = auto_free(MeshInstance3D.new())
 	box.mesh = BoxMesh.new()
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

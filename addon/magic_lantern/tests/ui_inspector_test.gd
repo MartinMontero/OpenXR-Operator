@@ -15,7 +15,7 @@ func after() -> void:
 
 
 func test_root_control_state_and_rect() -> void:
-	var button := auto_free(Button.new())
+	var button: Button = auto_free(Button.new())
 	button.text = "Comfort"
 	button.toggle_mode = true
 	button.button_pressed = true
@@ -32,7 +32,7 @@ func test_root_control_state_and_rect() -> void:
 
 
 func test_subviewport_control_projects_to_quad_center() -> void:
-	var viewport := auto_free(SubViewport.new())
+	var viewport: SubViewport = auto_free(SubViewport.new())
 	viewport.size = Vector2i(200, 100)
 	get_tree().root.add_child(viewport)
 	var button := Button.new()
@@ -40,7 +40,7 @@ func test_subviewport_control_projects_to_quad_center() -> void:
 	button.position = Vector2(50, 25)
 	button.size = Vector2(100, 50)
 	viewport.add_child(button)
-	var panel := auto_free(MeshInstance3D.new())
+	var panel: MeshInstance3D = auto_free(MeshInstance3D.new())
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2, 1)
 	panel.mesh = quad
