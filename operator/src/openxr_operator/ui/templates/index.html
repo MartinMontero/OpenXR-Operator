@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') if public else url_for('static', filename='style.css', token=token) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='product.css') if public else url_for('static', filename='product.css', token=token) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') if public else url_for('static', filename='brand.css', token=token) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='about.css') if public else url_for('static', filename='about.css', token=token) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='guide.css') if public else url_for('static', filename='guide.css', token=token) }}">
   {% if public %}<link rel="stylesheet" href="{{ url_for('static', filename='stage.css') }}">{% endif %}
 </head>
@@ -24,6 +25,7 @@
       </a>
       <nav class="primary-nav" aria-label="Magic Lantern studio">
         <a href="#overview" data-view-link="overview" aria-label="Overview" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg><span>Overview<small>A warm welcome</small></span></a>
+        <a href="#about" data-view-link="about" aria-label="About Us"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg><span>About Us<small>The full Magic Lantern story</small></span></a>
         <a href="#operate" data-view-link="operate" aria-label="Stage Studio"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span>Stage Studio<small>{{ 'Explore an interactive example' if public else 'Your live Godot workspace' }}</small></span></a>
         <a href="#learn" data-view-link="learn" aria-label="Field Guide"><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Field Guide<small>Tips, tools, and examples</small></span></a>
         <a href="#festival" data-view-link="festival" aria-label="Festival Lab"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><span>Festival Lab<small>Plan a shared experience</small></span></a>
@@ -50,6 +52,7 @@
         data-pending='{{ status.pending | tojson }}'{% endif %}>
         <noscript><p class="notice">{{ 'JavaScript is off. You can still read every section. Turn it on to use the interactive examples and save planner choices.' if public else 'JavaScript is off. You can still submit tasks and respond to approval requests; the tour and other enhancements will be unavailable.' }}</p></noscript>
         {% include "_overview.html" %}
+        {% include "_about.html" %}
         {% include "_operate.html" %}
         {% include "_learn.html" %}
         {% include "_festival.html" %}

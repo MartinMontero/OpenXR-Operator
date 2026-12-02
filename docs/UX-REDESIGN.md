@@ -2,14 +2,17 @@
 
 ## Product intent
 
-Magic Lantern now has five destinations rather than one undifferentiated form. The former
+Magic Lantern now has six destinations rather than one undifferentiated form. The former
 OpenXR Operator identity is retained only where it explains technical compatibility or the
 historical Meta reference boundary.
 
 - **Overview** leads with “Give wings to new worlds,” the community invitation, three
   plain-English pillars, six current Godot capabilities, model choice, the four-step task
-  loop, the manifesto, source/security links, and honest limits. Its example approval is
-  interactive but cannot mutate a project.
+  loop, a short brand-story introduction, source/security links, and honest limits. Its example
+  approval is interactive but cannot change a project.
+- **About Us** develops the complete project story in six chapters, covering the historic
+  magic-lantern inspiration, the wish behind the studio, its principles, the four parts of the
+  experience, creative records, current limitations, and an invitation to participate.
 - **Stage Studio** is the real local Godot workspace, retaining the task form, focused
   approval cards, status, results, and guidance. In the read-only public export it becomes
   a clearly labelled interactive illustration with story seeds, look controls, prop and
@@ -66,8 +69,8 @@ welcome, technical, and gallery staffing still require production planning.
 
 ## Interaction and accessibility model
 
-- Five-view hash deep links and browser history; `#stage`, `#guide`, and `#wonderworks`
-  aliases; all content remains present without JavaScript.
+- Six-view hash deep links and browser history; `#stage`, `#guide`, `#wonderworks`, `#story`,
+  and `#about-us` aliases; all content remains present without JavaScript.
 - Native forms, buttons, labels, details/summary, and dialog; no inline handlers or remote
   assets. Existing token, Origin, loopback, CSP, and approval contracts are unchanged.
 - Arrow/Home/End keyboard support for engine, platform, and format tab sets.

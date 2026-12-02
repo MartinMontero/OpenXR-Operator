@@ -13,9 +13,9 @@ spelling is authoritative; the prompt's “Magic Latern” spelling is not propa
 - **The Wonderworks Starter Kit** is Magic Lantern's free offline companion pack, not a
   parent or sponsor. Mission line: **Craft courageous realities.**
 
-The public interface has five destinations: Overview, Stage Studio, Field Guide, Festival
+The public interface has six destinations: Overview, About Us, Stage Studio, Field Guide, Festival
 Lab, and Starter Kit. Existing `#operate`, `#learn`, and `#festival` links remain valid.
-`#stage`, `#guide`, and `#wonderworks` are friendly aliases. Local mode still opens the
+`#stage`, `#guide`, `#wonderworks`, `#story`, and `#about-us` are friendly aliases. Local mode still opens the
 real Stage Studio by default; public mode opens Overview.
 
 ## Visual system
@@ -52,10 +52,14 @@ to change the hosted site.
 
 ## Feature preservation map
 
-- **Overview:** retains the six current Godot capability cards, model choice, four-step
-  workflow, open-source/security links, honest limits, and Field Guide callout. Adds the
-  brand hero, interactive example approval, three-beat invitation, three plain-English
-  pillars, manifesto, and custom emblem.
+- **Overview:** uses the same plain, practical English as Wonderworks across its six current
+  Godot capability cards, model choice, four-step workflow, open-source/security links, honest
+  limits, and Field Guide callout. Its brand hero, interactive example approval, three-beat
+  invitation, three plain-English pillars, and short story introduction lead into About Us.
+- **About Us:** develops the full Magic Lantern story across six readable chapters: the historic
+  lantern and communal gatherings, the wish behind the project, its creative and privacy
+  principles, the four parts of the experience, the value and limits of creative records, and
+  an honest account of the current beta. Includes chapter deep links and a community invitation.
 - **Local Stage Studio:** retains the native task form and examples, running states,
   progress stepper, exact-change approval/rejection forms, unverified rationale disclosure,
   result/error/empty states, safety card, operational guidance, status polling, and tour.
@@ -94,7 +98,7 @@ configured, so the copy does not claim that network use is impossible in every s
 ## Verification
 
 The focused Flask/UI suite covers both deployment modes, unique IDs, local-only assets,
-no inline handlers, exact local task/approval fields, the five views, the public demo's
+no inline handlers, exact local task/approval fields, the six views, the public demo's
 no-network boundary, keyboard wiring, contrast, responsive navigation, and reduced motion.
 The real-Chrome scripts under `tools/ux_browser_review.py` and
 `tools/public_browser_review.py` exercise the retained workflows and new interactions.

@@ -1,0 +1,191 @@
+<section class="view about-view" id="about" data-view="about" aria-labelledby="about-page-title">
+  <header class="about-hero">
+    <div class="about-hero-copy">
+      <p class="eyebrow">ABOUT MAGIC LANTERN · OLD WORLDS, NEW STORIES</p>
+      <h1 id="about-page-title"><span>A light in the dark.</span><em>A world of our own.</em></h1>
+      <p class="about-hero-lead">Magic Lantern is a free, open-source project for shaping 3D and VR stories with clarity, consent, and wonder. Your private assistant helps; you set the direction, and nothing changes without your yes.</p>
+      <div class="about-hero-actions">
+        <a class="button primary" href="#about-first-light">Begin with the first light<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        <a class="button secondary" href="#operate" data-view-link="operate">Explore Stage Studio<svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></a>
+      </div>
+      <ul class="about-hero-facts" aria-label="Project foundations">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Free and open source</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Local and private by default</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>Made for human imagination</li>
+      </ul>
+    </div>
+    <figure class="about-lantern-figure">
+      <span class="about-lantern-halo" aria-hidden="true"></span>
+      <picture>
+        <source srcset="{{ url_for('static', filename='brand/magic-lantern-3d.webp') if public else url_for('static', filename='brand/magic-lantern-3d.webp', token=token) }}" type="image/webp">
+        <img class="about-lantern-image" src="{{ url_for('static', filename='brand/magic-lantern-3d.png') if public else url_for('static', filename='brand/magic-lantern-3d.png', token=token) }}" width="1600" height="1600" loading="lazy" decoding="async" alt="">
+      </picture>
+      <figcaption><span>THE LANTERN, REIMAGINED</span>A small light. A shared wall. An invitation to make something together.</figcaption>
+    </figure>
+  </header>
+
+  <nav class="about-chapter-nav" aria-label="Our story chapters">
+    <ol>
+      <li><a href="#about-first-light"><span>01</span>First light</a></li>
+      <li><a href="#about-wish"><span>02</span>The wish</a></li>
+      <li><a href="#about-principles"><span>03</span>Principles</a></li>
+      <li><a href="#about-parts"><span>04</span>The parts</a></li>
+      <li><a href="#about-records"><span>05</span>The records</a></li>
+      <li><a href="#about-now"><span>06</span>Here &amp; now</a></li>
+    </ol>
+  </nav>
+
+  <section class="about-chapter about-first-light" id="about-first-light" aria-labelledby="about-first-light-title">
+    <header class="about-chapter-heading">
+      <span class="about-chapter-number" aria-hidden="true">01</span>
+      <div><p class="eyebrow">FIRST LIGHT</p><h2 id="about-first-light-title">Before there were screens, there was shared light.</h2></div>
+    </header>
+    <div class="about-editorial-grid">
+      <div class="about-prose about-opening">
+        <p>A historic magic lantern was an ingenious gathering of simple things: a flame inside a light-tight body, an image painted on glass, and lenses that could throw that small picture onto a wall. Turn down the room, tend the light, and a transparent fragment could become a luminous scene much larger than itself.</p>
+        <p>The machinery mattered, but so did the room. People gathered in darkness to look at the same glowing wall. A presenter could narrate, change slides, and give each image a voice. Gasps, laughter, questions, and music were not interruptions to the wonder; they were part of it. The lantern made a picture. The gathering made it an experience.</p>
+        <p>The inheritance is technology that helps me pay attention together. A new world can begin as a few colors, a brave idea, and someone saying, “Look what I saw in my mind.”</p>
+      </div>
+      <aside class="about-name-note" aria-labelledby="about-name-title">
+        <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>
+        <h3 id="about-name-title">Why the name matters</h3>
+        <p><strong>Magic Lantern</strong> keeps the emphasis on living light rather than technical machinery. It is a reminder that the tools should serve the picture, the picture should serve the story, and the story should leave room for other people.</p>
+        <p>The older <code>openxr_operator</code> names remain in folders and commands so existing installations keep working. The new name changes the welcome, not those technical promises.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="about-chapter about-wish" id="about-wish" aria-labelledby="about-wish-title">
+    <header class="about-chapter-heading">
+      <span class="about-chapter-number" aria-hidden="true">02</span>
+      <div><p class="eyebrow">THE WISH</p><h2 id="about-wish-title">A warm shared table, not a developer-tool maze.</h2></div>
+    </header>
+    <div class="about-prose about-wide-prose">
+      <p>Making a 3D world can ask a creator to learn an engine, a scene hierarchy, scripting, shaders, input systems, testing tools, and a vocabulary that rarely appears in the original daydream. Those skills are valuable. They should not become the tollbooth between a person and a first attempt.</p>
+      <p>Magic Lantern begins with a different arrangement. Pull up a chair. Describe the courtyard, the creature, the impossible concert, or the small interaction you want to try. Let an assistant inspect the running scene and explain a next step in plain English. Keep the power tools within reach, but do not require them before imagination is allowed into the room.</p>
+      <p>This does not make craft disappear. Taste, revision, patience, and judgment still belong to you. The wish is simply that more of your energy can go toward the feeling you are trying to create—and less toward finding the right panel before you can begin.</p>
+    </div>
+    <blockquote class="about-pull-quote">
+      <p>The assistant can offer a hand. Only you can decide what the world should mean.</p>
+      <footer>A creative principle, written into the approval loop</footer>
+    </blockquote>
+  </section>
+  <section class="about-chapter about-principles" id="about-principles" aria-labelledby="about-principles-title">
+    <header class="about-chapter-heading">
+      <span class="about-chapter-number" aria-hidden="true">03</span>
+      <div><p class="eyebrow">THE PRINCIPLES</p><h2 id="about-principles-title">Wonder works better with boundaries.</h2><p class="about-chapter-intro">Trust is not a mood or a marketing word. It is a set of choices you can inspect.</p></div>
+    </header>
+    <div class="about-principles-grid">
+      <article>
+        <span class="about-card-icon"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg></span>
+        <h3>AI assists. You author.</h3>
+        <p>The model can inspect context and suggest an action; it does not inherit your intentions or receive the final say. You bring the meaning, choose the direction, and can reject a plausible suggestion simply because it is not yours.</p>
+      </article>
+      <article>
+        <span class="about-card-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+        <h3>Consent before change.</h3>
+        <p>Looking at a scene and measuring spatial relationships do not change your work, so those steps do not need a prompt. Every real change does. A card describes the exact proposal, and your approval covers that action alone. Reject it and it does not run. There is no setting that approves everything for you.</p>
+      </article>
+      <article>
+        <span class="about-card-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+        <h3>Private by default.</h3>
+        <p>The default model runs locally; no cloud account is required. You may explicitly configure a supported hosted model. If you do, the selected provider receives the screenshots and scene data needed for its requests. There is no silent hosted fallback.</p>
+      </article>
+      <article>
+        <span class="about-card-icon"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg></span>
+        <h3>Open enough to learn from.</h3>
+        <p>Magic Lantern is free and open source. The Godot addon is MIT-licensed; the Python operator is AGPL-3.0-or-later. You can read the implementation, examine the safeguards, and contribute without first asking permission to be curious.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="about-chapter about-parts" id="about-parts" aria-labelledby="about-parts-title">
+    <header class="about-chapter-heading">
+      <span class="about-chapter-number" aria-hidden="true">04</span>
+      <div><p class="eyebrow">FOUR ROOMS, ONE PROJECT</p><h2 id="about-parts-title">A place to make, learn, and gather.</h2><p class="about-chapter-intro">Each part has a different job. Together, they make the path into worldbuilding a little less lonely.</p></div>
+    </header>
+    <div class="about-parts-grid">
+      <article>
+        <div class="about-part-top"><span>01 / DIRECT</span><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></div>
+        <h3>Stage Studio</h3>
+        <p>The creative workspace. When installed on your computer, it connects to your running Godot scene, helps you describe a task, and presents each proposed change for approval. The public version is a labelled interactive example: useful for exploring the rhythm, not for controlling a real project.</p>
+        <a class="text-link" href="#operate" data-view-link="operate">Enter Stage Studio<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      </article>
+      <article>
+        <div class="about-part-top"><span>02 / BEGIN</span><svg class="icon" aria-hidden="true"><use href="#i-cube"></use></svg></div>
+        <h3>Wonderworks</h3>
+        <p>The free Starter Kit and an inviting first step. It brings together the Godot connection, private creative helper, practice world, and everything needed to let the AI see your scene on your own computer. Wonderworks is part of Magic Lantern—not a separate company, sponsor, or service asking you to move your imagination elsewhere.</p>
+        <a class="text-link" href="#kit" data-view-link="kit">Meet Wonderworks<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      </article>
+      <article>
+        <div class="about-part-top"><span>03 / UNDERSTAND</span><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg></div>
+        <h3>Field Guide</h3>
+        <p>A place to look under the glass. Explore the architecture, capabilities, setup choices, prompts, and repeatable tests in plainer language. It is there when you want to understand why something worked, investigate why it did not, or grow from director into contributor.</p>
+        <a class="text-link" href="#learn" data-view-link="learn">Open the Field Guide<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      </article>
+      <article>
+        <div class="about-part-top"><span>04 / GATHER</span><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></div>
+        <h3>Festival Lab</h3>
+        <p>A planning space for shared experiences. Think through formats, capacity, zones, roles, safety scenarios, and production details before inviting people in. Planner choices stay in your browser. It helps prepare the gathering; it does not operate your Godot project.</p>
+        <a class="text-link" href="#festival" data-view-link="festival">Visit Festival Lab<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      </article>
+    </div>
+  </section>
+  <section class="about-chapter about-records" id="about-records" aria-labelledby="about-records-title">
+    <header class="about-chapter-heading">
+      <span class="about-chapter-number" aria-hidden="true">05</span>
+      <div><p class="eyebrow">THE RECORDS</p><h2 id="about-records-title">Keep the footprints, not just the finished world.</h2></div>
+    </header>
+    <div class="about-records-layout">
+      <div class="about-prose">
+        <p>A screenshot gives a conversation something concrete to hold onto. It shows what the assistant saw, helps you compare the result with your intention, and makes a problem easier to describe. A frame is not the whole truth, but it gives looking a place to begin.</p>
+        <p>Decision and run histories add context: what was proposed, which exact change you approved or rejected, what was attempted, and what returned. Time-stamped records include a built-in way to spot later alterations, helping you retrace a session and discuss the process without relying on memory.</p>
+        <p>These working records support reflection, debugging, and shared context. Automatic video-reel export is not implemented; captures and histories are not legal proof of ownership. Their value is practical: revisit the path and make the next decision with better information.</p>
+      </div>
+      <figure class="about-record-figure" aria-labelledby="about-record-caption">
+        <div class="about-record-sheet">
+          <div class="about-record-frame"><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg><span>FRAME / ONE OBSERVED MOMENT</span><strong>Look first.</strong></div>
+          <ol>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg><span><strong>Observe</strong>Capture context before proposing.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span><strong>Decide</strong>Record your approval or rejection.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span><strong>Review</strong>Read the result and retrace the run.</span></li>
+          </ol>
+        </div>
+        <figcaption id="about-record-caption">An anatomy of the record loop, not a live run.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="about-chapter about-now" id="about-now" aria-labelledby="about-now-title">
+    <header class="about-chapter-heading">
+      <span class="about-chapter-number" aria-hidden="true">06</span>
+      <div><p class="eyebrow">HERE &amp; NOW</p><h2 id="about-now-title">Honest limits leave room for trust.</h2><p class="about-chapter-intro">Magic Lantern is working software and unfinished work. Both things deserve to be said plainly.</p></div>
+    </header>
+    <div class="about-status-panel">
+      <ul class="about-status-list">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><div><h3>Godot works today.</h3><p>Godot is the creative tool supported right now. The local studio can inspect a real scene, make changes you approve, repeat saved checks, take pictures, and keep run records.</p></div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><div><h3>Other engines are planned.</h3><p>Blender, Unity, and Unreal Engine are roadmap items. Choosing their names in a guide does not create a working connection or mean that real-world testing has happened.</p></div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-headset"></use></svg><div><h3>Headset acceptance is still unproven.</h3><p>No physical-headset acceptance test has been executed yet. Software checks are valuable, but they are not a substitute for that hardware pass.</p></div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><div><h3>Local AI can take its time.</h3><p>Running a private model on a computer’s main processor can be slow. A patient local helper may be the right trade for privacy; an online model is contacted only when you explicitly choose one.</p></div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg><div><h3>Public examples stay examples.</h3><p>The public studio is read-only. Its examples do not change projects, connect to your headset, or run a private model. Install locally to direct your own Godot scene.</p></div></li>
+      </ul>
+    </div>
+    <div class="about-invitation">
+      <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+      <h2>There is a chair here for you.</h2>
+      <p>Filmmakers, artists, musicians, dreamers, first-time worldbuilders, careful engineers: bring what you cannot stop imagining. Contributors can offer code, documentation, testing, accessibility insight, translation, hard questions, or a thoughtful bug report. Your perspective matters before you call yourself a developer.</p>
+      <p>“About Us” means this project and the community shaping it—people who believe creative tools can be powerful without becoming possessive. Help make the welcome warmer, the limits clearer, and the tools worthy of the worlds people entrust to them.</p>
+    </div>
+  </section>
+
+  <footer class="about-closing">
+    <p class="eyebrow">GATHER ROUND · LIGHT THE SPARK</p>
+    <h2>Your world does not have to stay a private daydream.</h2>
+    <p>Start with a small practice scene. Ask for one clear change. Keep what moves you, reject what does not, and let the first light be enough for today.</p>
+    <div class="about-closing-actions">
+      <a class="button primary" href="#kit" data-view-link="kit">Start with Wonderworks<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      <a class="button secondary" href="#operate" data-view-link="operate">Open Stage Studio<svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></a>
+    </div>
+    <span>Give wings to new worlds—one intentional choice at a time.</span>
+  </footer>
+</section>

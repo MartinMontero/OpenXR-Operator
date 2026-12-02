@@ -259,7 +259,7 @@ def test_public_stage_preview_keeps_csp_and_demo_boundaries() -> None:
         attrs["data-view"]
         for attrs in _elements(page, "section")
         if attrs.get("data-view")
-    } == {"overview", "operate", "learn", "festival", "kit"}
+    } == {"overview", "about", "operate", "learn", "festival", "kit"}
     for tag, attrs in page:
         assert not any(name.lower().startswith("on") for name in attrs)
         if tag in {"link", "script", "img", "iframe"}:
@@ -365,6 +365,7 @@ def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> No
     assert source.count("<svg") >= 10
     assert (
         'data-view="overview"' in source
+        and 'data-view="about"' in source
         and 'data-view="operate"' in source
         and 'data-view="learn"' in source
         and 'data-view="festival"' in source
@@ -469,7 +470,36 @@ def test_wonderworks_copy_is_inviting_and_keeps_the_magic_lantern_story() -> Non
     assert "ABOUT MAGIC LANTERN" in beginner_copy
     assert "candlelit glass projectors" in beginner_copy
     assert "filmmakers, artists, musicians, and dreamers" in beginner_copy
-    assert source.index('id="about"') < source.index('class="wonder-pillars"')
+    assert source.index('id="story-intro"') < source.index('class="wonder-pillars"')
+
+
+def test_overview_copy_is_plain_practical_and_keeps_important_limits() -> None:
+    overview = (UI_ROOT / "templates" / "_product.html").read_text(encoding="utf-8")
+    for jargon in (
+        "scene tree",
+        "node properties",
+        "yaml",
+        "junit",
+        "tamper-evident",
+        "local inference",
+        "auto-approve",
+        "capability-gated",
+        "agpl",
+        "mit-licensed",
+        "t2/t3",
+        "t1 headset",
+    ):
+        assert jargon not in overview.lower(), jargon
+    for text in (
+        "describing what you want in everyday words",
+        "review each proposed change",
+        "Six ways to bring your ideas to life.",
+        "There is no setting that approves everything for you.",
+        "Physical-headset testing is still unfinished",
+        "remote debugging still fails to reconnect",
+        "not an automatic video reel",
+    ):
+        assert text in overview, text
 
 
 def test_public_overview_is_brand_first_and_drops_hosting_claims() -> None:
@@ -481,15 +511,15 @@ def test_public_overview_is_brand_first_and_drops_hosting_claims() -> None:
         "Gather round. Light the spark.",
         "Craft",
         "courageous realities.",
-        "A real creative partner for your Godot project.",
+        "Six ways to bring your ideas to life.",
         "Example run · not a live session",
-        "Use the model setup that works for you.",
+        "Use the private helper, or choose another supported setup.",
         "Your first new world starts with",
         "This website is a preview; it cannot open your 3D world or change your files.",
         "ABOUT MAGIC LANTERN",
         "free, open-source creative project",
-        "Wonderworks is the easiest way to begin.",
-        "The field guide explains Magic Lantern’s native Godot architecture",
+        "Read our full story",
+        "The Field Guide walks you through setup",
         "Interactive example · not a live Godot session",
         "not a legal ownership certificate",
     ):
@@ -503,22 +533,67 @@ def test_public_overview_is_brand_first_and_drops_hosting_claims() -> None:
     assert 'class="hosting-notice"' not in source
 
 
+def test_about_us_is_a_complete_navigable_story_not_an_intro_paragraph() -> None:
+    source = _render_public()
+    about = (UI_ROOT / "templates" / "_about.html").read_text(encoding="utf-8")
+    visible_text = re.sub(r"<[^>]+>", " ", about)
+    assert len(re.findall(r"\b[\w’'-]+\b", visible_text)) >= 800
+    assert 'aria-label="About Us"' in source
+    assert 'href="#about" data-view-link="about"' in source
+    assert 'aria-label="Our story chapters"' in about
+    for chapter in (
+        "about-first-light",
+        "about-wish",
+        "about-principles",
+        "about-parts",
+        "about-records",
+        "about-now",
+    ):
+        assert f'id="{chapter}"' in about
+    for text in (
+        "A light in the dark.",
+        "a flame inside a light-tight body",
+        "A warm shared table, not a developer-tool maze.",
+        "AI assists. You author.",
+        "Consent before change.",
+        "Private by default.",
+        "Open enough to learn from.",
+        "Stage Studio",
+        "Wonderworks",
+        "Field Guide",
+        "Festival Lab",
+        "Godot works today.",
+        "No physical-headset acceptance test has been executed yet.",
+        "Public examples stay examples.",
+        "There is a chair here for you.",
+        "Start with Wonderworks",
+    ):
+        assert text in about, text
+    script = (UI_ROOT / "static" / "workspace.js").read_text(encoding="utf-8")
+    assert 'about: "About Us"' in script
+    assert 'story: "about"' in script
+    assert '"about-us": "about"' in script
+    assert 'about: "Our Story"' in script
+
+
 def test_lantern_identity_and_guardian_artwork_have_separate_roles() -> None:
     source = _render_public()
     page = _parse(source)
     images = _elements(page, "img")
     hero = _only([a for a in images if a.get("class") == "hero-brand-mark"])
     kit = _only([a for a in images if a.get("class") == "kit-logo-3d"])
-    for image in (hero, kit):
+    about = _only([a for a in images if a.get("class") == "about-lantern-image"])
+    for image in (hero, kit, about):
         assert image["src"] == "/static/brand/magic-lantern-3d.png"
         assert image["width"] == "1600" and image["height"] == "1600"
     assert kit["alt"]
+    assert about["alt"] == "" and about["loading"] == "lazy"
     assert (
         sum(
             a.get("srcset") == "/static/brand/magic-lantern-3d.webp"
             for a in _elements(page, "source")
         )
-        == 2
+        == 3
     )
     guardian = _only([a for a in images if a.get("class") == "brand-approval-art"])
     assert guardian["src"] == "/static/brand/stage-guardian.webp"
@@ -656,7 +731,7 @@ def test_focus_motion_targets_and_responsive_navigation_are_explicit() -> None:
     )
     assert (
         "@media(max-width:600px)" in CSS
-        and ".primary-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}"
+        and ".primary-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}"
         in (UI_ROOT / "static" / "brand.css").read_text(encoding="utf-8")
     )
     assert "@media(prefers-color-scheme:dark)" in CSS

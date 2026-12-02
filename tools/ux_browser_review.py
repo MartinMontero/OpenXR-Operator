@@ -105,6 +105,22 @@ try:
         page.locator("[data-hero-next]").click()
         page.locator("[data-hero-approve]").click()
         page.screenshot(path=str(OUT / "desktop-overview.png"), full_page=False)
+        page.locator("#story-intro").get_by_role(
+            "link", name="Read our full story"
+        ).click()
+        page.locator("#about").wait_for(state="visible")
+        check(
+            "local About Us destination keeps the full project story",
+            page.url.endswith("#about")
+            and page.locator("#about-page-title").is_visible()
+            and len(page.locator("#about").inner_text().split()) >= 700
+            and page.locator("#about-now").count() == 1,
+        )
+        page.goto(f"{BASE}/?token={TOKEN}#story")
+        check(
+            "story alias opens About Us",
+            page.locator("#about").is_visible(),
+        )
         page.locator("[data-open-seal]").click()
         check(
             "privacy details open on demand", page.locator("#seal-dialog").is_visible()
@@ -115,7 +131,7 @@ try:
         check(
             "local Starter Kit preserves the installed workspace path",
             page.locator("#kit").is_visible()
-            and "running on this machine" in page.locator("#kit").inner_text()
+            and "running on this computer" in page.locator("#kit").inner_text()
             and page.locator("[data-engine]").count() == 0,
         )
         page.goto(f"{BASE}/?token={TOKEN}#stage")
@@ -130,7 +146,7 @@ try:
         page.get_by_role("button", name="Open field guide").click()
         page.locator("#learn").wait_for(state="visible")
         check("tour deep-links to guide", page.locator("#learn").is_visible())
-        page.get_by_role("button", name="2 API layer").click()
+        page.locator("[data-model-step='layer']").click()
         check(
             "architecture detail changes",
             page.locator('[data-model-panel="layer"]').is_visible(),
@@ -146,8 +162,12 @@ try:
             page.locator('[data-capability="observe"]').first.is_hidden()
             and page.locator('[data-capability="control"]').first.is_visible(),
         )
-        page.get_by_role("tab", name="Quest", exact=True).click()
-        check("Quest setup panel selected", page.locator("#panel-quest").is_visible())
+        check(
+            "local setup guide remains available",
+            page.locator("#setup").is_visible()
+            and "Download, install, and make your first change."
+            in page.locator("#setup").inner_text(),
+        )
         page.locator("#build-target").select_option("a spatial button")
         check(
             "prompt builder updates",

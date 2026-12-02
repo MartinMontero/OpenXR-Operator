@@ -121,6 +121,9 @@ def main() -> None:
             "public Overview leads with the Magic Lantern identity",
             page.locator("#overview").is_visible()
             and "Give wings to" in page.locator("#overview-title").inner_text()
+            and "Six ways to bring your ideas to life."
+            in page.locator("#overview").inner_text()
+            and page.locator("#story-intro").is_visible()
             and page.locator(".brand-approval-card").is_visible()
             and page.locator("#overview .hero-brand-mark").is_visible()
             and page.locator(".invitation-grid article").count() == 3
@@ -146,6 +149,55 @@ def main() -> None:
         )
         page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
         page.screenshot(path=str(out / "desktop-overview.png"), full_page=True)
+
+        page.locator("#story-intro").get_by_role(
+            "link", name="Read our full story"
+        ).click()
+        page.locator("#about").wait_for(state="visible")
+        about_text = page.locator("#about").inner_text()
+        check(
+            "About Us opens the complete Magic Lantern story",
+            page.url.endswith("#about")
+            and "Our Story" in page.title()
+            and page.locator('.primary-nav [data-view-link="about"]').get_attribute(
+                "aria-current"
+            )
+            == "page"
+            and page.locator("#about-page-title").is_visible()
+            and len(about_text.split()) >= 700
+            and all(
+                page.locator(f"#{chapter}").count() == 1
+                for chapter in (
+                    "about-first-light",
+                    "about-wish",
+                    "about-principles",
+                    "about-parts",
+                    "about-records",
+                    "about-now",
+                )
+            )
+            and all(
+                name in about_text
+                for name in (
+                    "Stage Studio",
+                    "Wonderworks",
+                    "Field Guide",
+                    "Festival Lab",
+                    "Godot",
+                    "Blender",
+                    "Unity",
+                    "Unreal Engine",
+                )
+            ),
+        )
+        page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
+        page.screenshot(path=str(out / "desktop-about.png"), full_page=True)
+        page.goto(f"{base}/#about-first-light", wait_until="networkidle")
+        check(
+            "About story chapters support deep links",
+            page.locator("#about").is_visible()
+            and page.url.endswith("#about-first-light"),
+        )
 
         page.locator('.primary-nav a[data-view-link="operate"]').click()
         page.locator("#operate").wait_for(state="visible")
@@ -219,14 +271,15 @@ def main() -> None:
         check(
             "Wonderworks contains the real setup and deployment boundary",
             page.locator("#kit").is_visible()
-            and "Your first new world starts with" in page.locator("#kit-title").inner_text()
+            and "Your first new world starts with"
+            in page.locator("#kit-title").inner_text()
             and "This website is a preview; it cannot open your 3D world or change your files."
             in page.locator("#get-started").inner_text(),
         )
         logos = page.locator('img[src*="magic-lantern-3d"]')
         check(
             "Godot-rendered lantern is the visible product identity",
-            logos.count() == 2
+            logos.count() == 3
             and logos.evaluate_all(
                 "images => images.every(img => img.complete && "
                 "img.naturalWidth === 1600 && img.naturalHeight === 1600 && "
@@ -411,7 +464,7 @@ def main() -> None:
         )
 
         page.set_viewport_size({"width": 390, "height": 844})
-        for view in ("overview", "operate", "learn", "festival", "kit"):
+        for view in ("overview", "about", "operate", "learn", "festival", "kit"):
             page.goto(f"{base}/#{view}", wait_until="networkidle")
             check(
                 f"mobile {view} has no page overflow",

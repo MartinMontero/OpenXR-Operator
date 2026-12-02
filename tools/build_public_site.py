@@ -70,6 +70,7 @@ def build(destination: Path) -> None:
         "style.css",
         "product.css",
         "brand.css",
+        "about.css",
         "guide.css",
         "stage.css",
         "workspace.js",

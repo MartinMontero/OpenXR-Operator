@@ -56,9 +56,9 @@ themeButton?.addEventListener("click", () => {
 // Hash navigation keeps deep links and works as ordinary anchors without JavaScript.
 const views = $$('[data-view]');
 const publicWorkspace = document.body.classList.contains("public-deployment");
-const contexts = { overview: "Overview", operate: "Stage Studio", learn: "Field Guide", festival: "Festival Lab", kit: "Wonderworks Starter Kit" };
-const viewAliases = { home: "overview", story: "overview", stage: "operate", studio: "operate", guide: "learn", "field-guide": "learn", lab: "festival", wonderworks: "kit", setup: "kit" };
-const pageTitles = { overview: "Give wings to new worlds.", operate: "Stage Studio", learn: "Field Guide", festival: "Festival Lab", kit: "Wonderworks Starter Kit" };
+const contexts = { overview: "Overview", about: "About Us", operate: "Stage Studio", learn: "Field Guide", festival: "Festival Lab", kit: "Wonderworks Starter Kit" };
+const viewAliases = { home: "overview", story: "about", "about-us": "about", "our-story": "about", stage: "operate", studio: "operate", guide: "learn", "field-guide": "learn", lab: "festival", wonderworks: "kit", setup: "kit" };
+const pageTitles = { overview: "Give wings to new worlds.", about: "Our Story", operate: "Stage Studio", learn: "Field Guide", festival: "Festival Lab", kit: "Wonderworks Starter Kit" };
 function requestedView() {
   const id = location.hash.slice(1).toLowerCase();
   if (contexts[id]) return id;
@@ -109,7 +109,7 @@ $$('[data-close-seal]').forEach((button) => button.addEventListener("click", () 
 
 // The Overview approval card is a labelled creative example, never a project mutation.
 const heroIdeas = [
-  { cue: "“Place a carved jaguar-serpent guardian at the center of the courtyard and warm the lantern light.”", summary: "Adds a carved chimera sculpture at eye level, warms the lantern glow, and checks a comfortable viewing distance." },
+  { cue: "“Place a carved jaguar-serpent guardian at the center of the courtyard and warm the lantern light.”", summary: "Adds a carved guardian sculpture at eye level, warms the lantern glow, and checks a comfortable viewing distance." },
   { cue: "“Add a floating marigold light orb that chimes softly when a guest squeezes it in VR.”", summary: "Proposes a glowing orb, a gentle interaction cue, and a controller-reach check for the creative example." },
   { cue: "“Turn the rising copal smoke into a golden three-masted ship drifting across the room.”", summary: "Reimagines the smoke as a golden sailing ship and proposes a slow, comfortable drifting motion." },
 ];
