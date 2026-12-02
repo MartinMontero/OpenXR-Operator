@@ -21,6 +21,7 @@ Attributes = dict[str, str | None]
 Element = tuple[str, Attributes]
 UI_ROOT = Path(__file__).parents[1] / "src" / "openxr_operator" / "ui"
 CSS = (UI_ROOT / "static" / "style.css").read_text(encoding="utf-8")
+BRAND_CSS = (UI_ROOT / "static" / "brand.css").read_text(encoding="utf-8")
 
 
 class _PageParser(HTMLParser):
@@ -100,8 +101,10 @@ def _elements(page: list[Element], tag: str) -> list[Attributes]:
     return [attrs for element_tag, attrs in page if element_tag == tag]
 
 
-def _declarations(selector: str) -> dict[str, str]:
-    match = re.search(r"(?:^|\})\s*" + re.escape(selector) + r"\s*\{([^{}]*)\}", CSS)
+def _declarations(selector: str, stylesheet: str = CSS) -> dict[str, str]:
+    match = re.search(
+        r"(?:^|\})\s*" + re.escape(selector) + r"\s*\{([^{}]*)\}", stylesheet
+    )
     assert match, selector
     return {
         name.strip(): value.strip()
@@ -593,6 +596,18 @@ def test_light_and_dark_semantic_color_pairs_meet_wcag_aa() -> None:
             _contrast(_theme_color(theme, "--focus"), _theme_color(theme, "--surface"))
             >= 3
         )
+
+
+def test_launcher_cards_keep_copy_and_actions_in_separate_grid_areas() -> None:
+    card = _declarations(".kit-command-list>div", BRAND_CSS)
+    copy = _declarations(".kit-command-list>div>p", BRAND_CSS)
+    action = _declarations(".kit-command-list .button", BRAND_CSS)
+    assert card["display"] == "grid"
+    assert card["grid-template-columns"] == "minmax(0,1fr) auto"
+    assert copy["min-width"] == "0" and copy["overflow-wrap"] == "anywhere"
+    assert action["position"] == "static" and action["white-space"] == "nowrap"
+    mobile = BRAND_CSS.split("@media(max-width:600px)", 1)[1]
+    assert ".kit-command-list>div{grid-template-columns:1fr}" in mobile
 
 
 def test_focus_motion_targets_and_responsive_navigation_are_explicit() -> None:

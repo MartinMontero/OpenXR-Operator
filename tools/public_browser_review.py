@@ -475,6 +475,41 @@ def main() -> None:
             )
             in ("1e-05s", "0.00001s"),
         )
+        page.evaluate("document.documentElement.dataset.theme = 'light'")
+        for width, height, label in (
+            (1024, 768, "desktop-1024"),
+            (390, 844, "mobile"),
+        ):
+            page.set_viewport_size({"width": width, "height": height})
+            page.goto(f"{base}/#kit", wait_until="networkidle")
+            card_layout = page.locator(".kit-command-list>div").evaluate_all(
+                """cards => cards.map(card => {
+                    const frame = card.getBoundingClientRect();
+                    const copy = card.querySelector('p');
+                    const copyBox = copy.getBoundingClientRect();
+                    const actionBox = card.querySelector('.button').getBoundingClientRect();
+                    const overlaps = !(
+                        copyBox.right <= actionBox.left || actionBox.right <= copyBox.left ||
+                        copyBox.bottom <= actionBox.top || actionBox.bottom <= copyBox.top
+                    );
+                    return {
+                        copyContained: copyBox.left >= frame.left - 1 && copyBox.right <= frame.right + 1,
+                        actionContained: actionBox.left >= frame.left - 1 && actionBox.right <= frame.right + 1,
+                        separate: !overlaps,
+                        textUnclipped: copy.scrollWidth <= copy.clientWidth + 1 && copy.scrollHeight <= copy.clientHeight + 1,
+                        cardUnclipped: card.scrollWidth <= card.clientWidth + 1,
+                    };
+                })"""
+            )
+            check(
+                f"{label} launcher cards keep copy and actions separate and unclipped",
+                len(card_layout) == 2
+                and all(all(result.values()) for result in card_layout),
+                json.dumps(card_layout),
+            )
+            page.locator(".kit-launchers").screenshot(
+                path=str(out / f"{label}-launcher-cards.png")
+            )
         check(
             "no localhost task, approval, or status traffic",
             not any(
