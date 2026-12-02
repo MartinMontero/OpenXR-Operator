@@ -28,9 +28,27 @@ lens, copal smoke, and folkloric wings. Light/dark themes, reduced motion, seman
 focus indicators, responsive navigation, and existing token-authenticated assets remain.
 
 The prototype's Tailwind, Three.js, Google Fonts, and Phosphor CDN dependencies were not
-copied. All artwork, CSS, and JavaScript are served locally under the existing CSP. The
-Stage Studio illustration uses original inline SVG and small local interaction scripts;
-it does not need a third-party 3D runtime.
+copied. All artwork, CSS, and JavaScript are served locally under the existing CSP.
+The product identity is the Godot-rendered agave-enamel, aged-brass, and amber optical
+instrument in `tools/godot_logo/`. It appears as the Overview brand lockup and the
+Wonderworks emblem. The Overview’s creative-example card uses a dedicated 1600 × 500
+studio render of the same locally hosted guardian GLB shown in Stage Studio; the guardian
+is example artwork, not the product logo. Stage Studio renders that model with the vendored
+`model-viewer` runtime; Overview loads only the optimized WebP and needs no 3D runtime.
+`tools/render_stage_card.py` reproduces the guardian artwork locally without contacting an
+AI service.
+
+## Learning scenario renders
+
+The Field Guide has three distinct, locally hosted **2400 x 1350 WebP** scenes, one for each learning tab. Menu check shows the Settings panel, a controller ray on the Comfort toggle, and OFF to ON capture evidence. Place & press shows separate start/end controller poses, a smooth-approach path, primary input on the named spatial button, and pressed-state evidence. Room scan shows labeled room surfaces, a clear boundary, a bounded tabletop placement, and matching contact heights. Selecting a tab updates both the image and its detailed alt text; the loop steps never replace these with generic controller artwork.
+
+The reproducible Godot 4.7.1 source is in `tools/learning_scenes/`: procedural PBR geometry, embedded interfaces, and evidence overlays. It uses no stock photography, downloaded models, external textures, or generated anatomy. The obsolete close-up photograph and its photo-only generator are removed. See `tools/learning_scenes/README.md` for the three render commands.
+
+Edit the shared templates and assets under `operator/src/openxr_operator/ui/`, then run
+`uv run --project operator python tools/build_public_site.py`. The script renders the public
+template and copies the current CSS and brand files into `cloud/public/`. Its `--check` mode
+fails when that generated export is stale; a separate Cloudflare deployment is still needed
+to change the hosted site.
 
 ## Feature preservation map
 

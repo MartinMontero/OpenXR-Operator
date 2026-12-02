@@ -147,22 +147,23 @@ modelButtons.forEach((button) => button.addEventListener("click", () => {
   modelButtons.forEach((item) => { const yes = item === button; item.classList.toggle("active", yes); item.setAttribute("aria-pressed", String(yes)); });
   modelPanels.forEach((panel) => { panel.hidden = panel.dataset.modelPanel !== active; });
   $$(".arch-node").forEach((node) => node.classList.toggle("selected", node.classList.contains(active) || (active === "server" && node.classList.contains("proxy"))));
+  $$(".arch-addon").forEach((node) => node.classList.toggle("selected", active === "layer"));
 }));
 
 const scenarios = {
-  menu: { prompt: "Open the settings panel, select the comfort option, and verify the visible state with a capture.", steps: [
+  menu: { art: "scenario-menu.webp", alt: "Menu check simulation: a motion controller aims at the Comfort mode toggle in a Settings panel. An evidence card compares Comfort OFF before with ON after and calls for a fresh capture. No device commands are sent.", prompt: "Open the settings panel, select the comfort option, and verify the visible state with a capture.", steps: [
     ["Read the live scene.", "Find the menu canvas, inspect its buttons, and capture the starting state."],
     ["Choose the smallest useful action.", "Use the scene and session state to select a bounded menu interaction."],
     ["Aim, then activate.", "Move to the target and issue controller input. This simulation sends nothing."],
     ["Check the claim.", "Read the control again and compare before-and-after captures. A person checks clarity and comfort."],
   ]},
-  place: { prompt: "Move to the spatial button with a smooth pose, press the primary input, and verify its state plus a capture.", steps: [
+  place: { art: "scenario-place.webp", alt: "Place and press simulation: a translucent starting controller pose follows a dotted smooth-approach path to the final controller, whose ray targets the spatial Play Chapter button. Evidence lists a 12-sample 0.60-second move, primary input changing from false to true, and button.pressed equals true. No device commands are sent.", prompt: "Move to the spatial button with a smooth pose, press the primary input, and verify its state plus a capture.", steps: [
     ["Locate target and pose.", "Read the button, controller pose, and starting frame before moving."],
     ["Plan a smooth approach.", "Choose an interpolated pose rather than an unexplained jump."],
     ["Move and press.", "Set the pose, issue the primary button input, then read the resulting state."],
     ["Verify cause and effect.", "Compare pose, control state, and visual evidence. Do not infer unobserved qualities."],
   ]},
-  room: { prompt: "List the room surfaces and their semantic labels, choose one surface, and capture the intended placement.", steps: [
+  room: { art: "scenario-room.webp", alt: "Room scan simulation: a 3D room labels floor_01, wall_north and table_top, highlights a clear floor boundary and a bounded object placed on the table, and verifies the object bottom and tabletop height at 1.12 meters. No device commands are sent.", prompt: "List the room surfaces and their semantic labels, choose one surface, and capture the intended placement.", steps: [
     ["Read the room structure.", "List floors, walls, tables, furniture, poses, and semantic labels."],
     ["Choose a valid surface.", "Use spatial math and coordinate conversion to reason about placement."],
     ["Make the bounded change.", "Use the appropriate app or custom tool. In a live Godot workspace, review its approval card."],
@@ -175,6 +176,12 @@ let loopTimer = null;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 function paintLoop() {
   const scenario = scenarios[scenarioName];
+  const art = $("#scenario-art");
+  if (art && art.dataset.scenarioArt !== scenarioName) {
+    art.src = art.getAttribute("src").replace(/scenario-(menu|place|room)\.webp(?=\?|$)/, scenario.art);
+    art.alt = scenario.alt;
+    art.dataset.scenarioArt = scenarioName;
+  }
   const [title, copy] = scenario.steps[loopStep];
   $("#loop-step-label").textContent = `STEP ${loopStep + 1} · ${["OBSERVE", "DECIDE", "ACT", "VERIFY"][loopStep]}`;
   $("#loop-step-title").textContent = title; $("#loop-step-copy").textContent = copy;

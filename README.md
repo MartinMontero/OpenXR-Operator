@@ -76,11 +76,23 @@ Visit **<https://openxr-operator.these3remain.workers.dev>** (legacy deployment 
 The Starter Kit contains the real Godot quickstart and Engine tabs, which distinguish the available Godot installer from the Blender, Unity, and Unreal Engine roadmaps; selecting a roadmap engine does not enable a driver. To control a real project, install Magic Lantern on the machine running your Godot project. That private Stage Studio retains the loopback, token, Origin, and human-approval security contracts. Festival planner state and demo notes stay in the visitor's browser. See `docs/CLOUDFLARE.md` for the architecture, deployment, health endpoint, and verification commands.
 
 
-## Getting started (local project control, no cloud required)
+## Easiest setup: Wonderworks for Windows
+
+**No terminal, PowerShell, Git, GitHub account, system Python, or administrator access required.**
+
+1. Download **[WonderworksSetup.exe](https://github.com/MartinMontero/OpenXR-Operator/releases/latest/download/WonderworksSetup.exe)** on a 64-bit Windows 10/11 computer.
+2. Double-click the download, choose an install folder, and keep **Full setup** selected for the private AI assistant.
+3. Choose **Open Wonderworks**. The wizard starts the included Godot demo and opens Stage Studio in your browser.
+
+The wizard already contains the starter kit—there is no repository ZIP to extract. It downloads official Godot, Python/app dependencies, portable Ollama, and the private vision model directly, verifies tool checksums, and shows progress. The first setup needs internet and approximately **12 GB of free space**; the model and tools are large. Interrupted downloads can resume, and later launches reuse the installation.
+
+The app-only option skips Ollama and the model, but you must return to the wizard and finish AI setup before using the AI assistant. After the initial downloads, the default local-AI workflow does not require a hosted AI service. See [`launcher/README.md`](launcher/README.md) for the user guide, troubleshooting, build instructions, and limitations. macOS and Linux users can follow the manual instructions below.
+
+## Getting started (manual local project control, no cloud required)
 
 Everything runs on your machine. No account to create, no service to sign up for.
 
-### What you need installed
+### What manual setup requires
 
 - **Godot 4.7.1** — the open-source game engine ([godotengine.org](https://godotengine.org)). This is where your XR project lives.
 - **Python 3.11 or newer** — the language the agent runs on. Most systems have it; check with `python --version` in a terminal.

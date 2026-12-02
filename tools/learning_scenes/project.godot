@@ -1,0 +1,20 @@
+; Reproducible 3D artwork for the Field Guide learning scenarios.
+config_version=5
+
+[application]
+config/name="Magic Lantern Learning Scene Studio"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+window/size/viewport_width=2400
+window/size/viewport_height=1350
+window/size/window_width_override=1200
+window/size/window_height_override=675
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+anti_aliasing/quality/msaa_3d=3
+environment/defaults/default_clear_color=Color(0.035, 0.055, 0.065, 1)

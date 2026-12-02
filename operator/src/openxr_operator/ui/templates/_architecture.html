@@ -1,0 +1,23 @@
+<figure class="architecture-diagram" aria-labelledby="arch-title" aria-describedby="arch-desc">
+  <figcaption class="arch-caption"><div><span class="arch-kicker">THE LOCAL REQUEST PATH</span><h3 id="arch-title">One computer. Clear boundaries.</h3></div><span class="arch-local-badge"><span class="live-dot"></span>127.0.0.1 · loopback only</span></figcaption>
+  <p id="arch-desc" class="sr-only">In the Godot editor, enable the Magic Lantern add-on and run your project. The running project contains the add-on and may use OpenXR. The add-on connects to the Magic Lantern app through a token-checked WebSocket on loopback. You send instructions and approve changes through Stage Studio or an MCP client.</p>
+  <div class="arch-setup"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg><div><span>BEFORE THE CONNECTION</span><strong>Godot editor</strong><p>Open your project, enable the Magic Lantern add-on, then press <b>Play</b>.</p></div><small>Setup happens in the editor.<br>The live connection starts in the running project.</small></div>
+  <div class="arch-flow">
+    <article class="arch-node app selected">
+      <div class="arch-node-heading"><span class="arch-icon"><svg class="icon" aria-hidden="true"><use href="#i-cube"></use></svg></span><span>01 · YOUR PROJECT</span></div>
+      <h4>Running Godot project</h4><p>Your scenes and scripts. <strong>OpenXR</strong> is part of this project when you use XR—not a separate service.</p>
+      <div class="arch-addon"><span>INCLUDED INSIDE</span><strong>Magic Lantern add-on</strong><small>Inspects the scene and carries out approved requests.</small></div>
+    </article>
+    <div class="flow-link" aria-hidden="true"><span>Token-checked WebSocket</span><svg viewBox="0 0 90 24"><path class="flow-line" d="M10 12h70"/><path class="flow-arrow" d="M12 5 4 12l8 7M78 5l8 7-8 7"/></svg><code>127.0.0.1:9099</code></div>
+    <article class="arch-node proxy">
+      <div class="arch-node-heading"><span class="arch-icon"><svg class="icon" aria-hidden="true"><use href="#studio-mark"></use></svg></span><span>02 · LOCAL APP</span></div>
+      <h4>Magic Lantern app</h4><p>The Python app on this computer checks enabled tools, permissions, and each approval.</p><div class="arch-node-tags"><span>Local AI by default</span><span>Audit history</span></div>
+    </article>
+    <div class="flow-link flow-link-user" aria-hidden="true"><span>Instructions + decisions</span><svg viewBox="0 0 90 24"><path class="flow-line" d="M10 12h70"/><path class="flow-arrow" d="M12 5 4 12l8 7M78 5l8 7-8 7"/></svg><small>Your choice</small></div>
+    <article class="arch-node agent">
+      <div class="arch-node-heading"><span class="arch-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></span><span>03 · YOUR DECISION</span></div>
+      <h4>You stay in control</h4><p>Use <strong>Stage Studio</strong> in your browser or an <strong>MCP client</strong>. Read the exact request, then approve or reject it.</p><div class="arch-node-tags"><span>No auto-approve</span></div>
+    </article>
+  </div>
+  <p class="arch-footnote"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><span><strong>Localhost is the connection boundary.</strong> The public website cannot open this connection. A hosted AI model is used only if you explicitly choose one.</span></p>
+</figure>

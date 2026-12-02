@@ -122,6 +122,7 @@ def main() -> None:
             page.locator("#overview").is_visible()
             and "Give wings to" in page.locator("#overview-title").inner_text()
             and page.locator(".brand-approval-card").is_visible()
+            and page.locator("#overview .hero-brand-mark").is_visible()
             and page.locator(".invitation-grid article").count() == 3
             and page.locator(".pillar-list article").count() == 3
             and page.locator(".product-feature-grid article").count() == 6
@@ -222,14 +223,26 @@ def main() -> None:
             and "This public site does not run Godot or accept project changes."
             in page.locator("#get-started").inner_text(),
         )
-        logo = page.locator("#kit .kit-logo-3d")
+        logos = page.locator('img[src*="magic-lantern-3d"]')
         check(
-            "Godot-rendered 3D brand mark loads and the clip art is retired",
-            logo.evaluate(
-                "img => img.complete && img.naturalWidth === 1600 && "
-                "img.currentSrc.endsWith('/assets/brand/magic-lantern-3d.webp')"
+            "Godot-rendered lantern is the visible product identity",
+            logos.count() == 2
+            and logos.evaluate_all(
+                "images => images.every(img => img.complete && "
+                "img.naturalWidth === 1600 && img.naturalHeight === 1600 && "
+                "img.currentSrc.endsWith('/assets/brand/magic-lantern-3d.webp'))"
             )
-            and page.locator("#magic-lantern-emblem").count() == 0,
+            and page.locator("#kit .kit-logo-3d").is_visible(),
+        )
+        artwork = page.locator(".brand-approval-art")
+        check(
+            "Overview uses the detailed Stage Studio guardian artwork",
+            artwork.evaluate(
+                "img => img.complete && img.naturalWidth === 1600 && "
+                "img.naturalHeight === 500 && "
+                "img.currentSrc.endsWith('/assets/brand/stage-guardian.webp')"
+            )
+            and page.locator(".brand-approval-art").get_attribute("alt") == "",
         )
         check(
             "installation and source links are available",
@@ -307,6 +320,51 @@ def main() -> None:
             in page.locator("[data-model-panel='layer']").inner_text(),
         )
         check(
+            "architecture names the editor, project, add-on, app, and loopback",
+            page.locator("#mental-model .arch-node").count() == 3
+            and page.locator("#mental-model .arch-addon").count() == 1
+            and "Godot editor" in page.locator("#mental-model").inner_text()
+            and "Running Godot project" in page.locator("#mental-model").inner_text()
+            and "127.0.0.1" in page.locator("#mental-model").inner_text()
+            and "OpenXR" in page.locator("#mental-model").inner_text()
+            and "GODOT XR" not in page.locator("#mental-model").inner_text(),
+        )
+        art = page.locator("#scenario-art")
+        scenario_details = {
+            "menu": "Comfort mode toggle",
+            "place": "12-sample 0.60-second move",
+            "room": "object bottom and tabletop height at 1.12 meters",
+        }
+        scenario_sources: list[str] = []
+        for scenario, detail in scenario_details.items():
+            page.locator(f'[data-scenario="{scenario}"]').click()
+            art.scroll_into_view_if_needed()
+            art.evaluate("img => img.decode()")
+            source = art.get_attribute("src") or ""
+            scenario_sources.append(source)
+            check(
+                f"{scenario} loads distinct high-definition practical artwork",
+                art.evaluate(
+                    "img => img.complete && img.naturalWidth === 2400 && img.naturalHeight === 1350"
+                )
+                and source.endswith(f"/brand/scenario-{scenario}.webp")
+                and art.get_attribute("data-scenario-art") == scenario
+                and detail in (art.get_attribute("alt") or "")
+                and "No device commands are sent" in (art.get_attribute("alt") or ""),
+            )
+            page.locator(".loop-lab").screenshot(
+                path=str(out / f"desktop-interaction-{scenario}.png")
+            )
+        check(
+            "learning scenarios never reuse one generic image",
+            len(set(scenario_sources)) == 3
+            and page.locator(".controller-body").count() == 0,
+        )
+        page.locator('[data-scenario="menu"]').click()
+        art.evaluate("img => img.decode()")
+        page.locator(".loop-lab").screenshot(path=str(out / "desktop-interaction.png"))
+
+        check(
             "guide contains real commands, demo walkthrough, and documentation",
             "git clone https://github.com/MartinMontero/OpenXR-Operator.git"
             in page.locator("#guide-clone").text_content()
@@ -324,6 +382,9 @@ def main() -> None:
         page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
         page.wait_for_timeout(50)
         page.screenshot(path=str(out / "desktop-guide.png"), full_page=True)
+        page.locator("#mental-model").screenshot(
+            path=str(out / "desktop-architecture.png")
+        )
 
         page.locator('.primary-nav a[data-view-link="festival"]').click()
         page.locator("#participant-count").fill("25")
@@ -360,6 +421,22 @@ def main() -> None:
                     timeout=120000
                 )
             if view == "learn":
+                page.locator("#mental-model").screenshot(
+                    path=str(out / "mobile-architecture.png")
+                )
+                for scenario in scenario_details:
+                    page.locator(f'[data-scenario="{scenario}"]').click()
+                    mobile_art = page.locator("#scenario-art")
+                    mobile_art.scroll_into_view_if_needed()
+                    mobile_art.evaluate("img => img.decode()")
+                    page.locator(".loop-lab").screenshot(
+                        path=str(out / f"mobile-interaction-{scenario}.png")
+                    )
+                page.locator('[data-scenario="menu"]').click()
+                mobile_art.evaluate("img => img.decode()")
+                page.locator(".loop-lab").screenshot(
+                    path=str(out / "mobile-interaction.png")
+                )
                 page.locator("#setup .setup-steps details").evaluate_all(
                     "elements => elements.forEach(element => { element.open = true; })"
                 )
@@ -393,7 +470,7 @@ def main() -> None:
         page.emulate_media(reduced_motion="reduce")
         check(
             "reduced motion remains honored",
-            page.locator(".flow-line").first.evaluate(
+            page.locator(".flow-link>svg path").first.evaluate(
                 "e=>getComputedStyle(e).animationDuration"
             )
             in ("1e-05s", "0.00001s"),

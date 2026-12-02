@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') if public else url_for('static', filename='style.css', token=token) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='product.css') if public else url_for('static', filename='product.css', token=token) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') if public else url_for('static', filename='brand.css', token=token) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='guide.css') if public else url_for('static', filename='guide.css', token=token) }}">
   {% if public %}<link rel="stylesheet" href="{{ url_for('static', filename='stage.css') }}">{% endif %}
 </head>
 <body class="{{ 'public-deployment' if public else 'local-deployment' }}">

@@ -1,0 +1,48 @@
+name: wonderworks-launcher
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+
+jobs:
+  windows-setup:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
+        with:
+          enable-cache: true
+      - name: Test launcher
+        run: |
+          uv sync --frozen --project operator
+          uv run --project operator pytest -q launcher/tests
+          uv run --project operator ruff check launcher/src launcher/build.py launcher/entrypoint.py launcher/tests
+      - name: Build and smoke-test standalone executable
+        run: uv run --project operator --with-requirements launcher/requirements-build.txt python launcher/build.py
+      - name: Write release checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -Algorithm SHA256 dist/WonderworksSetup.exe).Hash.ToLowerInvariant()
+          Set-Content -NoNewline -Encoding ascii dist/WonderworksSetup.exe.sha256 "$hash  WonderworksSetup.exe`n"
+      - name: Upload build artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: WonderworksSetup-windows-x64
+          path: |
+            dist/WonderworksSetup.exe
+            dist/WonderworksSetup.exe.sha256
+          if-no-files-found: error
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" dist/WonderworksSetup.exe dist/WonderworksSetup.exe.sha256 --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" dist/WonderworksSetup.exe dist/WonderworksSetup.exe.sha256 \
+              --title "Wonderworks ${GITHUB_REF_NAME}" --generate-notes
+          fi

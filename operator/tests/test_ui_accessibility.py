@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TypeVar, cast
 
 from flask import render_template
+from PIL import Image
 
 from openxr_operator.approval import PlainLanguageDiff
 from openxr_operator.ui.app import create_app
@@ -409,7 +410,12 @@ def test_public_engine_tabs_show_real_availability_without_task_controls() -> No
     ]
     assert [a.get("tabindex") for a in tabs] == [None, "-1", "-1", "-1"]
     panels = [a for a in _elements(page, "div") if a.get("data-engine-panel")]
-    assert [a["data-engine-panel"] for a in panels] == ["godot", "blender", "unity", "unreal"]
+    assert [a["data-engine-panel"] for a in panels] == [
+        "godot",
+        "blender",
+        "unity",
+        "unreal",
+    ]
     assert "hidden" not in panels[0]
     assert "hidden" in panels[1] and "hidden" in panels[2] and "hidden" in panels[3]
     for tab in tabs:
@@ -463,31 +469,85 @@ def test_public_overview_is_brand_first_and_drops_hosting_claims() -> None:
     assert 'class="hosting-notice"' not in source
 
 
-def test_wonderworks_uses_the_godot_rendered_3d_brand_mark() -> None:
+def test_lantern_identity_and_guardian_artwork_have_separate_roles() -> None:
     source = _render_public()
     page = _parse(source)
-    image = _only(
-        [
-            attrs
-            for attrs in _elements(page, "img")
-            if attrs.get("class") == "kit-logo-3d"
-        ]
+    images = _elements(page, "img")
+    hero = _only([a for a in images if a.get("class") == "hero-brand-mark"])
+    kit = _only([a for a in images if a.get("class") == "kit-logo-3d"])
+    for image in (hero, kit):
+        assert image["src"] == "/static/brand/magic-lantern-3d.png"
+        assert image["width"] == "1600" and image["height"] == "1600"
+    assert kit["alt"]
+    assert (
+        sum(
+            a.get("srcset") == "/static/brand/magic-lantern-3d.webp"
+            for a in _elements(page, "source")
+        )
+        == 2
     )
-    assert image["src"] == "/static/brand/magic-lantern-3d.png"
-    assert image["alt"] and image["width"] == "1600" and image["height"] == "1200"
-    sources = _elements(page, "source")
-    assert any(
-        attrs.get("srcset") == "/static/brand/magic-lantern-3d.webp"
-        and attrs.get("type") == "image/webp"
-        for attrs in sources
-    )
-    assert "magic-lantern-emblem" not in source
+    guardian = _only([a for a in images if a.get("class") == "brand-approval-art"])
+    assert guardian["src"] == "/static/brand/stage-guardian.webp"
+    assert guardian["width"] == "1600" and guardian["height"] == "500"
+    assert 'class="kit-logo-mark"' not in source
 
     png = (UI_ROOT / "static" / "brand" / "magic-lantern-3d.png").read_bytes()
     webp = (UI_ROOT / "static" / "brand" / "magic-lantern-3d.webp").read_bytes()
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
-    assert struct.unpack(">II", png[16:24]) == (1600, 1200)
+    assert struct.unpack(">II", png[16:24]) == (1600, 1600)
     assert webp[:4] == b"RIFF" and webp[8:12] == b"WEBP"
+
+
+def test_local_architecture_is_explicit_and_has_no_fake_godot_xr_node() -> None:
+    source = _render_public()
+    for text in (
+        "Godot editor",
+        "Running Godot project",
+        "Magic Lantern add-on",
+        "Magic Lantern app",
+        "Token-checked WebSocket",
+        "127.0.0.1",
+        "OpenXR",
+        "Stage Studio",
+        "MCP client",
+        "No auto-approve",
+    ):
+        assert text in source
+    assert "GODOT XR" not in source
+    assert 'class="arch-node runtime"' not in source
+    assert 'id="arch-arrow"' not in source
+
+
+def test_each_learning_scenario_has_distinct_high_definition_practical_artwork() -> (
+    None
+):
+    source = _render_public()
+    page = _parse(source)
+    art = _only([a for a in _elements(page, "img") if a.get("id") == "scenario-art"])
+    assert art["src"] == "/static/brand/scenario-menu.webp"
+    assert art["width"] == "2400" and art["height"] == "1350"
+    assert art["data-scenario-art"] == "menu"
+    assert "Comfort mode toggle" in str(art["alt"])
+    assert "No device commands are sent" in str(art["alt"])
+    assert 'class="controller-body"' not in source
+
+    script = (UI_ROOT / "static" / "workspace.js").read_text(encoding="utf-8")
+    assert "art.dataset.scenarioArt !== scenarioName" in script
+    assert "art.alt = scenario.alt" in script
+    brand = UI_ROOT / "static" / "brand"
+    expected_details = {
+        "menu": "Comfort OFF before with ON after",
+        "place": "12-sample 0.60-second move",
+        "room": "object bottom and tabletop height at 1.12 meters",
+    }
+    for scenario, detail in expected_details.items():
+        filename = f"scenario-{scenario}.webp"
+        assert f'{scenario}: {{ art: "{filename}"' in script
+        assert detail in script
+        with Image.open(brand / filename) as image:
+            assert image.format == "WEBP"
+            assert image.size == (2400, 1350)
+    assert not (brand / "xr-interaction.webp").exists()
 
 
 def test_engine_tabs_use_accessible_keyboard_wiring_and_local_persistence() -> None:
