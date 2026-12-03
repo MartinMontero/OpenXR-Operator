@@ -231,8 +231,6 @@ def test_markup_has_no_inline_handlers_positive_tab_order_or_remote_assets() -> 
         for attrs in _elements(page, tag):
             address = attrs.get("href") if tag == "link" else attrs.get("src")
             if address is not None:
-
-
                 assert address.startswith("/") and not address.startswith("//")
     scripts = [a.get("src", "") for a in _elements(page, "script")]
     assert (
@@ -628,7 +626,9 @@ def test_handcrafted_identity_and_guardian_artwork_have_separate_roles() -> None
     for name, size in expected_sizes.items():
         with Image.open(UI_ROOT / "static" / "brand" / name) as image:
             assert image.size == size
-    assert (UI_ROOT / "static" / "brand" / "magic-lantern.ico").read_bytes()[:4] == b"\0\0\1\0"
+    assert (UI_ROOT / "static" / "brand" / "magic-lantern.ico").read_bytes()[
+        :4
+    ] == b"\0\0\1\0"
     assert 'rel="icon"' in source and 'href="data:,"' not in source
 
 

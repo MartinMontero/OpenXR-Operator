@@ -295,9 +295,9 @@ def main() -> None:
             and "This website is a preview; it cannot open your 3D world or change your files."
             in page.locator("#get-started").inner_text(),
         )
-        hero_mark = page.locator('img.hero-brand-mark')
-        crests = page.locator('img.card-artwork')
-        emblem = page.locator('img.about-lantern-image')
+        hero_mark = page.locator("img.hero-brand-mark")
+        crests = page.locator("img.card-artwork")
+        emblem = page.locator("img.about-lantern-image")
         check(
             "Handcrafted lantern, crest, and emblem replace the placeholder",
             hero_mark.count() == 1

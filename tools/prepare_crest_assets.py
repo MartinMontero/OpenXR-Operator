@@ -33,11 +33,15 @@ def background_color(image: Image.Image) -> tuple[int, int, int]:
         (width - width // 100 - 1, height - height // 100 - 1),
     )
     colors = [rgb.getpixel(point) for point in points]
-    return tuple(sum(color[channel] for color in colors) // len(colors) for channel in range(3))
+    return tuple(
+        sum(color[channel] for color in colors) // len(colors) for channel in range(3)
+    )
 
 
 def save_web_and_jpeg(image: Image.Image, stem: str) -> None:
-    image.convert("RGB").save(DESTINATION / f"{stem}.webp", "WEBP", quality=91, method=6)
+    image.convert("RGB").save(
+        DESTINATION / f"{stem}.webp", "WEBP", quality=91, method=6
+    )
     image.convert("RGB").save(
         DESTINATION / f"{stem}.jpg", "JPEG", quality=92, optimize=True, progressive=True
     )
@@ -45,14 +49,22 @@ def save_web_and_jpeg(image: Image.Image, stem: str) -> None:
 
 def prepare_emblem(source: Path) -> None:
     with Image.open(source) as image:
-        framed = ImageOps.exif_transpose(image).convert("RGB").resize((1400, 1400), RESAMPLING)
+        framed = (
+            ImageOps.exif_transpose(image)
+            .convert("RGB")
+            .resize((1400, 1400), RESAMPLING)
+        )
     save_web_and_jpeg(framed, "magic-lantern-emblem")
 
 
 def prepare_crest(source: Path) -> None:
     """Preserve the complete square crest inside a 3:2, full-bleed card render."""
     with Image.open(source) as image:
-        crest = ImageOps.exif_transpose(image).convert("RGB").resize((1024, 1024), RESAMPLING)
+        crest = (
+            ImageOps.exif_transpose(image)
+            .convert("RGB")
+            .resize((1024, 1024), RESAMPLING)
+        )
         color = background_color(image)
     landscape = Image.new("RGB", (1536, 1024), color)
     landscape.paste(crest, (256, 0))
@@ -85,7 +97,15 @@ def prepare_mark(source: Path) -> None:
     mark.save(
         DESTINATION / "magic-lantern.ico",
         "ICO",
-        sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
+        sizes=[
+            (16, 16),
+            (24, 24),
+            (32, 32),
+            (48, 48),
+            (64, 64),
+            (128, 128),
+            (256, 256),
+        ],
     )
 
 

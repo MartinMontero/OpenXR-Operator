@@ -15,7 +15,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER = ROOT / "launcher"
-APP_ICON = ROOT / "operator" / "src" / "magic_lantern" / "ui" / "static" / "brand" / "magic-lantern.ico"
+APP_ICON = (
+    ROOT
+    / "operator"
+    / "src"
+    / "magic_lantern"
+    / "ui"
+    / "static"
+    / "brand"
+    / "magic-lantern.ico"
+)
 EXCLUDED_PARTS = {
     ".git",
     ".godot",
