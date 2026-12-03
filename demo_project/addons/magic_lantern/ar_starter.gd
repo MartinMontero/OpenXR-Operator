@@ -60,10 +60,13 @@ func get_ar_status() -> Dictionary:
 		modes = xr.get_supported_environment_blend_modes()
 	var ar_modes: Array = []
 	for mode in modes:
-		if int(mode) in [
-			XRInterface.XR_ENV_BLEND_MODE_ADDITIVE,
-			XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND,
-		]:
+		if (
+			int(mode)
+			in [
+				XRInterface.XR_ENV_BLEND_MODE_ADDITIVE,
+				XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND,
+			]
+		):
 			ar_modes.append(mode)
 	var current_mode := int(xr.get_environment_blend_mode()) if initialized else -1
 	return {
@@ -74,11 +77,16 @@ func get_ar_status() -> Dictionary:
 		"ar_blend_modes": _blend_labels(ar_modes),
 		"current_blend_mode": _blend_label(current_mode) if initialized else "NONE",
 		"ar_blend_active":
-		initialized
-		and current_mode in [
-			XRInterface.XR_ENV_BLEND_MODE_ADDITIVE,
-			XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND,
-		],
+		(
+			initialized
+			and (
+				current_mode
+				in [
+					XRInterface.XR_ENV_BLEND_MODE_ADDITIVE,
+					XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND,
+				]
+			)
+		),
 		"transparent_background": get_viewport().transparent_bg,
 		"environment_configured": _has_environment(),
 		"last_error": last_error,

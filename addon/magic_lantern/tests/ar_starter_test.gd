@@ -24,12 +24,15 @@ func after() -> void:
 
 
 func test_ar_mode_prefers_alpha_blend_when_available() -> void:
-	var mode: int = ARStarter.choose_ar_blend_mode(
-		[
-			XRInterface.XR_ENV_BLEND_MODE_OPAQUE,
-			XRInterface.XR_ENV_BLEND_MODE_ADDITIVE,
-			XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND,
-		]
+	var mode: int = (
+		ARStarter
+		. choose_ar_blend_mode(
+			[
+				XRInterface.XR_ENV_BLEND_MODE_OPAQUE,
+				XRInterface.XR_ENV_BLEND_MODE_ADDITIVE,
+				XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND,
+			]
+		)
 	)
 	assert_int(mode).is_equal(XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND)
 
