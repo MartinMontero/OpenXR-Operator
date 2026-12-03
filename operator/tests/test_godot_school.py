@@ -24,7 +24,9 @@ def test_source_shelf_preserves_every_framework_reference() -> None:
     assert len(sources) == 117
     assert [source["id"] for source in sources] == list(range(1, 118))
     assert all(source["title"] for source in sources)
-    assert all(str(source["url"]).startswith(("https://", "http://")) for source in sources)
+    assert all(
+        str(source["url"]).startswith(("https://", "http://")) for source in sources
+    )
     assert {source["category"] for source in sources} == {
         "engine",
         "tutorials",
@@ -61,7 +63,7 @@ def test_school_retains_progressive_disclosure_and_practical_flows() -> None:
     assert "school-library-search" in school
     assert 'store.set("schoolReps"' in script
     assert 'store.set("schoolPersona"' in script
-    assert 'data-school-copy-practice' in school
+    assert "data-school-copy-practice" in school
 
 
 def test_public_export_includes_all_school_assets() -> None:
