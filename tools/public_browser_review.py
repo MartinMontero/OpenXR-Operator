@@ -165,7 +165,11 @@ def main() -> None:
             == "page"
             and page.locator("#about-page-title").is_visible()
             and len(about_text.split()) >= 700
-            and "roots in a tavern in Oaxaca" in about_text
+            and "2018 Oaxaca Film Festival" in about_text
+            and "Alebrije Worlds" in about_text
+            and "Tavern Studios" in about_text
+            and "roots in a tavern in Oaxaca" not in about_text
+            and "two inheritances behind the name" not in about_text
             and "names remain in folders" not in about_text
             and all(
                 page.locator(f"#{chapter}").count() == 1

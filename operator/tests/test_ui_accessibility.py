@@ -553,9 +553,11 @@ def test_about_us_is_a_complete_navigable_story_not_an_intro_paragraph() -> None
     for text in (
         "A light in the dark.",
         "a flame inside a light-tight body",
-        "roots in a tavern in Oaxaca",
-        "the lantern’s glowing wall and Oaxaca’s welcoming table",
-        "A warm shared table, not a developer-tool maze.",
+        "2018 Oaxaca Film Festival",
+        "Alebrije Worlds",
+        "Tavern Studios",
+        "Oaxaca’s place in the story is the film festival, not a particular tavern.",
+        "Powerful creative tools, not a developer-tool maze.",
         "AI assists. You author.",
         "Consent before change.",
         "Private by default.",
@@ -573,6 +575,8 @@ def test_about_us_is_a_complete_navigable_story_not_an_intro_paragraph() -> None
         assert text in about, text
     assert "names remain in folders" not in source
     assert "original name" not in source
+    assert "roots in a tavern in Oaxaca" not in about
+    assert "two inheritances behind the name" not in about
     assert 'class="kit-path-note"' not in source
     script = (UI_ROOT / "static" / "workspace.js").read_text(encoding="utf-8")
     assert 'about: "About Us"' in script

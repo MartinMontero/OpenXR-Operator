@@ -57,9 +57,12 @@ to change the hosted site.
   limits, and Field Guide callout. Its brand hero, interactive example approval, three-beat
   invitation, three plain-English pillars, and short story introduction lead into About Us.
 - **About Us:** develops the full Magic Lantern story across six readable chapters: the historic
-  lantern, the tavern in Oaxaca, and communal gatherings, the wish behind the project, its creative and privacy
-  principles, the four parts of the experience, the value and limits of creative records, and
-  an honest account of the current beta. Includes chapter deep links and a community invitation.
+  lantern; the documented lineage from the 2018 Oaxaca Film Festival through Alebrije Worlds to
+  Tavern Studios; the wish behind the project; its creative and privacy principles; the four parts
+  of the experience; the value and limits of creative records; and an honest account of the current
+  beta. Oaxaca's place in that history is the film festival, while Tavern Studios' tavern metaphor
+  refers to gathering places generally—not to a specific tavern in Oaxaca. Includes chapter deep
+  links and a community invitation.
 - **Local Stage Studio:** retains the native task form and examples, running states,
   progress stepper, exact-change approval/rejection forms, unverified rationale disclosure,
   result/error/empty states, safety card, operational guidance, status polling, and tour.
