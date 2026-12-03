@@ -11,6 +11,8 @@
   opt-in ADB alpha-blend MR capture fallback.
 - Descriptor-aware custom app tools in the demo, with fail-closed `custom_tools`
   capability checks and plain-language approval for mutations.
+- Reusable Godot AR/VR passthrough starter with runtime blend-mode inspection, fail-closed
+  `ALPHA_BLEND`/`ADDITIVE` setup, and approved demo custom tools for AR/VR switching.
 - Stdio MCP JSON-RPC bridge with typed built-in and dynamic tools, human elicitation,
   and hash-chained audit records for every invocation.
 
@@ -23,7 +25,7 @@
 
 ### Preserved limits
 - `layer/` and T1 exact headset-compositor capture remain separate D-04/W6 scope.
-- Physical OpenXR headset and vendor-specific room-entity behavior still require
+- Physical OpenXR headset, AR passthrough, and vendor-specific room-entity behavior still require
   runtime acceptance; passing desktop/headless tests are not represented as that proof.
 
 ## v1.0.0 — 2026-11-29

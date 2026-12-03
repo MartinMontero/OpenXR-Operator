@@ -56,9 +56,9 @@ themeButton?.addEventListener("click", () => {
 // Hash navigation keeps deep links and works as ordinary anchors without JavaScript.
 const views = $$('[data-view]');
 const publicWorkspace = document.body.classList.contains("public-deployment");
-const contexts = { overview: "Overview", about: "About Us", operate: "Stage Studio", learn: "Field Guide", festival: "Festival Lab", kit: "Wonderworks Starter Kit" };
-const viewAliases = { home: "overview", story: "about", "about-us": "about", "our-story": "about", stage: "operate", studio: "operate", guide: "learn", "field-guide": "learn", lab: "festival", wonderworks: "kit", setup: "kit" };
-const pageTitles = { overview: "Give wings to new worlds.", about: "Our Story", operate: "Stage Studio", learn: "Field Guide", festival: "Festival Lab", kit: "Wonderworks Starter Kit" };
+const contexts = { overview: "Overview", about: "About Us", operate: "Stage Studio", learn: "Field Guide", school: "Godot School", festival: "Festival Lab", kit: "Wonderworks Starter Kit" };
+const viewAliases = { home: "overview", story: "about", "about-us": "about", "our-story": "about", stage: "operate", studio: "operate", guide: "learn", "field-guide": "learn", "godot-school": "school", academy: "school", lab: "festival", wonderworks: "kit", setup: "kit" };
+const pageTitles = { overview: "Give wings to new worlds.", about: "Our Story", operate: "Stage Studio", learn: "Field Guide", school: "Godot School", festival: "Festival Lab", kit: "Wonderworks Starter Kit" };
 function requestedView() {
   const id = location.hash.slice(1).toLowerCase();
   if (contexts[id]) return id;

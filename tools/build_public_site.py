@@ -72,8 +72,11 @@ def build(destination: Path) -> None:
         "brand.css",
         "about.css",
         "guide.css",
+        "school.css",
         "stage.css",
         "workspace.js",
+        "school-resources.js",
+        "school.js",
         "stage.js",
         "stage3d.js",
     ):

@@ -416,6 +416,28 @@ def main() -> None:
             and "OpenXR" in page.locator("#mental-model").inner_text()
             and "GODOT XR" not in page.locator("#mental-model").inner_text(),
         )
+        page.locator('.chapter-nav a[href="#ar-studio"]').click()
+        check(
+            "AR studio deep link works",
+            page.url.endswith("#ar-studio") and page.locator("#ar-studio").is_visible(),
+        )
+        ar_copy = page.locator("#ar-studio").inner_text()
+        check(
+            "AR creator workflow is concrete and honest",
+            all(
+                text in ar_copy
+                for text in (
+                    "ar_starter.gd",
+                    "get_ar_status",
+                    "set_ar_blend_mode",
+                    "ALPHA_BLEND",
+                    "ADDITIVE",
+                    "human approval",
+                    "Passthrough is hardware-dependent.",
+                    "they do not prove physical passthrough",
+                )
+            ),
+        )
         art = page.locator("#scenario-art")
         scenario_details = {
             "menu": "Comfort mode toggle",

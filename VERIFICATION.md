@@ -3,6 +3,30 @@
 Executed evidence only. States: CONFIRMED / INFERRED / BLOCKED / NOT ATTEMPTED / UNTESTED.
 Run artifacts live under `runs/` (git-ignored); this file records what ran and where the log is.
 
+## Loop 2026-12-03 — AR creator workflow
+
+- **CONFIRMED:** `addon/magic_lantern/ar_starter.gd` selects `ALPHA_BLEND`, then
+  `ADDITIVE`, only from modes reported by an initialized XR interface; it configures the
+  viewport/`WorldEnvironment` and returns a named failure when AR is unavailable. The
+  demo exposes read-only `get_ar_status` and approval-gated `set_ar_blend_mode` custom
+  tools without changing Wire Protocol v4 or its permission model.
+- **CONFIRMED:** Godot 4.7.1 gdUnit4 non-render suite **66 tests, 0 errors/failures**
+  (`runs/ar-gdunit.log`) and real-render suite **5 tests, 0 errors/failures**
+  (`runs/ar-gdunit-render.log`). Canonical/demo AR sources and tests are byte-identical.
+- **CONFIRMED:** operator suite **267 passed, 2 skipped**; launcher suite **17 passed**;
+  Ruff passed for operator, changed tools, and launcher. `npm run check --prefix cloud`
+  passed the fresh public export, Worker types, and production build.
+- **CONFIRMED:** local built-Worker Chrome review **55/55**, including AR deep links,
+  concrete setup guidance, hardware limits, and existing mobile overflow checks; no
+  JavaScript/CSP errors (`runs/ar-public-review/`).
+- **CONFIRMED:** `WonderworksSetup.exe` rebuilt and both `--smoke-test` and
+  `--gui-smoke-test` passed. The embedded kit contains all five checked AR/demo files;
+  report and run artifacts are excluded.
+- **NOT ATTEMPTED:** physical AR/VR headset execution, video passthrough, plane detection,
+  meshing, occlusion, persistent-anchor behavior, exact headset-compositor capture,
+  device-specific export acceptance, comfort, or real-room safety. The implemented helper
+  and automated tests are not represented as those proofs.
+
 ## Loop 2026-12-01 — Make3D guardian and interactive Stage Studio
 
 - **CONFIRMED:** Kimi 3D Make exported the original Alebrije Guardian as a 6.98 MB GLB

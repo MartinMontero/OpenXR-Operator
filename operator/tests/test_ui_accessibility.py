@@ -234,9 +234,11 @@ def test_markup_has_no_inline_handlers_positive_tab_order_or_remote_assets() -> 
                 assert address.startswith("/") and not address.startswith("//")
     scripts = [a.get("src", "") for a in _elements(page, "script")]
     assert (
-        len(scripts) == 2
-        and scripts[0].startswith("/static/workspace.js")
-        and scripts[1].startswith("/static/status.js")
+        len(scripts) == 4
+        and scripts[0].startswith("/static/school-resources.js")
+        and scripts[1].startswith("/static/workspace.js")
+        and scripts[2].startswith("/static/school.js")
+        and scripts[3].startswith("/static/status.js")
     )
     main = _only(_elements(page, "main"))
     assert main.get("data-state") == "idle"
@@ -257,7 +259,7 @@ def test_public_stage_preview_keeps_csp_and_demo_boundaries() -> None:
         attrs["data-view"]
         for attrs in _elements(page, "section")
         if attrs.get("data-view")
-    } == {"overview", "about", "operate", "learn", "festival", "kit"}
+    } == {"overview", "about", "operate", "learn", "school", "festival", "kit"}
     for tag, attrs in page:
         assert not any(name.lower().startswith("on") for name in attrs)
         if tag in {"link", "script", "img", "iframe"}:
@@ -268,7 +270,9 @@ def test_public_stage_preview_keeps_csp_and_demo_boundaries() -> None:
                 assert address.startswith("/") and not address.startswith("//")
     scripts = [attrs.get("src", "") for attrs in _elements(page, "script")]
     assert scripts == [
+        "/static/school-resources.js",
         "/static/workspace.js",
+        "/static/school.js",
         "/static/vendor/model-viewer.min.js",
         "/static/stage.js",
         "/static/stage3d.js",
@@ -347,7 +351,7 @@ def test_workspace_contains_visual_learning_and_honest_source_boundaries() -> No
         "No device commands are sent",
         "Explore eight live XR tool groups.",
         "Magic Lantern’s native Godot 4 addon and Wire Protocol v4",
-        "Physical headset behavior, exact compositor output, and vendor-specific room extensions remain runtime acceptance checks",
+        "Physical AR passthrough and headset behavior, exact compositor output, and vendor-specific room extensions remain runtime acceptance checks",
         "Download, install, and make your first change.",
         "Try the workflow before using your own project.",
         "Godot works today. Three more engines are planned.",
@@ -498,6 +502,34 @@ def test_overview_copy_is_plain_practical_and_keeps_important_limits() -> None:
         "not an automatic video reel",
     ):
         assert text in overview, text
+
+
+def test_ar_creator_workflow_is_first_class_and_honest() -> None:
+    source = _render_public()
+    for text in (
+        "3D, AR, and VR storytelling studio",
+        "Godot 3D, AR, or VR world",
+        "Create for AR and VR",
+        'id="ar-studio"',
+        "Place new ideas in the real world.",
+        "ar_starter.gd",
+        "get_ar_status",
+        "set_ar_blend_mode",
+        "switch_to_ar()",
+        "switch_to_vr()",
+        "ALPHA_BLEND",
+        "ADDITIVE",
+        "custom_tools",
+        "human approval",
+        "Passthrough is hardware-dependent.",
+        "they do not prove physical passthrough, plane detection, meshing, occlusion, persistent anchors",
+    ):
+        assert text in source, text
+    assert (
+        'href="https://docs.godotengine.org/en/stable/tutorials/xr/ar_passthrough.html"'
+        in source
+    )
+    assert 'href="#ar-studio"' in source
 
 
 def test_public_overview_is_brand_first_and_drops_hosting_claims() -> None:
@@ -756,7 +788,7 @@ def test_focus_motion_targets_and_responsive_navigation_are_explicit() -> None:
     )
     assert (
         "@media(max-width:600px)" in CSS
-        and ".primary-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}"
+        and ".primary-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}"
         in (UI_ROOT / "static" / "brand.css").read_text(encoding="utf-8")
     )
     assert "@media(prefers-color-scheme:dark)" in CSS

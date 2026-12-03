@@ -2,7 +2,7 @@
 
 **Give wings to new worlds.**
 
-Magic Lantern is a warm, local-first 3D and VR storytelling studio for Godot. Its **Stage Studio** watches your running application, understands what's in it, and acts on your direction — moving controllers, navigating menus, writing and fixing code — while you stay in charge. You describe what you want in plain language. It proposes every change in plain language. Nothing happens until you approve it (D-14). Read-only observation and spatial math stay approval-free; every mutation requires a human decision.
+Magic Lantern is a warm, local-first 3D, AR, and VR storytelling studio for Godot. Its **Stage Studio** watches your running application, understands what's in it, and acts on your direction — moving controllers, navigating menus, writing and fixing code — while you stay in charge. You describe what you want in plain language. It proposes every change in plain language. Nothing happens until you approve it (D-14). Read-only observation and spatial math stay approval-free; every mutation requires a human decision.
 
 **The Wonderworks Starter Kit** is Magic Lantern's free offline companion pack: the Godot bridge, local agent, demo scene, and private vision-model setup. Wonderworks is part of Magic Lantern, not a separate sponsor or parent brand.
 
@@ -164,6 +164,26 @@ Replace `<your-project>` with the path to your Godot project folder and `<path-t
 **Step 5 — Open the web interface.**
 The terminal prints a URL like `http://127.0.0.1:5000/?token=...` — open it in your browser. This is where you describe what you want and approve or reject each action card. The interface runs entirely locally; it never contacts any external server.
 
+### Build augmented reality experiences with Godot
+
+Magic Lantern can help create **AR passthrough experiences as well as 3D and VR scenes**. The reusable [`addon/magic_lantern/ar_starter.gd`](addon/magic_lantern/ar_starter.gd) helper follows [Godot's official AR / Passthrough guide](https://docs.godotengine.org/en/stable/tutorials/xr/ar_passthrough.html): it prefers `ALPHA_BLEND`, falls back to `ADDITIVE` for see-through devices, configures the viewport and `WorldEnvironment`, and returns an explicit error when the initialized XR runtime supports neither AR blend mode.
+
+To use the helper in a Godot project:
+
+1. Configure the project's normal `XROrigin3D`, `XRCamera3D`, OpenXR interface, and target-device export settings.
+2. Add a `WorldEnvironment` with an `Environment` resource. Attach `addons/magic_lantern/ar_starter.gd` to a sibling `Node` and set its `environment_path` to the `WorldEnvironment`.
+3. Call `switch_to_ar()` or `switch_to_vr()` from an approved project script. Inspect `get_ar_status()` for the runtime's supported modes, current mode, viewport state, and the last error instead of assuming that a headset supports passthrough.
+4. Add your virtual objects and interactions, then use Magic Lantern's scene inspection, spatial queries, anchor discovery, controller/hand input, and captures to iterate. Keep the normal human approval for every mutation.
+
+The included demo wires this helper into two validated custom tools:
+
+- **`get_ar_status`** is read-only and reports AR support without changing the scene.
+- **`set_ar_blend_mode`** accepts `ar` or `vr`; it requires the `custom_tools` capability and a separate human approval. MCP clients see these as `xr_custom_get_ar_status` and `xr_custom_set_ar_blend_mode`.
+
+Try asking the local Stage Studio to **inspect AR support**, then—on an initialized, compatible runtime—ask it to **switch to AR** and review the approval. To expose the same narrow tools in your own project, follow `demo_project/demo_tools.gd`; the reusable helper does not silently install a new remote command into every project.
+
+**AR limits:** automated Godot tests cover blend-mode selection, viewport/environment configuration, custom-tool validation, and failure without an initialized XR runtime. They are not physical passthrough acceptance tests. Video-passthrough devices may require Godot's OpenXR vendors plugin and platform-specific export settings. Plane detection, meshing, occlusion, persistent anchors, exact headset capture, comfort, and real-room safety remain device/runtime work and must not be inferred from this starter.
+
 ### Wire Protocol v4 and MCP
 
 The Godot addon and Python driver use **Wire Protocol v4**. The local agent can inspect
@@ -191,8 +211,8 @@ must separately request it on `xr_capture_view`.
 A Godot node joins `magic_lantern_tools` and implements
 `get_magic_lantern_tools()` plus `call_magic_lantern_tool(name, args)` to expose app-specific
 MCP tools. Descriptors carry a name, description, object JSON Schema, and `mutating` flag.
-A missing flag is treated as mutating. The demo's `get_stage_summary` is read-only;
-`reset_demo_stage` requires `custom_tools` and approval.
+A missing flag is treated as mutating. The demo's `get_stage_summary` and `get_ar_status` are read-only;
+`reset_demo_stage` and `set_ar_blend_mode` require `custom_tools` and approval.
 
 ### Running a scripted flow (no AI model contacted)
 

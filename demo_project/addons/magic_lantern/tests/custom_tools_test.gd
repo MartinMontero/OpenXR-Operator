@@ -24,7 +24,7 @@ func test_demo_tools_are_discovered_with_owner_and_mutability() -> void:
 	_with_demo()
 	var reply: Dictionary = _server._list_custom_tools()
 	assert_bool(reply["ok"]).is_true()
-	assert_array(reply["tools"]).has_size(2)
+	assert_array(reply["tools"]).has_size(4)
 	assert_str(reply["tools"][0]["node_path"]).is_equal("/root/Main/DemoTools")
 	assert_bool(reply["tools"][0]["mutating"]).is_false()
 	assert_bool(reply["tools"][1]["mutating"]).is_true()
@@ -64,6 +64,40 @@ func test_mutating_demo_tool_executes_only_after_validation() -> void:
 	assert_bool(reply["ok"]).is_true()
 	assert_bool(reply["mutating"]).is_true()
 	assert_str(label.text).is_equal("STATUS: IDLE")
+
+
+func test_ar_status_is_read_only_and_truthful_without_xr() -> void:
+	_with_demo()
+	var reply: Dictionary = _server._call_custom_tool(
+		{"tool_name": "get_ar_status", "arguments": {}}
+	)
+	assert_bool(reply["ok"]).is_true()
+	assert_bool(reply["mutating"]).is_false()
+	assert_bool(reply["result"]["ok"]).is_true()
+	assert_bool(reply["result"]["ar_supported"]).is_false()
+	assert_bool(reply["result"]["ar_blend_active"]).is_false()
+	assert_str(reply["result"]["current_blend_mode"]).is_equal("NONE")
+
+
+func test_ar_mode_schema_rejects_unknown_modes_before_mutation() -> void:
+	_with_demo()
+	var reply: Dictionary = _server._call_custom_tool(
+		{"tool_name": "set_ar_blend_mode", "arguments": {"mode": "automatic"}}
+	)
+	assert_bool(reply["ok"]).is_false()
+	assert_str(reply["error"]).contains("not an allowed value")
+
+
+func test_ar_mode_switch_reports_an_unavailable_runtime_without_pretending() -> void:
+	_with_demo()
+	var reply: Dictionary = _server._call_custom_tool(
+		{"tool_name": "set_ar_blend_mode", "arguments": {"mode": "ar"}}
+	)
+	assert_bool(reply["ok"]).is_true()
+	assert_bool(reply["mutating"]).is_true()
+	assert_bool(reply["result"]["ok"]).is_false()
+	assert_bool(reply["result"]["ar_blend_active"]).is_false()
+	assert_str(reply["result"]["last_error"]).contains("not initialized")
 
 
 func test_scene_serialization_includes_3d_bounds_and_control_state() -> void:

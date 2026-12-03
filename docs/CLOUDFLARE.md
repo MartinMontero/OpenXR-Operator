@@ -7,7 +7,7 @@
 - **Worker name:** `magic-lantern`
 - **Source:** <https://github.com/MartinMontero/Magic-Lantern>
 
-The Worker serves the product overview, expanded About Us story, Godot quickstart, Field guide, Festival Lab,
+The Worker serves the product overview, expanded About Us story, Godot quickstart, AR/passthrough guide, Field guide, Godot School, Festival Lab,
 static assets, and health endpoint. No custom domain or Cloudflare zone is changed by this
 deployment.
 
@@ -100,10 +100,10 @@ uv run --project operator --with playwright python tools/public_browser_review.p
 ```
 
 The review checks health, headers, read-only mutation behavior, real 404s, public honesty
-markers, About Us chapter deep links, installation links, all four engine tabs, keyboard navigation, selection persistence
+markers, About Us chapter deep links, AR studio deep links and hardware limits, installation links, all four engine tabs, keyboard navigation, selection persistence
 without task execution, navigation, simulations, planner math and persistence, mobile overflow
 (including both roadmap panels), reduced motion, local-only request absence, and browser/CSP
-errors. The current local result is **53/53 checks passed**, including the complete About Us story, handcrafted emblem/crest artwork, browser icons, and distinct 2400 x 1350
+errors. The current local result is **55/55 checks passed**, including the complete About Us story, AR studio guidance and hardware limits, handcrafted emblem/crest artwork, browser icons, and distinct 2400 x 1350
 artwork and accessible descriptions for all three learning scenarios. Screenshots and results go to the
 ignored `runs/public-review/` directory (or the explicit `--out` directory). Playwright is
 transient verification tooling, not a runtime dependency.

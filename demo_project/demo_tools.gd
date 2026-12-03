@@ -6,6 +6,12 @@ const _SUMMARY_SCHEMA := {
 	"properties": {},
 	"additionalProperties": false,
 }
+const _AR_MODE_SCHEMA := {
+	"type": "object",
+	"properties": {"mode": {"type": "string", "enum": ["ar", "vr"]}},
+	"required": ["mode"],
+	"additionalProperties": false,
+}
 
 
 func _ready() -> void:
@@ -26,10 +32,22 @@ func get_magic_lantern_tools() -> Array:
 			"mutating": true,
 			"parameters": _SUMMARY_SCHEMA,
 		},
+		{
+			"name": "get_ar_status",
+			"description": "Read XR runtime blend modes and whether AR passthrough is available.",
+			"mutating": false,
+			"parameters": _SUMMARY_SCHEMA,
+		},
+		{
+			"name": "set_ar_blend_mode",
+			"description": "Switch between AR passthrough and opaque VR after approval; report unsupported runtimes honestly.",
+			"mutating": true,
+			"parameters": _AR_MODE_SCHEMA,
+		},
 	]
 
 
-func call_magic_lantern_tool(tool_name: String, _args: Dictionary) -> Variant:
+func call_magic_lantern_tool(tool_name: String, args: Dictionary) -> Variant:
 	match tool_name:
 		"get_stage_summary":
 			return _summary()
@@ -42,8 +60,41 @@ func call_magic_lantern_tool(tool_name: String, _args: Dictionary) -> Variant:
 				if controller != null:
 					controller.transform = Transform3D.IDENTITY
 			return _summary()
+		"get_ar_status":
+			return _ar_status()
+		"set_ar_blend_mode":
+			return _set_ar_blend_mode(str(args.get("mode", "")))
 		_:
 			return {"error": "unknown demo tool: %s" % tool_name}
+
+
+func _ar_starter() -> Node:
+	return get_parent().get_node_or_null("ARStarter")
+
+
+func _ar_status() -> Dictionary:
+	var starter := _ar_starter()
+	if starter == null:
+		return {"ok": false, "error": "ARStarter is not present in the demo scene"}
+	var status: Dictionary = starter.call("get_ar_status")
+	status["ok"] = true
+	return status
+
+
+func _set_ar_blend_mode(mode: String) -> Dictionary:
+	var starter := _ar_starter()
+	if starter == null:
+		return {"ok": false, "error": "ARStarter is not present in the demo scene"}
+	var enabled := false
+	if mode == "ar":
+		enabled = bool(starter.call("switch_to_ar"))
+	elif mode == "vr":
+		enabled = bool(starter.call("switch_to_vr"))
+	else:
+		return {"ok": false, "error": "mode must be 'ar' or 'vr'"}
+	var status: Dictionary = starter.call("get_ar_status")
+	status["ok"] = enabled
+	return status
 
 
 func _summary() -> Dictionary:

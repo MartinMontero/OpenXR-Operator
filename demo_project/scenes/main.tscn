@@ -1,7 +1,10 @@
-[gd_scene load_steps=3 format=3 uid="uid://magiclantern_main"]
+[gd_scene load_steps=5 format=3 uid="uid://magiclantern_main"]
 
 [ext_resource type="Script" path="res://magic_lantern_harness.gd" id="1_harness"]
 [ext_resource type="Script" path="res://demo_tools.gd" id="2_demo_tools"]
+[ext_resource type="Script" path="res://addons/magic_lantern/ar_starter.gd" id="3_ar_starter"]
+
+[sub_resource type="Environment" id="Environment_main"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_harness")
@@ -24,6 +27,12 @@ tracker = &"left_hand"
 
 [node name="ControllerRight" type="XRController3D" parent="World/XROrigin"]
 tracker = &"right_hand"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="ARStarter" type="Node" parent="."]
+script = ExtResource("3_ar_starter")
 
 [node name="DemoTools" type="Node" parent="."]
 script = ExtResource("2_demo_tools")

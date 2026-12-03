@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17121c">
-  <meta name="description" content="Magic Lantern is a warm, private 3D and VR storytelling studio for Godot. Give wings to new worlds, one approved change at a time.">
+  <meta name="description" content="Magic Lantern is a warm, private 3D, AR, and VR storytelling studio for Godot. Give wings to new worlds, one approved change at a time.">
   <title>Magic Lantern — Give wings to new worlds.</title>
   <link rel="icon" href="{{ url_for('static', filename='brand/magic-lantern.ico') if public else url_for('static', filename='brand/magic-lantern.ico', token=token) }}" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='brand/favicon-32.png') if public else url_for('static', filename='brand/favicon-32.png', token=token) }}">
@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') if public else url_for('static', filename='brand.css', token=token) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='about.css') if public else url_for('static', filename='about.css', token=token) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='guide.css') if public else url_for('static', filename='guide.css', token=token) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='school.css') if public else url_for('static', filename='school.css', token=token) }}">
   {% if public %}<link rel="stylesheet" href="{{ url_for('static', filename='stage.css') }}">{% endif %}
 </head>
 <body class="{{ 'public-deployment' if public else 'local-deployment' }}">
@@ -29,6 +30,7 @@
         <a href="#about" data-view-link="about" aria-label="About Us"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg><span>About Us<small>The full Magic Lantern story</small></span></a>
         <a href="#operate" data-view-link="operate" aria-label="Stage Studio"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span>Stage Studio<small>{{ 'Explore an interactive example' if public else 'Your live Godot workspace' }}</small></span></a>
         <a href="#learn" data-view-link="learn" aria-label="Field Guide"><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg><span>Field Guide<small>Tips, tools, and examples</small></span></a>
+        <a href="#school" data-view-link="school" aria-label="Godot School"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg><span>Godot School<small>Learn, make, and master</small></span></a>
         <a href="#festival" data-view-link="festival" aria-label="Festival Lab"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><span>Festival Lab<small>Plan a shared experience</small></span></a>
         <a href="#kit" data-view-link="kit" aria-label="Wonderworks Starter Kit"><svg class="icon" aria-hidden="true"><use href="#i-cube"></use></svg><span>Starter Kit<small>Meet Wonderworks</small></span></a>
       </nav>
@@ -56,6 +58,7 @@
         {% include "_about.html" %}
         {% include "_operate.html" %}
         {% include "_learn.html" %}
+        {% include "_school.html" %}
         {% include "_festival.html" %}
         {% include "_kit.html" %}
       </main>
@@ -66,7 +69,7 @@
     <div class="dialog-top"><span class="eyebrow">60-second orientation</span><button class="icon-button" type="button" data-close-tour aria-label="Close tour"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
     <div class="tour-visual" aria-hidden="true"><svg class="icon"><use href="#studio-mark"></use></svg><span></span><svg class="icon"><use href="#i-shield"></use></svg><span></span><svg class="icon"><use href="#i-check"></use></svg></div>
     {% if public %}
-    <div data-tour-slide="0"><p class="step-kicker">01 / 03 → MEET MAGIC LANTERN</p><h2 id="tour-title">Give wings to new worlds.</h2><p>Magic Lantern is a creative home for Godot storytelling. Stage Studio shows the approval loop; Field Guide and Festival Lab help you learn and gather.</p></div>
+    <div data-tour-slide="0"><p class="step-kicker">01 / 03 → MEET MAGIC LANTERN</p><h2 id="tour-title">Give wings to new worlds.</h2><p>Magic Lantern is a creative home for Godot storytelling. Stage Studio shows the approval loop; Godot School builds practical skills; Festival Lab helps you gather.</p></div>
     <div data-tour-slide="1" hidden><p class="step-kicker">02 / 03 → TRY THE STAGE</p><h2>Explore the example, then start small.</h2><p>The public Stage Studio is an interactive illustration, not a live headset session. Follow the Wonderworks quickstart to connect the installed app to your own project.</p></div>
     <div data-tour-slide="2" hidden><p class="step-kicker">03 / 03 → MAKE IT YOURS</p><h2>Direct, review, and keep the evidence.</h2><p>Approve only the changes you want, verify the result in your scene, and keep the run record. Your creative judgment stays in the loop.</p></div>
     {% else %}
@@ -85,7 +88,9 @@
     <button class="button primary" type="button" data-close-seal>Back to the studio</button>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="{{ url_for('static', filename='school-resources.js') if public else url_for('static', filename='school-resources.js', token=token) }}" defer></script>
   <script src="{{ url_for('static', filename='workspace.js') if public else url_for('static', filename='workspace.js', token=token) }}" defer></script>
+  <script src="{{ url_for('static', filename='school.js') if public else url_for('static', filename='school.js', token=token) }}" defer></script>
   {% if public %}<script type="module" src="{{ url_for('static', filename='vendor/model-viewer.min.js') }}"></script><script src="{{ url_for('static', filename='stage.js') }}" defer></script><script src="{{ url_for('static', filename='stage3d.js') }}" defer></script>{% endif %}
   {% if not public %}<script src="{{ url_for('static', filename='status.js', token=token) }}" defer></script>{% endif %}
 </body>
