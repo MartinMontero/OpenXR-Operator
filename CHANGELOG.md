@@ -15,6 +15,8 @@
   and hash-chained audit records for every invocation.
 
 ### Changed
+- Replaced the green-box identity placeholder with the supplied handcrafted lantern emblem,
+  wordmark-free First Light/Wonderworks crest, and simplified favicon/Windows app icon.
 - Replaced the public competitor architecture, simulator, download, and setup guide with
   Magic Lantern-only Godot architecture, quickstart, security, and verification guidance.
 - Added regression coverage rejecting banned-vendor onboarding in local and public UI renders.

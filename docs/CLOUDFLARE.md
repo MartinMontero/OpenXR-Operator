@@ -103,7 +103,7 @@ The review checks health, headers, read-only mutation behavior, real 404s, publi
 markers, About Us chapter deep links, installation links, all four engine tabs, keyboard navigation, selection persistence
 without task execution, navigation, simulations, planner math and persistence, mobile overflow
 (including both roadmap panels), reduced motion, local-only request absence, and browser/CSP
-errors. The current local result is **52/52 checks passed**, including the complete About Us story and distinct 2400 x 1350
+errors. The current local result is **53/53 checks passed**, including the complete About Us story, handcrafted emblem/crest artwork, browser icons, and distinct 2400 x 1350
 artwork and accessible descriptions for all three learning scenarios. Screenshots and results go to the
 ignored `runs/public-review/` directory (or the explicit `--out` directory). Playwright is
 transient verification tooling, not a runtime dependency.

@@ -91,6 +91,19 @@ def main() -> None:
             f"HTTP {missing_page.status}",
         )
 
+        favicon = request.get("/assets/brand/magic-lantern.ico")
+        favicon_png = request.get("/assets/brand/favicon-32.png")
+        check(
+            "browser icons use the simplified handcrafted lantern",
+            favicon.ok
+            and favicon.body()[:4] == b"\0\0\1\0"
+            and favicon_png.ok
+            and favicon_png.body()[:8] == b"\x89PNG\r\n\x1a\n"
+            and 'rel="icon"' in home.text()
+            and 'href="data:,"' not in home.text(),
+            f"HTTP {favicon.status} / {favicon_png.status}",
+        )
+
         launch_options = {"headless": True, "args": ["--disable-background-networking"]}
         executable = chrome_path()
         if executable:
@@ -282,16 +295,30 @@ def main() -> None:
             and "This website is a preview; it cannot open your 3D world or change your files."
             in page.locator("#get-started").inner_text(),
         )
-        logos = page.locator('img[src*="magic-lantern-3d"]')
+        hero_mark = page.locator('img.hero-brand-mark')
+        crests = page.locator('img.card-artwork')
+        emblem = page.locator('img.about-lantern-image')
         check(
-            "Godot-rendered lantern is the visible product identity",
-            logos.count() == 3
-            and logos.evaluate_all(
-                "images => images.every(img => img.complete && "
-                "img.naturalWidth === 1600 && img.naturalHeight === 1600 && "
-                "img.currentSrc.endsWith('/assets/brand/magic-lantern-3d.webp'))"
+            "Handcrafted lantern, crest, and emblem replace the placeholder",
+            hero_mark.count() == 1
+            and hero_mark.evaluate(
+                "img => img.complete && img.naturalWidth === 1024 && "
+                "img.naturalHeight === 1024 && "
+                "img.currentSrc.endsWith('/assets/brand/magic-lantern-mark.webp')"
             )
-            and page.locator("#kit .kit-logo-3d").is_visible(),
+            and crests.count() == 2
+            and crests.evaluate_all(
+                "images => images.every(img => img.complete && "
+                "img.naturalWidth === 1536 && img.naturalHeight === 1024 && "
+                "img.currentSrc.endsWith('/assets/brand/magic-lantern-crest-3-2.webp'))"
+            )
+            and emblem.count() == 1
+            and emblem.evaluate(
+                "img => img.complete && img.naturalWidth === 1400 && "
+                "img.naturalHeight === 1400 && "
+                "img.currentSrc.endsWith('/assets/brand/magic-lantern-emblem.webp')"
+            )
+            and page.locator("#kit .kit-crest-image").is_visible(),
         )
         artwork = page.locator(".brand-approval-art")
         check(

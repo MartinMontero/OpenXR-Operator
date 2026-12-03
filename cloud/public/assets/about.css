@@ -864,6 +864,53 @@
   font-size: 0.85rem;
   font-style: italic;
 }
+/* The framed emblem and First Light crest retain their complete silhouettes. */
+.about-lantern-figure {
+  aspect-ratio: auto;
+  justify-content: flex-start;
+  border-radius: 1.5rem;
+  background: #0b0b0c;
+}
+.about-lantern-halo { display: none; }
+.about-lantern-figure picture {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.about-lantern-image {
+  width: 100%;
+  height: 100%;
+  margin-left: 0;
+  object-fit: cover;
+  filter: none;
+  transform: none;
+}
+.about-lantern-figure figcaption {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid rgba(210, 179, 129, 0.16);
+  border-radius: 0;
+  background: #0b0b0c;
+  backdrop-filter: none;
+}
+.about-name-note.wonderworks-card {
+  padding: 0;
+  border: 1px solid rgba(210, 179, 129, 0.24);
+  border-radius: 1.2rem;
+  background: #0b0b0c;
+}
+.about-name-copy {
+  padding: 1.5rem;
+  border-top: 1px solid rgba(210, 179, 129, 0.12);
+  background: linear-gradient(150deg, var(--surface), var(--brand-soft));
+}
+.about-name-copy > .icon {
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-bottom: 1rem;
+  color: var(--about-pink-ink);
+}
 @media (max-width: 840px) {
   .about-hero {
     grid-template-columns: minmax(0, 1fr);
@@ -955,11 +1002,11 @@
 
   .about-lantern-figure {
     max-width: 21rem;
-    border-radius: 10rem 10rem 1rem 1rem;
+    border-radius: 1rem;
   }
 
   .about-lantern-figure figcaption {
-    margin: 0 1rem 1rem;
+    margin: 0;
     padding: 0.8rem;
     font-size: 0.76rem;
   }

@@ -19,3 +19,10 @@ Third-party attributions are recorded here as dependencies are added.
   export). Textures are embedded. The local compatibility pass enables
   double-sided materials so the paws render consistently with the source
   Blender previews; geometry and texture data are otherwise unchanged.
+
+## Handcrafted brand artwork
+
+- The framed Magic Lantern emblem, wordmark-free crest, and simplified lantern mark
+  are original user-supplied artwork provided for this project. Local WebP, JPEG,
+  PNG, favicon, and Windows ICO derivatives are prepared by
+  `tools/prepare_crest_assets.py`; no third-party artwork service is contacted at runtime.

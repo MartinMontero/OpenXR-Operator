@@ -230,9 +230,9 @@ def test_markup_has_no_inline_handlers_positive_tab_order_or_remote_assets() -> 
     for tag in ("link", "script", "img", "iframe"):
         for attrs in _elements(page, tag):
             address = attrs.get("href") if tag == "link" else attrs.get("src")
-            if address is not None and tag == "link" and attrs.get("rel") == "icon":
-                assert address == "data:,"
-            elif address is not None:
+            if address is not None:
+
+
                 assert address.startswith("/") and not address.startswith("//")
     scripts = [a.get("src", "") for a in _elements(page, "script")]
     assert (
@@ -585,35 +585,51 @@ def test_about_us_is_a_complete_navigable_story_not_an_intro_paragraph() -> None
     assert 'about: "Our Story"' in script
 
 
-def test_lantern_identity_and_guardian_artwork_have_separate_roles() -> None:
+def test_handcrafted_identity_and_guardian_artwork_have_separate_roles() -> None:
     source = _render_public()
     page = _parse(source)
     images = _elements(page, "img")
     hero = _only([a for a in images if a.get("class") == "hero-brand-mark"])
-    kit = _only([a for a in images if a.get("class") == "kit-logo-3d"])
+    kit = _only([a for a in images if a.get("class") == "card-artwork kit-crest-image"])
+    first_light = _only([a for a in images if a.get("class") == "card-artwork"])
     about = _only([a for a in images if a.get("class") == "about-lantern-image"])
-    for image in (hero, kit, about):
-        assert image["src"] == "/static/brand/magic-lantern-3d.png"
-        assert image["width"] == "1600" and image["height"] == "1600"
-    assert kit["alt"]
+
+    assert hero["src"] == "/static/brand/magic-lantern-mark.png"
+    assert hero["width"] == "1024" and hero["height"] == "1024"
+    for crest in (kit, first_light):
+        assert crest["src"] == "/static/brand/magic-lantern-crest-3-2.jpg"
+        assert crest["width"] == "1536" and crest["height"] == "1024"
+        assert crest["loading"] == "lazy"
+    assert kit["alt"] and first_light["alt"] == ""
+    assert about["src"] == "/static/brand/magic-lantern-emblem.jpg"
+    assert about["width"] == "1400" and about["height"] == "1400"
     assert about["alt"] == "" and about["loading"] == "lazy"
-    assert (
-        sum(
-            a.get("srcset") == "/static/brand/magic-lantern-3d.webp"
-            for a in _elements(page, "source")
-        )
-        == 3
-    )
+
+    sources = [a.get("srcset") for a in _elements(page, "source")]
+    assert sources.count("/static/brand/magic-lantern-mark.webp") == 1
+    assert sources.count("/static/brand/magic-lantern-crest-3-2.webp") == 2
+    assert sources.count("/static/brand/magic-lantern-emblem.webp") == 1
+    assert "magic-lantern-3d" not in source
+
     guardian = _only([a for a in images if a.get("class") == "brand-approval-art"])
     assert guardian["src"] == "/static/brand/stage-guardian.webp"
     assert guardian["width"] == "1600" and guardian["height"] == "500"
-    assert 'class="kit-logo-mark"' not in source
 
-    png = (UI_ROOT / "static" / "brand" / "magic-lantern-3d.png").read_bytes()
-    webp = (UI_ROOT / "static" / "brand" / "magic-lantern-3d.webp").read_bytes()
-    assert png[:8] == b"\x89PNG\r\n\x1a\n"
-    assert struct.unpack(">II", png[16:24]) == (1600, 1600)
-    assert webp[:4] == b"RIFF" and webp[8:12] == b"WEBP"
+    expected_sizes = {
+        "magic-lantern-mark.png": (1024, 1024),
+        "magic-lantern-mark.webp": (1024, 1024),
+        "magic-lantern-crest-3-2.jpg": (1536, 1024),
+        "magic-lantern-crest-3-2.webp": (1536, 1024),
+        "magic-lantern-emblem.jpg": (1400, 1400),
+        "magic-lantern-emblem.webp": (1400, 1400),
+        "favicon-16.png": (16, 16),
+        "favicon-32.png": (32, 32),
+    }
+    for name, size in expected_sizes.items():
+        with Image.open(UI_ROOT / "static" / "brand" / name) as image:
+            assert image.size == size
+    assert (UI_ROOT / "static" / "brand" / "magic-lantern.ico").read_bytes()[:4] == b"\0\0\1\0"
+    assert 'rel="icon"' in source and 'href="data:,"' not in source
 
 
 def test_local_architecture_is_explicit_and_has_no_fake_godot_xr_node() -> None:

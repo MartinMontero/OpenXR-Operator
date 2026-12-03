@@ -17,8 +17,8 @@
     <figure class="about-lantern-figure">
       <span class="about-lantern-halo" aria-hidden="true"></span>
       <picture>
-        <source srcset="{{ url_for('static', filename='brand/magic-lantern-3d.webp') if public else url_for('static', filename='brand/magic-lantern-3d.webp', token=token) }}" type="image/webp">
-        <img class="about-lantern-image" src="{{ url_for('static', filename='brand/magic-lantern-3d.png') if public else url_for('static', filename='brand/magic-lantern-3d.png', token=token) }}" width="1600" height="1600" loading="lazy" decoding="async" alt="">
+        <source srcset="{{ url_for('static', filename='brand/magic-lantern-emblem.webp') if public else url_for('static', filename='brand/magic-lantern-emblem.webp', token=token) }}" type="image/webp">
+        <img class="about-lantern-image" src="{{ url_for('static', filename='brand/magic-lantern-emblem.jpg') if public else url_for('static', filename='brand/magic-lantern-emblem.jpg', token=token) }}" width="1400" height="1400" loading="lazy" decoding="async" alt="">
       </picture>
       <figcaption><span>THE LANTERN, REIMAGINED</span>A small light. A shared wall. An invitation to make something together.</figcaption>
     </figure>
@@ -47,11 +47,17 @@
         <p>The project’s creative lineage begins at the <strong>2018 Oaxaca Film Festival</strong>, where work started on an effort to spark a global renaissance. That work gave birth to <strong>Alebrije Worlds</strong>, an immersive media production studio devoted to diverse storytellers, experiential gatherings, new routes to investment, and protection of creators’ rights and incomes. Alebrije Worlds later evolved into <strong>Tavern Studios</strong>, carrying that creator-centered mission into production, funding, rights-management, and distribution tools for independent artists.</p>
         <p>Tavern Studios took inspiration from the role cafés, taverns, and bars have played as gathering places where people share life, exchange ideas, and imagine better realities. Oaxaca’s place in the story is the film festival, not a particular tavern. Magic Lantern’s own name comes from the historic projector. Its place in this lineage is to carry the creator-centered ambition into open, AI-assisted worldbuilding—putting powerful creative tools in more people’s hands while leaving authorship with the creator.</p>
       </div>
-      <aside class="about-name-note" aria-labelledby="about-name-title">
+      <aside class="about-name-note wonderworks-card" aria-labelledby="about-name-title">
+        <div class="card-artwork-container">
+          <picture><source srcset="{{ url_for('static', filename='brand/magic-lantern-crest-3-2.webp') if public else url_for('static', filename='brand/magic-lantern-crest-3-2.webp', token=token) }}" type="image/webp"><img class="card-artwork" src="{{ url_for('static', filename='brand/magic-lantern-crest-3-2.jpg') if public else url_for('static', filename='brand/magic-lantern-crest-3-2.jpg', token=token) }}" width="1536" height="1024" loading="lazy" decoding="async" alt=""></picture>
+        </div>
+        <div class="card-content"><span class="card-byline">WONDERWORKS · BY MAGIC LANTERN</span><strong class="card-tagline">Craft courageous realities.</strong></div>
+        <div class="about-name-copy">
         <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>
         <h3 id="about-name-title">Why the name matters</h3>
         <p><strong>Magic Lantern</strong> keeps the emphasis on living light rather than technical machinery. It is a reminder that the tools should serve the picture, the picture should serve the story, and the story should leave room for other people.</p>
 
+        </div>
       </aside>
     </div>
   </section>

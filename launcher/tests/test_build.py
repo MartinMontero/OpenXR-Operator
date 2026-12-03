@@ -28,3 +28,24 @@ def test_build_is_deterministic(tmp_path: Path) -> None:
     first = build_kit(tmp_path / "one.zip").read_bytes()
     second = build_kit(tmp_path / "two.zip").read_bytes()
     assert first == second
+
+
+def test_windows_build_uses_the_handcrafted_lantern_icon() -> None:
+    from PIL import Image
+
+    from launcher.build import APP_ICON
+
+    assert APP_ICON.is_file()
+    with Image.open(APP_ICON) as icon:
+        assert icon.format == "ICO"
+        assert icon.info["sizes"] == {
+            (16, 16),
+            (24, 24),
+            (32, 32),
+            (48, 48),
+            (64, 64),
+            (128, 128),
+            (256, 256),
+        }
+    build_source = Path("launcher/build.py").read_text(encoding="utf-8")
+    assert '"--icon",' in build_source and "str(APP_ICON)," in build_source

@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#17121c">
   <meta name="description" content="Magic Lantern is a warm, private 3D and VR storytelling studio for Godot. Give wings to new worlds, one approved change at a time.">
   <title>Magic Lantern — Give wings to new worlds.</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="{{ url_for('static', filename='brand/magic-lantern.ico') if public else url_for('static', filename='brand/magic-lantern.ico', token=token) }}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='brand/favicon-32.png') if public else url_for('static', filename='brand/favicon-32.png', token=token) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') if public else url_for('static', filename='style.css', token=token) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='product.css') if public else url_for('static', filename='product.css', token=token) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') if public else url_for('static', filename='brand.css', token=token) }}">

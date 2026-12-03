@@ -29,14 +29,20 @@ focus indicators, responsive navigation, and existing token-authenticated assets
 
 The prototype's Tailwind, Three.js, Google Fonts, and Phosphor CDN dependencies were not
 copied. All artwork, CSS, and JavaScript are served locally under the existing CSP.
-The product identity is the Godot-rendered agave-enamel, aged-brass, and amber optical
-instrument in `tools/godot_logo/`. It appears as the Overview brand lockup and the
-Wonderworks emblem. The Overview’s creative-example card uses a dedicated 1600 × 500
-studio render of the same locally hosted guardian GLB shown in Stage Studio; the guardian
-is example artwork, not the product logo. Stage Studio renders that model with the vendored
-`model-viewer` runtime; Overview loads only the optimized WebP and needs no 3D runtime.
-`tools/render_stage_card.py` reproduces the guardian artwork locally without contacting an
-AI service.
+The product identity now uses the three user-supplied handcrafted lantern artworks. The
+full framed emblem appears in the About hero. The wordmark-free crest preserves its complete
+scrollwork, ivy, lantern, and dragon guardians in a **1536 x 1024** card render used by both
+First Light and Wonderworks; the caption sits directly below it with no empty banner gap.
+The simplified **1024 x 1024** lantern mark replaces the former green-box placeholder in the
+Overview lockup and supplies the browser favicon and multi-size Windows application icon.
+All artwork is served locally, with no external image or font dependency.
+
+`tools/prepare_crest_assets.py` converts the three supplied source images into optimized WebP,
+JPEG/PNG, favicon, and ICO derivatives. The 3:2 conversion extends the obsidian background at
+the sides rather than cropping away the crest's corner details. `launcher/build.py` passes the
+resulting `magic-lantern.ico` to PyInstaller. The obsolete Godot green-box renderer and its
+generated product assets are removed; the Alebrije guardian remains separate Stage Studio
+example artwork, never a substitute for this identity.
 
 ## Learning scenario renders
 
